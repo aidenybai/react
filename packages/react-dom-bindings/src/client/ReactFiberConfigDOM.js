@@ -35,6 +35,7 @@ import {getCurrentRootHostContainer} from 'react-reconciler/src/ReactFiberHostCo
 import {runWithFiberInDEV} from 'react-reconciler/src/ReactCurrentFiber';
 
 import hasOwnProperty from 'shared/hasOwnProperty';
+import {trackHostMutation} from 'react-reconciler/src/ReactFiberMutationTracking';
 import {checkAttributeStringCoercion} from 'shared/CheckStringCoercion';
 import {REACT_CONTEXT_TYPE} from 'shared/ReactSymbols';
 
@@ -46,6 +47,7 @@ export {
 import {
   precacheFiberNode,
   updateFiberProps,
+  clearFiberProps,
   getFiberCurrentPropsFromNode,
   getInstanceFromNode,
   getClosestInstanceFromNode,
@@ -299,12 +301,22 @@ let selectionInformation: null | SelectionInformation = null;
 
 export * from 'react-reconciler/src/ReactFiberConfigWithNoPersistence';
 
+let lastRootContainer: any = null;
+let lastOwnerDocument: any = null;
+
 function getOwnerDocumentFromRootContainer(
   rootContainerElement: Element | Document | DocumentFragment,
 ): Document {
-  return rootContainerElement.nodeType === DOCUMENT_NODE
-    ? (rootContainerElement as any)
-    : rootContainerElement.ownerDocument;
+  if (rootContainerElement === lastRootContainer) {
+    return lastOwnerDocument;
+  }
+  const doc =
+    rootContainerElement.nodeType === DOCUMENT_NODE
+      ? (rootContainerElement as any)
+      : rootContainerElement.ownerDocument;
+  lastRootContainer = rootContainerElement;
+  lastOwnerDocument = doc;
+  return doc;
 }
 
 export function getRootHostContext(
@@ -527,6 +539,49 @@ const warnedUnknownTags: {
   webview: true,
 };
 
+function isPlainNonFormHtmlTag(type: string): boolean {
+  switch (type) {
+    case 'div':
+    case 'span':
+    case 'a':
+    case 'p':
+    case 'li':
+    case 'tr':
+    case 'td':
+    case 'th':
+    case 'tbody':
+    case 'thead':
+    case 'table':
+    case 'section':
+    case 'ul':
+    case 'ol':
+    case 'h1':
+    case 'h2':
+    case 'h3':
+    case 'strong':
+    case 'em':
+    case 'b':
+    case 'i':
+    case 'nav':
+    case 'main':
+    case 'header':
+    case 'footer':
+    case 'article':
+      return true;
+    default:
+      return false;
+  }
+}
+
+function hasOnlyChildrenOrEmpty(props: Object): boolean {
+  for (const propKey in props) {
+    if (propKey !== 'children' && hasOwnProperty.call(props, propKey)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export function createInstance(
   type: string,
   props: Props,
@@ -654,7 +709,13 @@ export function createInstance(
       }
   }
   precacheFiberNode(internalInstanceHandle, domElement);
-  updateFiberProps(domElement, props);
+  if (
+    __DEV__ ||
+    !isPlainNonFormHtmlTag(type) ||
+    !hasOnlyChildrenOrEmpty(props)
+  ) {
+    updateFiberProps(domElement, props);
+  }
   return domElement;
 }
 
@@ -701,7 +762,16 @@ export function finalizeInitialChildren(
   props: Props,
   hostContext: HostContext,
 ): boolean {
-  setInitialProperties(domElement, type, props);
+  const hostContextProd: HostContextProd = __DEV__
+    ? (hostContext as any).context
+    : (hostContext as any);
+  setInitialProperties(
+    domElement,
+    type,
+    props,
+    lastOwnerDocument,
+    hostContextProd === HostContextNamespaceNone,
+  );
   switch (type) {
     case 'button':
     case 'input':
@@ -1002,6 +1072,34 @@ export function commitUpdate(
   newProps: Props,
   internalInstanceHandle: Object,
 ): void {
+  if (!__DEV__ && isPlainNonFormHtmlTag(type)) {
+    const newOnlyChildren = hasOnlyChildrenOrEmpty(newProps);
+    if (newOnlyChildren && hasOnlyChildrenOrEmpty(oldProps)) {
+      const nextChild = newProps.children;
+      if (nextChild !== oldProps.children) {
+        if (typeof nextChild === 'string') {
+          setTextContent(domElement, nextChild);
+          trackHostMutation();
+        } else if (
+          typeof nextChild === 'number' ||
+          typeof nextChild === 'bigint'
+        ) {
+          // $FlowFixMe[unsafe-addition]
+          setTextContent(domElement, '' + nextChild);
+          trackHostMutation();
+        }
+      }
+      return;
+    }
+    updateProperties(domElement, type, oldProps, newProps);
+    if (newOnlyChildren) {
+      clearFiberProps(domElement);
+    } else {
+      updateFiberProps(domElement, newProps);
+    }
+    return;
+  }
+
   // Diff and update the properties.
   updateProperties(domElement, type, oldProps, newProps);
 

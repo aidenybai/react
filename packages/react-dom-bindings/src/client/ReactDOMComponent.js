@@ -1096,6 +1096,8 @@ export function setInitialProperties(
   domElement: Element,
   tag: string,
   props: Object,
+  ownerDocument?: Document,
+  isHtmlNamespace?: boolean,
 ): void {
   if (__DEV__) {
     validatePropertiesInDevelopment(tag, props);
@@ -1106,13 +1108,89 @@ export function setInitialProperties(
   switch (tag) {
     case 'div':
     case 'span':
+    case 'a':
+    case 'p':
+    case 'li':
+    case 'tr':
+    case 'td':
+    case 'th':
+    case 'tbody':
+    case 'thead':
+    case 'table':
+    case 'button':
+    case 'label':
+    case 'section':
+    case 'ul':
+    case 'ol':
+    case 'h1':
+    case 'h2':
+    case 'h3':
+    case 'strong':
+    case 'em':
+    case 'b':
+    case 'i':
+    case 'nav':
+    case 'main':
+    case 'header':
+    case 'footer':
+    case 'article': {
+      // Fast track the most common plain HTML tags (non-SVG, non-void, non-form).
+      for (const propKey in props) {
+        if (!props.hasOwnProperty(propKey)) {
+          continue;
+        }
+        const propValue = props[propKey];
+        if (propValue == null) {
+          continue;
+        }
+        if (propKey === 'children') {
+          if (typeof propValue === 'string') {
+            if (__DEV__) {
+              validateTextNesting(propValue, tag, false);
+            }
+            if (propValue !== '') {
+              if (ownerDocument != null) {
+                domElement.appendChild(ownerDocument.createTextNode(propValue));
+              } else {
+                domElement.textContent = propValue;
+              }
+              trackHostMutation();
+            }
+          } else if (
+            typeof propValue === 'number' ||
+            typeof propValue === 'bigint'
+          ) {
+            // $FlowFixMe[unsafe-addition]
+            const text = '' + propValue;
+            if (__DEV__) {
+              validateTextNesting(text, tag, false);
+            }
+            if (ownerDocument != null) {
+              domElement.appendChild(ownerDocument.createTextNode(text));
+            } else {
+              domElement.textContent = text;
+            }
+            trackHostMutation();
+          }
+          continue;
+        }
+        if (
+          propKey === 'className' &&
+          typeof propValue === 'string' &&
+          isHtmlNamespace === true
+        ) {
+          domElement.className = propValue;
+          trackHostMutation();
+          continue;
+        }
+        setProp(domElement, tag, propKey, propValue, props, null);
+      }
+      return;
+    }
     case 'svg':
     case 'path':
-    case 'a':
-    case 'g':
-    case 'p':
-    case 'li': {
-      // Fast track the most common tag types
+    case 'g': {
+      // Fast track common SVG tags without HTML-only className assignment.
       break;
     }
     // img tags previously were implemented as void elements with non delegated events however Safari (and possibly Firefox)
@@ -1475,6 +1553,32 @@ export function setInitialProperties(
     if (propValue == null) {
       continue;
     }
+    if (propKey === 'children') {
+      if (typeof propValue === 'string') {
+        if (__DEV__) {
+          validateTextNesting(propValue, tag, false);
+        }
+        if (tag !== 'body') {
+          // Brand-new element has no existing children; skip setTextContent's firstChild check.
+          domElement.textContent = propValue;
+          trackHostMutation();
+        }
+      } else if (
+        typeof propValue === 'number' ||
+        typeof propValue === 'bigint'
+      ) {
+        if (__DEV__) {
+          // $FlowFixMe[unsafe-addition]
+          validateTextNesting('' + propValue, tag, false);
+        }
+        if (tag !== 'body') {
+          // $FlowFixMe[unsafe-addition]
+          domElement.textContent = '' + propValue;
+          trackHostMutation();
+        }
+      }
+      continue;
+    }
     setProp(domElement, tag, propKey, propValue, props, null);
   }
 }
@@ -1517,7 +1621,30 @@ export function updateProperties(
     case 'a':
     case 'g':
     case 'p':
-    case 'li': {
+    case 'li':
+    case 'tr':
+    case 'td':
+    case 'th':
+    case 'tbody':
+    case 'thead':
+    case 'table':
+    case 'button':
+    case 'label':
+    case 'section':
+    case 'ul':
+    case 'ol':
+    case 'h1':
+    case 'h2':
+    case 'h3':
+    case 'strong':
+    case 'em':
+    case 'b':
+    case 'i':
+    case 'nav':
+    case 'main':
+    case 'header':
+    case 'footer':
+    case 'article': {
       // Fast track the most common tag types
       break;
     }
@@ -2001,6 +2128,31 @@ export function updateProperties(
       nextProp !== lastProp &&
       (nextProp != null || lastProp != null)
     ) {
+      if (propKey === 'children') {
+        if (typeof nextProp === 'string') {
+          if (__DEV__) {
+            validateTextNesting(nextProp, tag, false);
+          }
+          if (tag !== 'body') {
+            setTextContent(domElement, nextProp);
+            trackHostMutation();
+          }
+        } else if (
+          typeof nextProp === 'number' ||
+          typeof nextProp === 'bigint'
+        ) {
+          if (__DEV__) {
+            // $FlowFixMe[unsafe-addition]
+            validateTextNesting('' + nextProp, tag, false);
+          }
+          if (tag !== 'body') {
+            // $FlowFixMe[unsafe-addition]
+            setTextContent(domElement, '' + nextProp);
+            trackHostMutation();
+          }
+        }
+        continue;
+      }
       setProp(domElement, tag, propKey, nextProp, nextProps, lastProp);
     }
   }

@@ -159,6 +159,8 @@ import {
 } from './ReactFiberLane';
 import {PartialChildrenMode, StrictLegacyMode} from './ReactTypeOfMode';
 import {clearDirectUpdates} from './ReactFiberDirectUpdates';
+import {clearPartialListEdit} from './ReactFiberPartialListEdit';
+import {tryMountPureHostSubtree} from './ReactFiberDirectMount';
 import {
   shouldSetTextContent,
   isSuspenseInstancePending,
@@ -348,6 +350,7 @@ export function reconcileChildren(
   renderLanes: Lanes,
 ) {
   if (enablePermanentTree) {
+    clearPartialListEdit(workInProgress);
     clearDirectUpdates(workInProgress);
     if (nextChildren === null && current !== null && current.child === null) {
       // There's nothing to compare, for example in an element with only text.
@@ -401,6 +404,7 @@ function forceUnmountCurrentAndReconcile(
   renderLanes: Lanes,
 ) {
   if (enablePermanentTree) {
+    clearPartialListEdit(workInProgress);
     workInProgress.mode &= ~PartialChildrenMode;
   }
   // This function is fork of reconcileChildren. It's used in cases where we
@@ -500,6 +504,12 @@ function updateForwardRef(
 
   // React DevTools reads this flag.
   workInProgress.flags |= PerformedWork;
+  if (
+    current === null &&
+    tryMountPureHostSubtree(workInProgress, nextChildren)
+  ) {
+    return null;
+  }
   reconcileChildren(current, workInProgress, nextChildren, renderLanes);
   return workInProgress.child;
 }
@@ -1604,6 +1614,12 @@ function updateFunctionComponent(
 
   // React DevTools reads this flag.
   workInProgress.flags |= PerformedWork;
+  if (
+    current === null &&
+    tryMountPureHostSubtree(workInProgress, nextChildren)
+  ) {
+    return null;
+  }
   reconcileChildren(current, workInProgress, nextChildren, renderLanes);
   return workInProgress.child;
 }

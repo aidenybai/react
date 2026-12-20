@@ -15,7 +15,11 @@ import isArray from 'shared/isArray';
 import is from 'shared/objectIs';
 import {REACT_ELEMENT_TYPE} from 'shared/ReactSymbols';
 
-import {maySuspendCommit, shouldSetTextContent} from './ReactFiberConfig';
+import {
+  maySuspendCommit,
+  shouldSetTextContent,
+  supportsResources,
+} from './ReactFiberConfig';
 import {isDevToolsPresent} from './ReactFiberDevToolsHook';
 import {HostUpdate, NoFlags} from './ReactFiberFlags';
 import {NeedsFiberMode, NoMode} from './ReactTypeOfMode';
@@ -77,26 +81,44 @@ export function canHaveDirectUpdates(parent: Fiber): boolean {
   }
 }
 
-// Whether all props are the same, except for the children.
-export function hasSameAttributes(prevProps: any, nextProps: any): boolean {
-  let count = 0;
+// Compares all non-children props. Returns:
+//  -1: attributes differ
+//   0: attributes match and neither object has any non-children props
+//   1: attributes match and both objects have >= 1 non-children prop
+function compareAttributes(prevProps: any, nextProps: any): -1 | 0 | 1 {
+  let nextCount = 0;
   for (const name in nextProps) {
     if (name !== 'children' && hasOwnProperty.call(nextProps, name)) {
+      const prevVal = prevProps[name];
+      const nextVal = nextProps[name];
       if (
-        !is(prevProps[name], nextProps[name]) ||
-        !hasOwnProperty.call(prevProps, name)
+        prevVal !== nextVal
+          ? !is(prevVal, nextVal)
+          : prevVal === 0 && 1 / prevVal !== 1 / nextVal
       ) {
-        return false;
+        return -1;
       }
-      count++;
+      if (prevVal === undefined && !hasOwnProperty.call(prevProps, name)) {
+        return -1;
+      }
+      nextCount++;
     }
   }
+  let remaining = nextCount;
   for (const name in prevProps) {
     if (name !== 'children' && hasOwnProperty.call(prevProps, name)) {
-      count--;
+      remaining--;
     }
   }
-  return count === 0;
+  if (remaining !== 0) {
+    return -1;
+  }
+  return nextCount === 0 ? 0 : 1;
+}
+
+// Whether all props are the same, except for the children.
+export function hasSameAttributes(prevProps: any, nextProps: any): boolean {
+  return compareAttributes(prevProps, nextProps) >= 0;
 }
 
 export const Unchanged = 0;
@@ -142,6 +164,40 @@ function updateElement(fiber: Fiber, nextProps: any): DirectUpdateStatus {
   return status;
 }
 
+function isPlainNonFormDirectTag(type: any): boolean {
+  switch (type) {
+    case 'div':
+    case 'span':
+    case 'a':
+    case 'p':
+    case 'li':
+    case 'tr':
+    case 'td':
+    case 'th':
+    case 'tbody':
+    case 'thead':
+    case 'table':
+    case 'section':
+    case 'ul':
+    case 'ol':
+    case 'h1':
+    case 'h2':
+    case 'h3':
+    case 'strong':
+    case 'em':
+    case 'b':
+    case 'i':
+    case 'nav':
+    case 'main':
+    case 'header':
+    case 'footer':
+    case 'article':
+      return true;
+    default:
+      return false;
+  }
+}
+
 function updateChangedElement(
   fiber: Fiber,
   prevProps: any,
@@ -167,6 +223,7 @@ function updateChangedElement(
   const prevChildren = prevProps.children;
   const nextChildren = nextProps.children;
   let didChildrenChange = false;
+  let isTextContentChange = false;
   if (isText(prevChildren) !== isText(nextChildren)) {
     return NeedsFiber;
   }
@@ -177,6 +234,7 @@ function updateChangedElement(
   ) {
     // It's a property of the element. In other renderers, it's a child.
     didChildrenChange = prevChildren !== nextChildren;
+    isTextContentChange = didChildrenChange;
   } else if (prevChildren !== nextChildren) {
     const status = updateChildren(fiber, nextChildren);
     if (status > UpdatedDirectly) {
@@ -184,13 +242,26 @@ function updateChangedElement(
     }
     didChildrenChange = status === UpdatedDirectly;
   }
+  const attrCmp = compareAttributes(prevProps, nextProps);
   // If something below it changed, it needs the next props as well. Otherwise, it
   // would look unchanged if the previous ones are rendered again.
-  if (didChildrenChange || !hasSameAttributes(prevProps, nextProps)) {
+  if (didChildrenChange || attrCmp < 0) {
     if (maySuspendCommit(fiber.type, nextProps)) {
       return AlwaysNeedsFiber;
     }
-    updates.push(fiber, nextProps);
+    const isPropsOnly =
+      !__DEV__ &&
+      supportsResources &&
+      attrCmp === 0 &&
+      !isTextContentChange &&
+      isPlainNonFormDirectTag(fiber.type) &&
+      (prevChildren == null ||
+        typeof prevChildren === 'object' ||
+        typeof prevChildren === 'boolean') &&
+      (nextChildren == null ||
+        typeof nextChildren === 'object' ||
+        typeof nextChildren === 'boolean');
+    updates.push(fiber, nextProps, isPropsOnly);
     return UpdatedDirectly;
   }
   return Unchanged;
@@ -218,7 +289,7 @@ function updateChildren(parent: Fiber, nextChildren: any): DirectUpdateStatus {
       // eslint-disable-next-line react-internal/safe-string-coercion
       const nextText = '' + nextChild;
       if (child.memoizedProps !== nextText) {
-        updates.push(child, nextText);
+        updates.push(child, nextText, false);
         childStatus = UpdatedDirectly;
       }
     } else if (child.tag === HostComponent) {
@@ -275,7 +346,7 @@ export function updateDirectly(
   let status: DirectUpdateStatus;
   if (child.tag === HostText) {
     status = UpdatedDirectly;
-    updates.push(child, nextProps);
+    updates.push(child, nextProps, false);
   } else {
     status = child.tag === HostComponent ? updateElement(child, nextProps) : 2;
   }
@@ -303,12 +374,12 @@ export function clearDirectUpdates(workInProgress: Fiber): void {
 
 export function forEachDirectUpdate(
   finishedWork: Fiber,
-  callback: (fiber: Fiber, nextProps: any) => void,
+  callback: (fiber: Fiber, nextProps: any, isPropsOnly: boolean) => void,
 ): void {
   if (hasDirectUpdates(finishedWork)) {
     const list = getDirectUpdates(finishedWork);
-    for (let i = 0; i < list.length; i += 2) {
-      callback(list[i], list[i + 1]);
+    for (let i = 0; i < list.length; i += 3) {
+      callback(list[i], list[i + 1], list[i + 2]);
     }
   }
 }

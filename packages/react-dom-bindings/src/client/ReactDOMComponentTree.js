@@ -300,6 +300,16 @@ export function updateFiberProps(node: Instance, props: Props): void {
   (node as any)[internalPropsKey] = props;
 }
 
+export function clearFiberProps(node: Instance): void {
+  if (enableInternalInstanceMap) {
+    internalPropsMap.delete(node);
+    return;
+  }
+  if ((node as any)[internalPropsKey] != null) {
+    (node as any)[internalPropsKey] = null;
+  }
+}
+
 export function getEventListenerSet(node: EventTarget): Set<string> {
   let elementListenerSet: Set<string> | void = (node as any)[
     internalEventHandlersKey

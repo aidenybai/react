@@ -1017,6 +1017,28 @@ export function createFiberFromTracingMarker(
   return fiber;
 }
 
+export function createMountedHostFiber(
+  type: string,
+  key: ReactKey,
+  props: any,
+  mode: TypeOfMode,
+): Fiber {
+  const fiber = createFiber(HostComponent, props, key, mode);
+  fiber.elementType = type;
+  fiber.type = type;
+  fiber.memoizedProps = props;
+  return fiber;
+}
+
+export function createMountedTextFiber(
+  content: string,
+  mode: TypeOfMode,
+): Fiber {
+  const fiber = createFiber(HostText, content, null, mode);
+  fiber.memoizedProps = content;
+  return fiber;
+}
+
 export function createFiberFromText(
   content: string,
   mode: TypeOfMode,
