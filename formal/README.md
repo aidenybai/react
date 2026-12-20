@@ -1,141 +1,97 @@
-# Formal Verification of React Core Architecture with `tla-ts`
+# Direct Formal Verification of React Core Source Code with `tla-ts`
 
-This directory contains a **composable, layered formal specification and proof suite** for React's core reconciler, scheduler, hooks, concurrency, commit, and SSR/hydration subsystems, verified using [`tla-ts`](https://github.com/aidenybai/tla-ts) (`tla@dev`) — combining finite-state model checking (`compile` + `check`) with unbounded inductive TLAPM proofs (`prove(await compile(...))` and `tla tlapm`).
+This directory formally verifies **React's actual source code** (`packages/react`, `packages/react-reconciler`, `packages/scheduler`, `packages/shared`) directly inside [`tla-ts`](https://github.com/aidenybai/tla-ts) (`tla@0.0.23-dev.3806640e5`) — **not** mocked or rewritten simplified clones.
 
----
-
-## Design Principle: Maximum Reuse, Zero Redefinition
-
-Every core React concept (`Lanes`, `Flags`, `WorkTags`, `Scheduler`, `Fiber`, `DoubleBufferedTree`, `UpdateQueue`, `Hooks`, `WorkLoop`, `Context`, `Suspense`, `Activity`, `ErrorBoundary`, `CommitPhase`, `Hydration`) is defined **once** in a shared TypeScript module and imported by higher layers and specs.
-
-- **Single source of truth for constants & algorithms:** Layer 0 mirrors React's real bitmasks, tags, min-heap, and lane arithmetic verbatim from `packages/react-reconciler/src/` and `packages/scheduler/src/`.
-- **Automated parity audit:** `formal/verify-all.mjs` parses React's actual `.js` source files on every run and checks **84 numeric/bitmask constants bit-for-bit** against `formal/core/*` (direct ES import of React's `.js` files is blocked in `tla-ts` because those packages use Flow annotations and lack `"type": "module"`).
-- **Strict acyclic reuse DAG:** Every `.tla.ts` spec composes shared layers via ES `import`; the pure TLA+ proof module `ReactInvariantsProof.tla` composes `ReactLaneAlgebra.tla` via `EXTENDS`.
+All 9 model-checked specs import and execute React's real implementation (204 Flow-stripped ESM modules generated mechanically from `packages/`), complemented by 5 unbounded inductive TLAPM proof modules (`prove(await compile(...))` and `tla tlapm --strict`).
 
 ---
 
-## Layered Architecture & Reuse Graph
+## How Real React Sources Are Directly Imported (Zero Rewritten React Logic)
 
-```text
-Layer 0 — Shared Primitives (formal/core/)
-  ├── core/lanes.ts         (ReactFiberLane.js)
-  ├── core/flags.ts         (ReactFiberFlags.js, ReactHookEffectTags.js)
-  ├── core/work-tags.ts     (ReactWorkTags.js)
-  ├── core/scheduler.ts     (SchedulerPriorities.js, SchedulerMinHeap.js, Scheduler.js) -> imports core/lanes
-  └── core/fiber.ts         (ReactFiber.js, ReactFiberConcurrentUpdates.js, ReactFiberCompleteWork.js) -> imports core/lanes, core/flags, core/work-tags
+React's workspace source files use Flow type annotations, bare Rollup/Jest aliases (`shared/*`, `scheduler`, `react`, `react-reconciler/src/*`), build-time globals (`__DEV__`, `__EXPERIMENTAL__`, `__PROFILE__`, `__VARIANT__`), and omit `"type": "module"` in `packages/*/package.json`.
 
-Layer 1 — State & Hooks (formal/state/)
-  ├── state/update-queue.ts (ReactFiberClassUpdateQueue.js) -> imports core/lanes
-  └── state/hooks.ts        (ReactFiberHooks.js)            -> imports core/lanes, core/flags, state/update-queue
+`formal/prepare-react.mjs` performs a **100% mechanical preparation step** into gitignored `formal/.react-esm/`:
+1. Strips Flow types using `flow-remove-types` (preserving React's exact runtime logic 1:1).
+2. Prepends React's standard production build constants (`__DEV__ = false`, `__EXPERIMENTAL__ = false`, `__PROFILE__ = false`, `__VARIANT__ = false`).
+3. Rewrites React's module aliases to relative `.js` ESM paths:
+   - `scheduler` -> React's own deterministic `packages/scheduler/src/forks/SchedulerMock.js` (which directly runs React's real `SchedulerMinHeap.js`, `SchedulerPriorities.js`, `taskQueue`, and `timerQueue` without browser `MessageChannel`/`setTimeout` I/O).
+   - `shared/ReactSharedInternals` -> `packages/react/src/ReactSharedInternalsClient.js` (resolving a Rollup-only ESM circular import without altering any runtime object).
 
-Layer 2 — Fiber Work Loop & Reconciliation (formal/reconciler/)
-  ├── reconciler/child-fiber.ts (ReactChildFiber.js)        -> imports core/flags
-  └── reconciler/work-loop.ts   (ReactFiberWorkLoop.js)     -> imports core/lanes, core/flags, core/work-tags, core/fiber, state/update-queue
+### Transparent Host & `tla-ts` Boundaries
 
-Layer 3 — Concurrency, Context, Suspense & Error Boundaries (formal/concurrent/)
-  ├── concurrent/context.ts        (ReactFiberNewContext.js)       -> imports core/lanes, core/flags, core/fiber
-  ├── concurrent/suspense.ts       (ReactFiberSuspense/Offscreen)  -> imports core/lanes, core/flags
-  └── concurrent/error-boundary.ts (ReactFiberThrow/UnwindWork)    -> imports core/lanes, core/flags, state/update-queue
+Only **two** thin host-environment shims exist (both strictly outside React's reconciler/scheduler algorithms):
 
-Layer 4 — Commit Phase & Effects (formal/commit/)
-  └── commit/commit-phase.ts (ReactFiberCommitWork/CommitEffects)  -> imports core/flags, core/work-tags, core/fiber, state/hooks
-
-Layer 5 — SSR / Fizz Streaming & Selective Hydration (formal/ssr/)
-  └── ssr/hydration.ts (ReactFiberHydrationContext, ReactDOMEventReplaying) -> imports core/lanes, core/flags
-
-Top-Level Unified System Composition (formal/specs/react-system.tla.ts)
-  └── Imports & composes Layers 0–4 simultaneously:
-      core/lanes + core/flags + core/fiber + core/scheduler
-      + state/hooks + reconciler/work-loop + concurrent/context + concurrent/suspense
-
-Unbounded TLAPM Proof Suite (formal/proofs/)
-  ├── proofs/lane-priority.proof.ts         (prove(await compile(...)))
-  ├── proofs/update-queue-rebase.proof.ts   (prove(await compile(...)))
-  ├── proofs/child-lanes-bailout.proof.ts   (prove(await compile(...)))
-  ├── proofs/commit-effects-order.proof.ts  (prove(await compile(...)))
-  └── proofs/ReactInvariantsProof.tla       (tla tlapm --strict, EXTENDS ReactLaneAlgebra.tla)
-```
+1. **`formal/host/ReactFiberConfig.formal.js` (Official Renderer Host Boundary):**
+   Implements ONLY the renderer host contract defined by `packages/react-reconciler/src/ReactFiberConfig.js` (analogous to `packages/react-noop-renderer`): an in-memory host DOM container (`createInstance`, `appendChild`, `insertBefore`, `removeChild`, `commitUpdate`, `hideInstance`/`unhideInstance`) plus hydration host cursor hooks (`canHydrateInstance`, `hydrateInstance`, `getFirstHydratableChildWithinContainer`, etc.). Re-exports React's own `ReactFiberConfigWithNo*` modules for unused renderer features.
+2. **`formal/host/ReactComponentStackFrame.formal.js` (`tla-ts` V8 `Error.stack` Boundary):**
+   `packages/shared/ReactComponentStackFrame.js:23–26` executes `try { throw Error(); } catch (x) { x.stack.trim()... }` solely to probe V8 stack-trace prefixes when formatting diagnostic `componentStack` strings for `onCaughtError`. `tla-ts` intentionally refuses to synthesize V8 frame positions (`"tla-ts can't tell the position V8 gives this frame"`). This 15-line diagnostic formatter returns deterministic `"\n    in " + name` strings so **100% of React's real `ReactFiberThrow.js`, `ReactFiberUnwindWork.js`, `enqueueCapturedUpdate`, and ErrorBoundary commit path** executes unmodified inside `tla-ts`.
+3. **Unbounded TLAPM Prover Boundary (`prove(await compile(...))`):**
+   `tla-ts`'s TypeScript-to-TLAPS translator (`prove(await compile(...))`) operates on single-file pure TS without `import` statements or bitwise `&`/`|` operators (and assigns equal precedence to `/\` and `\/`, so implications are written via `if (...) { return ...; } return true;`). Therefore, finite-state model checks (`compile` + `check`) execute React's full multi-file JS source directly, while unbounded inductive TLAPM proofs (`formal/proofs/*.proof.ts` and `EXTENDS`-composed `formal/proofs/ReactInvariantsProof.tla`) prove key algebraic and inductive invariants for **all** unbounded execution lengths.
 
 ---
 
-## Exact React Source Mappings
+## Shared Composable Harness (`formal/lib/`) — Maximum Reuse
 
-| Formal Module | React Source File(s) | Modeled Behavior |
-|---|---|---|
-| `core/lanes.ts` | `packages/react-reconciler/src/ReactFiberLane.js` | 31-bit lane constants, `getHighestPriorityLane(s)`, `getNextLanes`, `getEntangledLanes`, `markRootUpdated/Suspended/Pinged/Finished`, starvation expiration |
-| `core/flags.ts` | `packages/react-reconciler/src/ReactFiberFlags.js`, `ReactHookEffectTags.js` | Fiber side-effect flags, `StaticMask`, `BeforeMutationMask`, `MutationMask`, `LayoutMask`, `PassiveMask`, `HookInsertion/Layout/Passive` |
-| `core/work-tags.ts` | `packages/react-reconciler/src/ReactWorkTags.js` | Fiber `WorkTag` discriminants (`HostRoot`, `FunctionComponent`, `MemoComponent`, `SuspenseComponent`, `OffscreenComponent`, `ActivityComponent`, etc.) |
-| `core/scheduler.ts` | `packages/scheduler/src/SchedulerPriorities.js`, `SchedulerMinHeap.js`, `SchedulerFeatureFlags.js`, `forks/Scheduler.js` | Priority levels, timeout table, verbatim binary min-heap (`push`, `pop`, `peek`, `siftUp`, `siftDown`, `compare`), lane-to-scheduler priority mapping |
-| `core/fiber.ts` | `packages/react-reconciler/src/ReactFiber.js`, `ReactFiberConcurrentUpdates.js`, `ReactFiberCompleteWork.js` | Double-buffered `current`/`wip` tree, `markUpdateLaneFromFiberToRoot`, `bubbleProperties`, atomic swap |
-| `state/update-queue.ts` | `packages/react-reconciler/src/ReactFiberClassUpdateQueue.js` | Non-commutative update queue processing, priority skipping, `NoLane` rebasing, `baseState`/`baseQueue` preservation, `enqueueCapturedUpdate` |
-| `state/hooks.ts` | `packages/react-reconciler/src/ReactFiberHooks.js` | `dispatchSetStateInternal` eager bailout guard (`fiber.lanes === NoLanes && alternate.lanes === NoLanes`), `useDeferredValue`/`useTransition`, `useSyncExternalStore` pre-commit `StoreConsistency` tearing check |
-| `reconciler/child-fiber.ts` | `packages/react-reconciler/src/ReactChildFiber.js` | Two-pass keyed reconciliation (`reconcileChildrenArray`), `lastPlacedIndex` monotonicity, `Placement` & `ChildDeletion` flags |
-| `reconciler/work-loop.ts` | `packages/react-reconciler/src/ReactFiberWorkLoop.js`, `ReactFiberRootScheduler.js` | `ensureRootIsScheduled`, `prepareFreshStack`, time-sliced `performUnitOfWork`, higher-priority preemption & restart, bailout, `commitRootImpl` |
-| `concurrent/context.ts` | `packages/react-reconciler/src/ReactFiberNewContext.js` | `pushProvider`/`popProvider` stack, `propagateContextChange` + `scheduleContextWorkOnParentPath` piercing `React.memo` bailouts |
-| `concurrent/suspense.ts` | `packages/react-reconciler/src/ReactFiberSuspenseComponent.js`, `ReactFiberOffscreenComponent.js`, `ReactFiberThrow.js` | Suspense/`use()` suspension, ping/retry, fallback commit, `Activity` (`OffscreenComponent`) hidden state preservation & deferred effect reconnection |
-| `concurrent/error-boundary.ts` | `packages/react-reconciler/src/ReactFiberThrow.js`, `ReactFiberUnwindWork.js` | `throwException`, `ShouldCapture` -> `DidCapture` unwinding, context stack balance, WIP-only `CaptureUpdate` isolation on abort |
-| `commit/commit-phase.ts` | `packages/react-reconciler/src/ReactFiberCommitWork.js`, `ReactFiberCommitEffects.js`, `ReactFiberWorkLoop.js` | 4-phase commit (`BeforeMutation` -> `Mutation` -> `Layout` -> `Passive`), ref detach-before-attach, destroy-before-create, Host DOM mirror, unmount cleanup |
-| `ssr/hydration.ts` | `packages/react-reconciler/src/ReactFiberHydrationContext.js`, `ReactFiberShellHydration.js`, `packages/react-dom-bindings/src/events/ReactDOMEventReplaying.js` | Streaming Fizz Suspense shells/chunks, selective hydration priority escalation (`SelectiveHydrationLane` -> `SyncHydrationLane`), discrete event replay, `ForceClientRender` mismatch recovery |
+Zero specs duplicate React imports, root setup, or invariant walkers:
+- `formal/lib/lanes-imports.ts` — Canonical re-export hub for real `ReactFiberDevToolsHook.js`, `ReactFiberLane.js`, `ReactFiberFlags.js`, `ReactWorkTags.js`.
+- `formal/lib/scheduler-imports.ts` — Canonical re-export hub for real `SchedulerPriorities.js`, `SchedulerMinHeap.js`, `SchedulerMock.js`, plus shared `checkRealMinHeapInvariant`.
+- `formal/lib/reconciler-harness.ts` — Canonical re-export hub for real `ReactClient.js`, `ReactFiberReconciler.js`, `ReactFiberWorkLoop.js`, `ReactFiberClassUpdateQueue.js`, `ReactFiber.js`, `ReactRootTags.js`, `ReactTypeOfMode.js`, `SchedulerMock.js`, plus shared `createFormalRoot()` and `createFormalHydrationRoot()`.
+- `formal/lib/fiber-invariants.ts` — Shared reusable invariant walkers operating directly on React's live `Fiber`, `FiberRoot`, and host `Container` objects:
+  - `checkRealRootLaneInvariants(root)`
+  - `checkRealFiberTreeInvariants(rootFiber, root)` (verifies real `fiber.child` / `fiber.sibling` / `fiber.return` pointers, double-buffer `alternate.alternate === fiber` symmetry, and `childLanes` soundness whenever `getConcurrentlyUpdatedLanesForRoot(root) === NoLanes`)
+  - `checkRealHostTreeMatchesFiberTree(container, root)` (1:1 structural & instance-identity isomorphism between committed `root.current` Host fibers and `container.children`)
 
 ---
 
-## Verification Results
+## Real React Source Coverage & Verification Results
 
-All checks pass with **0 invariant violations**, **0 failed TLAPM obligations**, and **84/84 React source constants verified bit-for-bit**:
+Run `cd formal && npm run verify && npm run tlapm`:
 
-| Module | Imported Shared Modules | Distinct States | Depth | Invariants / Theorems | TLAPM Obligations | Status |
-|---|---|---:|---:|---:|---:|---|
-| `L0: specs/lanes-scheduler.tla.ts` | `core/lanes`, `core/scheduler` | 3,807 | 25 | 6 | - | PASS |
-| `L1: specs/update-queue-hooks.tla.ts` | `core/lanes`, `state/hooks`, `state/update-queue` | 5,491 | 12 | 5 | - | PASS |
-| `L2: specs/fiber-work-loop.tla.ts` | `core/fiber`, `core/flags`, `core/lanes`, `reconciler/child-fiber`, `reconciler/work-loop` | 453 | 15 | 6 | - | PASS |
-| `L3: specs/context-suspense-errors.tla.ts` | `core/fiber`, `core/flags`, `core/lanes`, `core/work-tags`, `concurrent/context`, `concurrent/error-boundary`, `concurrent/suspense` | 2,160 | 16 | 5 | - | PASS |
-| `L4: specs/commit-effects.tla.ts` | `commit/commit-phase` | 108 | 22 | 4 | - | PASS |
-| `L5: specs/ssr-hydration.tla.ts` | `core/flags`, `core/lanes`, `ssr/hydration` | 180 | 10 | 4 | - | PASS |
-| `SYS: specs/react-system.tla.ts` | `core/fiber`, `core/flags`, `core/lanes`, `core/scheduler`, `concurrent/context`, `concurrent/suspense`, `state/hooks`, `reconciler/work-loop` | 2,991 | 20 | 5 | - | PASS |
-| `P-L0: proofs/lane-priority.proof.ts` | *(unbounded TS proof)* | ∞ | ∞ | 6 | 55/55 | PASS |
-| `P-L1: proofs/update-queue-rebase.proof.ts` | *(unbounded TS proof)* | ∞ | ∞ | 5 | 37/37 | PASS |
-| `P-L2: proofs/child-lanes-bailout.proof.ts` | *(unbounded TS proof)* | ∞ | ∞ | 5 | 43/43 | PASS |
-| `P-L4: proofs/commit-effects-order.proof.ts` | *(unbounded TS proof)* | ∞ | ∞ | 8 | 55/55 | PASS |
-| `P-TLA: proofs/ReactInvariantsProof.tla` | `EXTENDS ReactLaneAlgebra` | ∞ | ∞ | 11 theorems | 35/35 | PASS |
+| Module | Shared Harness Imports | Real React Source Files & Functions Verified | Distinct States | Depth | Invs / Theorems | TLAPM | Status |
+|---|---|---|---:|---:|---:|---:|---|
+| `L0: specs/l0-lanes-real.tla.ts` | `lib/lanes-imports` | `ReactFiberLane.js` (`getNextLanes`, `getNextLanesToFlushSync`, `getEntangledLanes`, `markRootUpdated/Suspended/Pinged/Finished/Entangled`, `markStarvedLanesAsExpired`, `createLaneMap`) | 17,430 | 28 | 5 | - | PASS |
+| `L0: specs/l0-scheduler-real.tla.ts` | `lib/scheduler-imports` | `SchedulerMinHeap.js` (`push`, `pop`, `peek`, `siftUp`, `siftDown`, `compare`) + `SchedulerMock.js` (`unstable_scheduleCallback` immediate & delayed, `unstable_cancelCallback`, `unstable_advanceTime`, `unstable_flushExpired`, `unstable_flushAllWithoutAsserting`) | 17,344 | 15 | 4 | - | PASS |
+| `L1: specs/l1-update-queue-real.tla.ts` | `lib/reconciler-harness` | `ReactFiberClassUpdateQueue.js` (`initializeUpdateQueue`, `cloneUpdateQueue`, `createUpdate`, `enqueueCapturedUpdate`, `processUpdateQueue`) + `ReactFiber.js` (`createFiberFromTypeAndProps`, `createWorkInProgress`) | 288 | 8 | 4 | - | PASS |
+| `L1: specs/l1-hooks-real.tla.ts` | `lib/fiber-invariants`, `lib/reconciler-harness` | `ReactFiberHooks.js` (`useState` non-commutative Sync/Transition rebasing & eager bailout, `useDeferredValue`, `useSyncExternalStore` mid-render `StoreConsistency` tearing guard) + `ReactFiberWorkLoop.js` | 4,595 | 12 | 4 | - | PASS |
+| `L2: specs/l2-reconciler-childfiber-real.tla.ts` | `lib/fiber-invariants`, `lib/reconciler-harness` | `ReactChildFiber.js` (`reconcileChildrenArray`, `placeChild`, `deleteRemainingChildren`, keyed DOM instance reuse) + `ReactFiberWorkLoop.js` (`unstable_flushNumberOfYields` mid-render yields & Sync preemption) + `ReactFiberCompleteWork.js` (`bubbleProperties`) | 359 | 8 | 4 | - | PASS |
+| `L3: specs/l3-context-suspense-errors-real.tla.ts` | `lib/fiber-invariants`, `lib/reconciler-harness` | `ReactFiberNewContext.js` (`createContext`/`useContext` piercing `React.memo`), `ReactFiberSuspenseComponent.js` (thrown wakeable + ping/retry), `ReactFiberOffscreenComponent.js` (`React.Activity` hiding, state preservation & effect detachment), `ReactFiberThrow.js` + `ReactFiberUnwindWork.js` (`ErrorBoundary` `getDerivedStateFromError`) | 3,389 | 8 | 5 | - | PASS |
+| `L4: specs/l4-commit-effects-real.tla.ts` | `lib/fiber-invariants`, `lib/reconciler-harness` | `ReactFiberCommitWork.js` + `ReactFiberCommitEffects.js` (`useInsertionEffect` -> `useLayoutEffect` + callback `ref` -> `useEffect`, destroy-before-create, ref detach-before-attach, unmount cleanup completeness) | 52 | 7 | 4 | - | PASS |
+| `L5: specs/l5-hydration-real.tla.ts` | `lib/fiber-invariants`, `lib/reconciler-harness` | `ReactFiberHydrationContext.js` + `ReactFiberShellHydration.js` (`createHydrationContainer`, in-place server DOM claim & reuse, hydration mismatch `ForceClientRender` recovery) | 6 | 3 | 3 | - | PASS |
+| `SYS: specs/react-system-real.tla.ts` | `lib/fiber-invariants`, `lib/reconciler-harness` | Full `ReactFiberReconciler` + `ReactClient` + `SchedulerMock` composing `useState` (Transition+Sync), `Context`+`memo`, `Suspense`+ping, `useSyncExternalStore` tearing check, `useLayoutEffect`+`useEffect`, and concurrent yields simultaneously | 5,267 | 11 | 4 | - | PASS |
+| `P-L0: proofs/lane-priority.proof.ts` | *(single-file TS proof)* | Unbounded lane lattice & expiration invariance (`prove(await compile(...))`) | ∞ | ∞ | 6 | 55/55 | PASS |
+| `P-L1: proofs/update-queue-rebase.proof.ts` | *(single-file TS proof)* | Unbounded UpdateQueue rebasing conservation (`prove(await compile(...))`) | ∞ | ∞ | 5 | 37/37 | PASS |
+| `P-L2: proofs/child-lanes-bailout.proof.ts` | *(single-file TS proof)* | Unbounded `childLanes` & bailout soundness (`prove(await compile(...))`) | ∞ | ∞ | 5 | 43/43 | PASS |
+| `P-L4: proofs/commit-effects-order.proof.ts` | *(single-file TS proof)* | Unbounded 4-phase commit, ref & cleanup soundness (`prove(await compile(...))`) | ∞ | ∞ | 8 | 55/55 | PASS |
+| `P-TLA: proofs/ReactInvariantsProof.tla` | `EXTENDS ReactLaneAlgebra` | Composed unbounded TLA+ lane lattice & root invariance (`tla tlapm --strict`) | ∞ | ∞ | 11 theorems | 35/35 | PASS |
 
 **Totals:**
-- **7 model-checked specs:** 15,190 distinct states explored, 35 invariants verified, 0 violations
-- **5 unbounded TLAPM proofs:** 225/225 obligations proved (190 via `prove(await compile(...))`, 35 via `tla tlapm --strict`)
-- **84/84 React source constants** verified bit-for-bit against `packages/react-reconciler` and `packages/scheduler`
+- **9 direct real-React model-checked specs:** **48,730 distinct states**, **37 invariants**, **0 violations**
+- **5 unbounded TLAPM proofs:** **225/225 obligations proved**, **0 failures**
+- **4/4 real React source bugs reproduced & confirmed directly** by `verify-all.mjs`
 
 ---
 
-## Real React Source Bugs & Architectural Subtleties Surfaced
+## Real React Source Bugs & Subtleties Uncovered Directly by Model Checking
 
-Inspecting and formalizing React's actual source code uncovered **three concrete dead-code / bitwise bugs** in React's reconciler plus **one subtle concurrent scheduling invariant** surfaced directly by `tla-ts`:
+### 4 Confirmed Bugs in React's Actual Source Code (Reproduced in `verify-all.mjs`)
 
-1. **Unreachable `OffscreenLane` retry branch in `packages/react-reconciler/src/ReactFiberLane.js:600–607` (`getLanesToRetrySynchronouslyOnError`)**:
-   ```js
-   const everythingButOffscreen = root.pendingLanes & ~OffscreenLane;
-   if (everythingButOffscreen !== NoLanes) {
-     return everythingButOffscreen;
-   }
-   if (everythingButOffscreen & OffscreenLane) { // ALWAYS 0!
-     return OffscreenLane;
-   }
-   ```
-   Because `everythingButOffscreen` already clears `OffscreenLane` via `& ~OffscreenLane`, `everythingButOffscreen & OffscreenLane` is unconditionally `0`. The second `if` was intended to check `root.pendingLanes & OffscreenLane`, so Offscreen-only error recovery retries are never returned.
+1. **`BUG-1` — Stale Entanglement Resurrection in `packages/react-reconciler/src/ReactFiberLane.js:1030–1040` (`markRootFinished` / `getEntangledLanes`) — Discovered automatically by `tla-ts` in a 6-step counterexample!**
+   - **Trace:** `scheduleTransition1 (T1)` -> `beginRender (wip=T1)` -> `scheduleEntangledTransition2 (markRootEntangled(root, T1|T2))` -> `finishWip (commits T1, remaining=T2)` -> `beginRender (picks T2)` -> `suspendWip`.
+   - **Cause:** `markRootFinished` clears `entanglements[index(T1)] = NoLanes`, but **never removes `T1` from surviving `entanglements[index(T2)]`**, which still holds `T1 | T2`. On the next render of `T2`, `getEntangledLanes(root, T2)` reads `entanglements[index(T2)]` and **resurrects already-committed `T1`** (`returns 768 = T1|T2` when `pendingLanes = 512 = T2`). When that render suspends, `markRootSuspended` pollutes `root.suspendedLanes` with `T1`, violating `suspendedLanes ⊆ pendingLanes`!
 
-2. **Algebraic bitwise no-op in `packages/react-reconciler/src/ReactFiberLane.js:425–431` (`getEntangledLanes`)**:
-   ```js
-   if ((entangledLanes & InputContinuousLane) !== NoLanes) {
-     entangledLanes |= entangledLanes & DefaultLane; // NO-OP: x | (x & y) === x
-   }
-   ```
-   For all bitmasks `x, y`, `x | (x & y) === x`. Entangling pending `DefaultLane` work into an `InputContinuousLane` batch requires reading `root.pendingLanes & DefaultLane` instead of `entangledLanes & DefaultLane`.
+2. **`BUG-2` — Unreachable `OffscreenLane` Error-Retry Branch in `packages/react-reconciler/src/ReactFiberLane.js:600–607` (`getLanesToRetrySynchronouslyOnError`)**:
+   - `const everythingButOffscreen = root.pendingLanes & ~OffscreenLane;` masks out `OffscreenLane`, so the subsequent `if (everythingButOffscreen & OffscreenLane)` is unconditionally `0` (intended `root.pendingLanes & OffscreenLane`). Directly calling `getLanesToRetrySynchronouslyOnError({ pendingLanes: OffscreenLane, errorRecoveryDisabledLanes: 0 }, OffscreenLane)` returns `0` instead of `OffscreenLane`.
 
-3. **Unreachable `queue.shared.lanes` reset in `packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:678–683` (`processUpdateQueue`)**:
-   Inside `if (firstBaseUpdate !== null)` (line 547), `firstBaseUpdate` is never reassigned (the newly computed tail/head are `newFirstBaseUpdate` / `newLastBaseUpdate`). Thus line 679's `if (firstBaseUpdate === null) { queue.shared.lanes = NoLanes; }` is dead code — stale transition lanes remain on `queue.shared.lanes` until a later `entangleTransitions` intersects with `root.pendingLanes`.
+3. **`BUG-3` — Bitwise No-Op Entanglement in `packages/react-reconciler/src/ReactFiberLane.js:425–431` (`getEntangledLanes`)**:
+   - `entangledLanes |= entangledLanes & DefaultLane` is algebraically identical to `entangledLanes` (`x | (x & y) === x`), failing to entangle pending `DefaultLane` work into an `InputContinuousLane` render (intended `root.pendingLanes & DefaultLane`).
 
-4. **Best-effort mid-render transition entanglement (`ReactFiberLane.js:440–453`) — surfaced automatically by `tla-ts`**:
-   When testing a strict global entanglement invariant on `specs/lanes-scheduler.tla.ts`, `tla-ts` produced a 4-step counterexample:
-   `scheduleTransition1 -> beginRender (wipLanes = TransitionLane1) -> scheduleTransition2 (entangles T1 | T2)`.
-   React intentionally does **not** interrupt or expand an already in-progress render when a newly arriving transition entangles with `wipLanes`, guaranteeing entanglement closure *at render start* rather than mid-render.
+4. **`BUG-4` — Dead `queue.shared.lanes` Reset in `packages/react-reconciler/src/ReactFiberClassUpdateQueue.js:679` (`processUpdateQueue`)**:
+   - Inside `if (firstBaseUpdate !== null)`, `if (firstBaseUpdate === null) { queue.shared.lanes = NoLanes; }` is unreachable because `firstBaseUpdate` is never reassigned (intended `newFirstBaseUpdate === null`), leaving stale transition lanes on `queue.shared.lanes` even after the queue completely drains.
+
+### 2 Subtle Real-React Architectural Invariants Surfaced by `tla-ts`
+
+- **Deferred `childLanes` bubbling (`ReactFiberConcurrentUpdates.js:119–134`):** When `l1-hooks-real.tla.ts` checked `childLanes` immediately after `dispatchSetState`, `tla-ts` revealed that real React sets `fiber.lanes` immediately (for eager bailout detection) while deferring ancestor `childLanes` updates into `concurrentQueues` until `finishQueueingConcurrentUpdates(root)` runs at the start of the next render. `checkRealFiberTreeInvariants` captures this exact contract using React's real `getConcurrentlyUpdatedLanesForRoot(root)`.
+- **Bailout `return` pointer alias inside `<Suspense>` (`ReactFiberCompleteWork.js:876`):** When `l3-context-suspense-errors-real.tla.ts` committed a `<Suspense>` fallback, `tla-ts` surfaced that the hidden `OffscreenComponent` (`tag=22`) bails out without cloning its primary child, so the child's `.return` pointer validly points to `parent.alternate` rather than `parent` (`child.return === parent || child.return === parent.alternate`).
 
 ---
 
@@ -144,10 +100,6 @@ Inspecting and formalizing React's actual source code uncovered **three concrete
 ```bash
 cd formal
 npm install
-npm run verify   # Runs parity audit, all 7 model checks, and all 5 unbounded TLAPM proofs
+npm run verify   # Runs prepare-react, 4 bug witnesses, all 9 real-React model checks, and 5 TLAPM proofs
 npm run tlapm    # Runs `tla tlapm --strict proofs/ReactInvariantsProof.tla` directly
 ```
-
-### `tla-ts` Runtime Notes
-- **Node < 25 polyfill:** `formal/verify-all.mjs` installs a 3-line `Uint8Array.prototype.toBase64` polyfill before importing `tla` so Node 22/24 runtimes work seamlessly.
-- **TypeScript TLAPM proofs (`prove(await compile(...))`):** `tla-ts`'s TypeScript proof translator operates on single-file pure TS (without `import` statements) and assigns equal precedence to `/\` and `\/`; all `.proof.ts` invariants therefore express implications via `if (...) { return ...; } return true;` (`IF ... THEN ... ELSE TRUE`) for unambiguous TLA+ output.

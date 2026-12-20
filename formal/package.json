@@ -1,14 +1,16 @@
 {
   "name": "react-formal-tla",
   "version": "1.0.0",
-  "description": "Composable formal verification of React's core architecture using tla-ts",
+  "description": "Direct formal verification of React's actual core source code using tla-ts",
   "private": true,
   "type": "module",
   "scripts": {
-    "verify": "node verify-all.mjs",
+    "prepare-react": "node prepare-react.mjs",
+    "verify": "node --max-old-space-size=6144 verify-all.mjs",
     "tlapm": "tla tlapm --strict proofs/ReactInvariantsProof.tla"
   },
   "dependencies": {
+    "flow-remove-types": "^2.349.0",
     "tla": "0.0.23-dev.3806640e5"
   }
 }
