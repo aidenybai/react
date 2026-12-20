@@ -25,6 +25,16 @@ import {
   unsettledRootFiber,
 } from './ReactFiberPermanentFiber';
 import {
+  PartialEditAppend,
+  PartialEditDelete,
+  PartialEditPrepend,
+  PartialEditSwap2,
+  clearPartialListEdit,
+  getPartialListEdit,
+  hasPartialListEdit,
+} from './ReactFiberPartialListEdit';
+import {HostUpdate, NoFlags} from './ReactFiberFlags';
+import {
   supportsPersistence,
   updateFragmentInstanceFiber,
 } from './ReactFiberConfig';
@@ -195,19 +205,45 @@ const deepWork: Array<Fiber> = [];
 const MAX_DEPTH = 500;
 
 function settle(work: Fiber, permanent: Fiber, depth: number): void {
-  const firstChild = work.child;
-  const isShared = firstChild === permanent.child;
-  clearDirectUpdates(work);
-  moveContent(work, permanent);
-  if (permanent.tag === Fragment && permanent.stateNode !== null) {
-    updateFragmentInstanceFiber(permanent, permanent.stateNode);
-  }
-  if (isShared) {
-    // It bailed out.
-  } else if (depth > MAX_DEPTH) {
-    deepWork.push(work, permanent);
-  } else {
-    settleChildren(work, firstChild, permanent, depth + 1);
+  while (true) {
+    const firstChild = work.child;
+    const permChild = permanent.child;
+    const isShared = firstChild === permChild;
+    if ((work.flags & HostUpdate) !== NoFlags) {
+      clearDirectUpdates(work);
+    }
+    moveContent(work, permanent);
+    if (permanent.tag === Fragment && permanent.stateNode !== null) {
+      updateFragmentInstanceFiber(permanent, permanent.stateNode);
+    }
+    if (isShared) {
+      // It bailed out.
+      return;
+    }
+    if (
+      firstChild !== null &&
+      firstChild.sibling === null &&
+      firstChild.alternate !== null &&
+      permChild !== null &&
+      permChild.sibling === null &&
+      !hasPartialListEdit(work)
+    ) {
+      const nextPermanent = firstChild.alternate;
+      if (!hasPartialChildren(work)) {
+        nextPermanent.return = permanent;
+        permanent.child = nextPermanent;
+        nextPermanent.sibling = null;
+      }
+      work = firstChild;
+      permanent = nextPermanent;
+      continue;
+    }
+    if (depth > MAX_DEPTH) {
+      deepWork.push(work, permanent);
+    } else {
+      settleChildren(work, firstChild, permanent, depth + 1);
+    }
+    return;
   }
 }
 
@@ -219,6 +255,115 @@ function settleChildren(
 ): void {
   let child = firstChild;
   if (hasPartialChildren(work)) {
+    const edit = getPartialListEdit(work);
+    if (edit !== undefined) {
+      clearPartialListEdit(work);
+      forgetChildWithWork(permanent);
+      switch (edit.kind) {
+        case PartialEditDelete: {
+          const afterDeleted = edit.afterDeleted;
+          if (edit.prevBeforeDeleted === null) {
+            permanent.child = afterDeleted;
+          } else {
+            edit.prevBeforeDeleted.sibling = afterDeleted;
+          }
+          let cur = afterDeleted;
+          while (cur !== null) {
+            cur.index--;
+            cur = cur.sibling;
+          }
+          while (child !== null) {
+            const next: Fiber | null = child.sibling;
+            const childPermanent: Fiber = child.alternate as any;
+            settle(child, childPermanent, depth);
+            child = next;
+          }
+          return;
+        }
+        case PartialEditAppend: {
+          const appendHead = edit.appendHead;
+          while (child !== null && child !== appendHead) {
+            const next: Fiber | null = child.sibling;
+            const childPermanent: Fiber = child.alternate as any;
+            settle(child, childPermanent, depth);
+            child = next;
+          }
+          edit.prevTail.sibling = appendHead;
+          let added: Fiber | null = appendHead;
+          while (added !== null) {
+            added.return = permanent;
+            added = added.sibling;
+          }
+          return;
+        }
+        case PartialEditPrepend: {
+          const prependHead = edit.prependHead;
+          const prependTail = edit.prependTail;
+          const suffixWork: Fiber | null = prependTail.sibling;
+          const oldFirst = permanent.child;
+          let added: Fiber | null = prependHead;
+          while (added !== null) {
+            added.return = permanent;
+            if (added === prependTail) {
+              break;
+            }
+            added = added.sibling;
+          }
+          prependTail.sibling = oldFirst;
+          permanent.child = prependHead;
+          let oldCur = oldFirst;
+          const shift = edit.count;
+          while (oldCur !== null) {
+            oldCur.index += shift;
+            oldCur = oldCur.sibling;
+          }
+          let sw = suffixWork;
+          while (sw !== null) {
+            const next: Fiber | null = sw.sibling;
+            const childPermanent: Fiber = sw.alternate as any;
+            settle(sw, childPermanent, depth);
+            sw = next;
+          }
+          return;
+        }
+        case PartialEditSwap2: {
+          const a = edit.a;
+          const b = edit.b;
+          const prevA = edit.prevA;
+          const prevB = edit.prevB;
+          const nextB = b.sibling;
+          if (a.sibling === b) {
+            if (prevA === null) {
+              permanent.child = b;
+            } else {
+              prevA.sibling = b;
+            }
+            b.sibling = a;
+            a.sibling = nextB;
+          } else {
+            const nextA = a.sibling;
+            if (prevA === null) {
+              permanent.child = b;
+            } else {
+              prevA.sibling = b;
+            }
+            b.sibling = nextA;
+            prevB.sibling = a;
+            a.sibling = nextB;
+          }
+          const tmpIdx = a.index;
+          a.index = b.index;
+          b.index = tmpIdx;
+          while (child !== null) {
+            const next: Fiber | null = child.sibling;
+            const childPermanent: Fiber = child.alternate as any;
+            settle(child, childPermanent, depth);
+            child = next;
+          }
+          return;
+        }
+      }
+    }
     // The list of children stays as it is.
     while (child !== null) {
       const childPermanent: Fiber = child.alternate as any;

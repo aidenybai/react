@@ -62,6 +62,7 @@ import {forEachDirectUpdate} from './ReactFiberDirectUpdates';
 import {
   getFirstChildInFinishedTree,
   getSiblingInFinishedTree,
+  hasPartialChildren,
 } from './ReactFiberPermanentFiber';
 import {captureCommitPhaseError} from './ReactFiberWorkLoop';
 import {trackHostMutation} from './ReactFiberMutationTracking';
@@ -147,11 +148,17 @@ export function commitHostUpdate(
   }
 }
 
-function commitDirectUpdate(leaf: Fiber, nextProps: any): void {
-  if (leaf.tag === HostText) {
-    commitHostTextUpdate(leaf, nextProps, leaf.memoizedProps);
-  } else {
-    commitHostUpdate(leaf, nextProps, leaf.memoizedProps);
+function commitDirectUpdate(
+  leaf: Fiber,
+  nextProps: any,
+  isPropsOnly: boolean,
+): void {
+  if (!isPropsOnly) {
+    if (leaf.tag === HostText) {
+      commitHostTextUpdate(leaf, nextProps, leaf.memoizedProps);
+    } else {
+      commitHostUpdate(leaf, nextProps, leaf.memoizedProps);
+    }
   }
   // There's no other fiber for this commit, and effects can look at the props.
   leaf.pendingProps = nextProps;
@@ -415,7 +422,14 @@ function getInsertionPoint(finishedWork: Fiber): ?Instance {
       ? nextInsertionPoint
       : getHostSibling(finishedWork);
   const sibling = finishedWork.sibling;
-  if (sibling !== null && (sibling.flags & Placement) !== NoFlags) {
+  const parent = finishedWork.return;
+  if (
+    sibling !== null &&
+    (sibling.flags & Placement) !== NoFlags &&
+    (parent === null ||
+      !hasPartialChildren(parent) ||
+      (finishedWork.alternate === null && sibling.alternate === null))
+  ) {
     nextInsertion = sibling;
     nextInsertionPoint = before;
   } else {

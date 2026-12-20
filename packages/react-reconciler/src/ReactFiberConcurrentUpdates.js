@@ -263,7 +263,7 @@ function markUpdateLaneFromFiberToRoot(
   let node = sourceFiber;
   while (parentOrPausedParent !== null) {
     const parent = getPermanentFiber(parentOrPausedParent);
-    markChildWithWork(parent, node);
+    markChildWithWork(parent, getPermanentFiber(node));
     parent.childLanes = mergeLanes(parent.childLanes, lane);
     alternate = parent.alternate;
     if (alternate !== null) {

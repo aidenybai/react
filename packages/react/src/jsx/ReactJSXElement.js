@@ -628,11 +628,11 @@ export function createElement(type, config, children) {
   let propName;
 
   // Reserved names are extracted
-  const props = {};
-
+  let props;
   let key = null;
 
   if (config != null) {
+    props = {};
     if (__DEV__) {
       if (
         !didWarnAboutOldJSXRuntime &&
@@ -667,41 +667,55 @@ export function createElement(type, config, children) {
     // Remaining properties are added to a new props object
     for (propName in config) {
       if (
-        hasOwnProperty.call(config, propName) &&
-        // Skip over reserved prop names
+        // Skip over reserved prop names before hasOwnProperty for faster keyed elements.
         propName !== 'key' &&
-        // Even though we don't use these anymore in the runtime, we don't want
-        // them to appear as props, so in createElement we filter them out.
-        // We don't have to do this in the jsx() runtime because the jsx()
-        // transform never passed these as props; it used separate arguments.
         propName !== '__self' &&
-        propName !== '__source'
+        propName !== '__source' &&
+        hasOwnProperty.call(config, propName)
       ) {
         props[propName] = config[propName];
       }
     }
-  }
 
-  // Children can be more than one argument, and those are transferred onto
-  // the newly allocated props object.
-  const childrenLength = arguments.length - 2;
-  if (childrenLength === 1) {
-    props.children = children;
-  } else if (childrenLength > 1) {
-    const childArray = Array(childrenLength);
-    for (let i = 0; i < childrenLength; i++) {
-      childArray[i] = arguments[i + 2];
-    }
-    if (__DEV__) {
-      if (Object.freeze) {
-        Object.freeze(childArray);
+    // Children can be more than one argument, and those are transferred onto
+    // the newly allocated props object.
+    const childrenLength = arguments.length - 2;
+    if (childrenLength === 1) {
+      props.children = children;
+    } else if (childrenLength > 1) {
+      const childArray = Array(childrenLength);
+      for (let i = 0; i < childrenLength; i++) {
+        childArray[i] = arguments[i + 2];
       }
+      if (__DEV__) {
+        if (Object.freeze) {
+          Object.freeze(childArray);
+        }
+      }
+      props.children = childArray;
     }
-    props.children = childArray;
+  } else {
+    const childrenLength = arguments.length - 2;
+    if (childrenLength === 1) {
+      props = {children: children};
+    } else if (childrenLength > 1) {
+      const childArray = Array(childrenLength);
+      for (let i = 0; i < childrenLength; i++) {
+        childArray[i] = arguments[i + 2];
+      }
+      if (__DEV__) {
+        if (Object.freeze) {
+          Object.freeze(childArray);
+        }
+      }
+      props = {children: childArray};
+    } else {
+      props = {};
+    }
   }
 
   // Resolve default props
-  if (type && type.defaultProps) {
+  if (typeof type !== 'string' && type && type.defaultProps) {
     const defaultProps = type.defaultProps;
     for (propName in defaultProps) {
       if (props[propName] === undefined) {

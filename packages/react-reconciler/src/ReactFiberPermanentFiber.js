@@ -13,6 +13,13 @@ import type {Lanes} from './ReactFiberLane';
 import {enablePermanentTree} from 'shared/ReactFeatureFlags';
 
 import {NoMode, PartialChildrenMode} from './ReactTypeOfMode';
+import {
+  PartialEditAppend,
+  PartialEditDelete,
+  PartialEditPrepend,
+  PartialEditSwap2,
+  getPartialListEdit,
+} from './ReactFiberPartialListEdit';
 
 // This doesn't import the rest of the reconciler, because some of what uses it
 // is loaded before that.
@@ -80,6 +87,23 @@ export function getFirstChildInFinishedTree(
 ): Fiber | null {
   if (hasPartialChildren(parent)) {
     const permanentParent: Fiber = parent.alternate as any;
+    const edit = getPartialListEdit(parent);
+    if (edit !== undefined) {
+      switch (edit.kind) {
+        case PartialEditDelete:
+          if (permanentParent.child === edit.deleted) {
+            return getFinishedFiber(edit.afterDeleted, renderId);
+          }
+          break;
+        case PartialEditPrepend:
+          return edit.prependHead;
+        case PartialEditSwap2:
+          if (edit.prevA === null) {
+            return getFinishedFiber(edit.b, renderId);
+          }
+          break;
+      }
+    }
     return getFinishedFiber(permanentParent.child, renderId);
   }
   return parent.child;
@@ -95,6 +119,60 @@ export function getSiblingInFinishedTree(
       fiber.alternate !== null && fiber.renderId === renderId
         ? fiber.alternate
         : fiber;
+    const edit = getPartialListEdit(parent);
+    if (edit !== undefined) {
+      switch (edit.kind) {
+        case PartialEditDelete: {
+          const next = permanent.sibling;
+          if (next === edit.deleted) {
+            return getFinishedFiber(edit.afterDeleted, renderId);
+          }
+          return getFinishedFiber(next, renderId);
+        }
+        case PartialEditAppend: {
+          if (permanent === edit.prevTail) {
+            return edit.appendHead;
+          }
+          return getFinishedFiber(permanent.sibling, renderId);
+        }
+        case PartialEditPrepend: {
+          if (fiber === edit.prependTail) {
+            const permanentParent: Fiber = parent.alternate as any;
+            return getFinishedFiber(permanentParent.child, renderId);
+          }
+          return getFinishedFiber(permanent.sibling, renderId);
+        }
+        case PartialEditSwap2: {
+          const a = edit.a;
+          const b = edit.b;
+          if (a.sibling === b) {
+            if (permanent === edit.prevA) {
+              return getFinishedFiber(b, renderId);
+            }
+            if (permanent === b) {
+              return getFinishedFiber(a, renderId);
+            }
+            if (permanent === a) {
+              return getFinishedFiber(b.sibling, renderId);
+            }
+          } else {
+            if (permanent === edit.prevA) {
+              return getFinishedFiber(b, renderId);
+            }
+            if (permanent === b) {
+              return getFinishedFiber(a.sibling, renderId);
+            }
+            if (permanent === edit.prevB) {
+              return getFinishedFiber(a, renderId);
+            }
+            if (permanent === a) {
+              return getFinishedFiber(b.sibling, renderId);
+            }
+          }
+          return getFinishedFiber(permanent.sibling, renderId);
+        }
+      }
+    }
     return getFinishedFiber(permanent.sibling, renderId);
   }
   return fiber.sibling;

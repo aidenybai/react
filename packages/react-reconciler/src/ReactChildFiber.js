@@ -57,6 +57,7 @@ import {
   enablePermanentTree,
   enableAsyncIterableChildren,
   enableOptimisticKey,
+  enableProfilerTimer,
 } from 'shared/ReactFeatureFlags';
 
 import {
@@ -74,7 +75,20 @@ import {
   hasPartialChildren,
   getOnlyChildWithWork,
 } from './ReactFiberPermanentFiber';
-import {PartialChildrenMode} from './ReactTypeOfMode';
+import {
+  PartialEditAppend,
+  PartialEditDelete,
+  PartialEditPrepend,
+  PartialEditSwap2,
+  setPartialListEdit,
+} from './ReactFiberPartialListEdit';
+import {
+  NeedsFiberMode,
+  NoMode,
+  PartialChildrenMode,
+  ProfileMode,
+} from './ReactTypeOfMode';
+import {isDevToolsPresent} from './ReactFiberDevToolsHook';
 import {
   canHaveDirectUpdates,
   clearDirectUpdates,
@@ -85,7 +99,7 @@ import {hasChangedProvider} from './ReactFiberNewContext';
 import {isInRevealedTree} from './ReactFiberHiddenContext';
 import is from 'shared/objectIs';
 import hasOwnProperty from 'shared/hasOwnProperty';
-import {includesSomeLane} from './ReactFiberLane';
+import {NoLanes, includesSomeLane} from './ReactFiberLane';
 import {getIsHydrating} from './ReactFiberHydrationContext';
 import {reuseChild, reuseMountedChildren} from './ReactFiberPausedRender';
 import {pushTreeFork} from './ReactFiberTreeContext';
@@ -433,6 +447,30 @@ type ChildReconciler = (
   lanes: Lanes,
 ) => Fiber | null;
 
+// Reusable flat scratch buffers for O(K log K) minimizeMoves (zero Map/heap allocs).
+const lisFibers: Array<Fiber> = [];
+let lisOldIdx: Int32Array = new Int32Array(64);
+let lisEnds: Int32Array = new Int32Array(64);
+let lisPrev: Int32Array = new Int32Array(64);
+
+function ensureLISBuffers(needed: number): void {
+  if (needed > lisOldIdx.length) {
+    let cap = lisOldIdx.length;
+    while (cap < needed) {
+      cap <<= 1;
+    }
+    const nextOld = new Int32Array(cap);
+    nextOld.set(lisOldIdx);
+    lisOldIdx = nextOld;
+    const nextEnds = new Int32Array(cap);
+    nextEnds.set(lisEnds);
+    lisEnds = nextEnds;
+    const nextPrev = new Int32Array(cap);
+    nextPrev.set(lisPrev);
+    lisPrev = nextPrev;
+  }
+}
+
 // This wrapper function exists because I expect to clone the code in each path
 // to be able to optimize each path individually by branching early. This needs
 // a compiler or we can do it manually. Helpers that don't need this branching
@@ -555,37 +593,47 @@ function createChildReconciler(
   // that stayed. If the last child moves to the front, that moves all of the
   // others. This keeps as many as possible in place instead.
   function minimizeMoves(firstChild: Fiber | null): void {
-    // For each length, the child with the lowest old index that a run of children
-    // in the right order can end with.
-    const ends: Array<Fiber> = [];
-    const previousInRun: Map<Fiber, Fiber> = new Map();
+    let count = 0;
+    let endsLen = 0;
     let child = firstChild;
     while (child !== null) {
       const current = child.alternate;
       if (current !== null) {
+        if (count >= lisOldIdx.length) {
+          ensureLISBuffers(count + 1);
+        }
+        const oi = current.index;
+        lisFibers[count] = child;
+        lisOldIdx[count] = oi;
         let low = 0;
-        let high = ends.length;
+        let high = endsLen;
         while (low < high) {
-          const middle = (low + high) >> 1;
-          if ((ends[middle].alternate as any).index < current.index) {
+          const middle = (low + high) >>> 1;
+          if (lisOldIdx[lisEnds[middle]] < oi) {
             low = middle + 1;
           } else {
             high = middle;
           }
         }
-        if (low > 0) {
-          previousInRun.set(child, ends[low - 1]);
+        lisPrev[count] = low > 0 ? lisEnds[low - 1] : -1;
+        lisEnds[low] = count;
+        if (low === endsLen) {
+          endsLen++;
         }
-        ends[low] = child;
         child.flags |= Placement;
+        count++;
       }
       child = child.sibling;
     }
-    let stays: void | Fiber = ends[ends.length - 1];
-    while (stays !== undefined) {
-      stays.flags &= ~Placement;
-      stays = previousInRun.get(stays);
+    if (endsLen > 0) {
+      let pos = lisEnds[endsLen - 1];
+      while (pos !== -1) {
+        lisFibers[pos].flags &= ~Placement;
+        pos = lisPrev[pos];
+      }
     }
+    // Release references so old fibers are never retained by scratch array.
+    lisFibers.length = 0;
   }
 
   function placeSingleChild(newFiber: Fiber): Fiber {
@@ -2433,16 +2481,28 @@ export function validateSuspenseListChildren(
 // The same as shallowEqual, but faster if the children are different, which is
 // usually the case.
 function hasSameProps(prevProps: any, nextProps: any): boolean {
-  if (!is(prevProps.children, nextProps.children)) {
+  const prevChildren = prevProps.children;
+  const nextChildren = nextProps.children;
+  if (
+    prevChildren !== nextChildren
+      ? !is(prevChildren, nextChildren)
+      : prevChildren === 0 && 1 / prevChildren !== 1 / nextChildren
+  ) {
     return false;
   }
   let count = 0;
   for (const name in nextProps) {
     if (hasOwnProperty.call(nextProps, name)) {
+      const prevVal = prevProps[name];
+      const nextVal = nextProps[name];
       if (
-        !is(prevProps[name], nextProps[name]) ||
-        !hasOwnProperty.call(prevProps, name)
+        prevVal !== nextVal
+          ? !is(prevVal, nextVal)
+          : prevVal === 0 && 1 / prevVal !== 1 / nextVal
       ) {
+        return false;
+      }
+      if (prevVal === undefined && !hasOwnProperty.call(prevProps, name)) {
         return false;
       }
       count++;
@@ -2500,6 +2560,415 @@ function compareWithProps(child: Fiber, nextProps: any): 0 | 1 | 2 {
   }
 }
 
+function matchesUnchangedKeyedElement(
+  fiber: Fiber,
+  el: any,
+  expectedIndex: number,
+): boolean {
+  if (
+    typeof el !== 'object' ||
+    el === null ||
+    el.$$typeof !== REACT_ELEMENT_TYPE ||
+    typeof el.key !== 'string' ||
+    fiber.key !== el.key ||
+    fiber.elementType !== el.type ||
+    el.type === REACT_FRAGMENT_TYPE ||
+    fiber.index !== expectedIndex ||
+    (fiber.lanes | fiber.childLanes) !== NoLanes
+  ) {
+    return false;
+  }
+  const props = el.props;
+  const nextRef = props.ref !== undefined ? props.ref : null;
+  return fiber.ref === nextRef && compareWithProps(fiber, props) === Unchanged;
+}
+
+function tryPartialListEdit(
+  current: Fiber,
+  workInProgress: Fiber,
+  nextChildren: Array<any>,
+  count: number,
+  firstChild: Fiber,
+  child: Fiber | null,
+  prevPermanent: Fiber | null,
+  i: number,
+  previous: Fiber | null,
+  lanes: Lanes,
+): boolean {
+  if (
+    __DEV__ ||
+    workInProgress.tag !== HostComponent ||
+    current.childLanes !== NoLanes ||
+    getIsHydrating() ||
+    isDevToolsPresent ||
+    (enableProfilerTimer && (workInProgress.mode & ProfileMode) !== NoMode)
+  ) {
+    return false;
+  }
+
+  // (1) Tail append: all existing permanent children matched in-place and new
+  // ReactElements are appended at the end.
+  if (child === null && i < count && prevPermanent !== null) {
+    for (let k = i; k < count; k++) {
+      const el = nextChildren[k];
+      if (el === null || el === undefined || typeof el === 'boolean') {
+        continue;
+      }
+      if (
+        typeof el !== 'object' ||
+        el.$$typeof !== REACT_ELEMENT_TYPE ||
+        el.type === REACT_FRAGMENT_TYPE ||
+        (enableOptimisticKey && el.key === REACT_OPTIMISTIC_KEY)
+      ) {
+        return false;
+      }
+    }
+    let appendHead: Fiber | null = null;
+    let appendTail: Fiber | null = null;
+    const mode = workInProgress.mode;
+    for (let k = i; k < count; k++) {
+      const el = nextChildren[k];
+      if (el === null || el === undefined || typeof el === 'boolean') {
+        continue;
+      }
+      const nf = createFiberFromElement(el, mode, lanes);
+      const props = el.props;
+      nf.ref = props.ref !== undefined ? props.ref : null;
+      nf.return = workInProgress;
+      nf.index = k;
+      nf.flags |= Placement;
+      if (appendHead === null) {
+        appendHead = nf;
+      } else {
+        (appendTail as any).sibling = nf;
+      }
+      appendTail = nf;
+    }
+    if (appendHead !== null) {
+      if (previous === null) {
+        workInProgress.child = appendHead;
+      } else {
+        previous.sibling = appendHead;
+      }
+      setPartialListEdit(workInProgress, {
+        kind: PartialEditAppend,
+        appendHead,
+        prevTail: prevPermanent,
+      });
+      workInProgress.mode |= PartialChildrenMode;
+    } else if (previous !== null) {
+      workInProgress.mode |= PartialChildrenMode;
+    }
+    return true;
+  }
+
+  if (child === null || i >= count) {
+    return false;
+  }
+
+  // (2) Single-element deletion: skipping `child` aligns every remaining
+  // permanent sibling with `nextChildren[i..count-1]`, all unchanged.
+  const nextAfterDeleted = child.sibling;
+  if (
+    nextAfterDeleted !== null &&
+    typeof nextAfterDeleted.key === 'string' &&
+    matchesUnchangedKeyedElement(nextAfterDeleted, nextChildren[i], i + 1)
+  ) {
+    let o: Fiber | null = nextAfterDeleted.sibling;
+    let k = i + 1;
+    let aligned = true;
+    while (o !== null && k < count) {
+      if (!matchesUnchangedKeyedElement(o, nextChildren[k], k + 1)) {
+        aligned = false;
+        break;
+      }
+      o = o.sibling;
+      k++;
+    }
+    if (aligned && o === null && k === count) {
+      if (child.alternate !== null) {
+        disconnectUnusedWork(child, workInProgress);
+      }
+      let cur: Fiber | null = nextAfterDeleted;
+      while (cur !== null) {
+        if (cur.alternate !== null) {
+          disconnectUnusedWork(cur, workInProgress);
+        }
+        cur = cur.sibling;
+      }
+      const deletions = workInProgress.deletions;
+      if (deletions === null) {
+        workInProgress.deletions = [child];
+        workInProgress.flags |= ChildDeletion;
+      } else {
+        deletions.push(child);
+      }
+      if (previous === null) {
+        workInProgress.child = null;
+      }
+      setPartialListEdit(workInProgress, {
+        kind: PartialEditDelete,
+        deleted: child,
+        prevBeforeDeleted: prevPermanent,
+        afterDeleted: nextAfterDeleted,
+      });
+      workInProgress.mode |= PartialChildrenMode;
+      return true;
+    }
+  }
+
+  // (3) Head prepend: at index 0, new ReactElements are prepended in front of
+  // `firstChild` and every existing permanent sibling aligns unchanged.
+  if (
+    i === 0 &&
+    previous === null &&
+    child === firstChild &&
+    count > 1 &&
+    typeof firstChild.key === 'string'
+  ) {
+    const firstKey = firstChild.key;
+    const firstType = firstChild.elementType;
+    let prependCount = -1;
+    for (let p = 1; p < count; p++) {
+      const el = nextChildren[p];
+      if (
+        typeof el === 'object' &&
+        el !== null &&
+        el.$$typeof === REACT_ELEMENT_TYPE &&
+        el.key === firstKey &&
+        el.type === firstType &&
+        el.type !== REACT_FRAGMENT_TYPE
+      ) {
+        prependCount = p;
+        break;
+      }
+    }
+    if (prependCount > 0) {
+      let validPrefix = true;
+      let hasNonNullPrefix = false;
+      for (let p = 0; p < prependCount; p++) {
+        const el = nextChildren[p];
+        if (el === null || el === undefined || typeof el === 'boolean') {
+          continue;
+        }
+        if (
+          typeof el !== 'object' ||
+          el.$$typeof !== REACT_ELEMENT_TYPE ||
+          el.type === REACT_FRAGMENT_TYPE ||
+          (enableOptimisticKey && el.key === REACT_OPTIMISTIC_KEY)
+        ) {
+          validPrefix = false;
+          break;
+        }
+        hasNonNullPrefix = true;
+      }
+      if (validPrefix && hasNonNullPrefix) {
+        let o: Fiber | null = firstChild;
+        let k = prependCount;
+        let aligned = true;
+        while (o !== null && k < count) {
+          if (
+            !matchesUnchangedKeyedElement(o, nextChildren[k], k - prependCount)
+          ) {
+            aligned = false;
+            break;
+          }
+          o = o.sibling;
+          k++;
+        }
+        if (aligned && o === null && k === count) {
+          let cur: Fiber | null = firstChild;
+          while (cur !== null) {
+            if (cur.alternate !== null) {
+              disconnectUnusedWork(cur, workInProgress);
+            }
+            cur = cur.sibling;
+          }
+          let prependHead: Fiber | null = null;
+          let prependTail: Fiber | null = null;
+          const mode = workInProgress.mode;
+          for (let p = 0; p < prependCount; p++) {
+            const el = nextChildren[p];
+            if (el === null || el === undefined || typeof el === 'boolean') {
+              continue;
+            }
+            const nf = createFiberFromElement(el, mode, lanes);
+            const props = el.props;
+            nf.ref = props.ref !== undefined ? props.ref : null;
+            nf.return = workInProgress;
+            nf.index = p;
+            nf.flags |= Placement;
+            if (prependHead === null) {
+              prependHead = nf;
+            } else {
+              (prependTail as any).sibling = nf;
+            }
+            prependTail = nf;
+          }
+          workInProgress.child = prependHead;
+          setPartialListEdit(workInProgress, {
+            kind: PartialEditPrepend,
+            prependHead: prependHead as any,
+            prependTail: prependTail as any,
+            count: prependCount,
+          });
+          workInProgress.mode |= PartialChildrenMode;
+          return true;
+        }
+      }
+    }
+  }
+
+  // (4) 2-endpoint swap: `a` at `i` and `b` at `idxB` swapped positions, while
+  // every intermediate and trailing sibling stays unchanged in place.
+  const elAtA = nextChildren[i];
+  if (
+    typeof child.key === 'string' &&
+    typeof elAtA === 'object' &&
+    elAtA !== null &&
+    elAtA.$$typeof === REACT_ELEMENT_TYPE &&
+    typeof elAtA.key === 'string' &&
+    elAtA.type !== REACT_FRAGMENT_TYPE &&
+    child.index === i &&
+    (child.lanes | child.childLanes) === NoLanes
+  ) {
+    const a: Fiber = child;
+    const prevA = prevPermanent;
+    const keyWantedAtA = elAtA.key;
+    let prevCur: Fiber = a;
+    let cur: Fiber | null = a.sibling;
+    let k = i + 1;
+    let b: Fiber | null = null;
+    let prevB: Fiber | null = null;
+    let idxB = -1;
+    while (cur !== null && k < count) {
+      if (cur.key === keyWantedAtA) {
+        b = cur;
+        prevB = prevCur;
+        idxB = k;
+        break;
+      }
+      if (!matchesUnchangedKeyedElement(cur, nextChildren[k], k)) {
+        return false;
+      }
+      prevCur = cur;
+      cur = cur.sibling;
+      k++;
+    }
+    if (b !== null && prevB !== null && b.index === idxB) {
+      const elAtB = nextChildren[idxB];
+      if (
+        typeof elAtB === 'object' &&
+        elAtB !== null &&
+        elAtB.$$typeof === REACT_ELEMENT_TYPE &&
+        elAtB.key === a.key &&
+        elAtB.type === a.elementType &&
+        elAtA.type === b.elementType &&
+        (b.lanes | b.childLanes) === NoLanes
+      ) {
+        const propsAtA = elAtA.props;
+        const propsAtB = elAtB.props;
+        const refAtA = propsAtA.ref !== undefined ? propsAtA.ref : null;
+        const refAtB = propsAtB.ref !== undefined ? propsAtB.ref : null;
+        if (b.ref === refAtA && a.ref === refAtB) {
+          let suffix: Fiber | null = b.sibling;
+          let sk = idxB + 1;
+          let suffixAligned = true;
+          while (suffix !== null && sk < count) {
+            if (!matchesUnchangedKeyedElement(suffix, nextChildren[sk], sk)) {
+              suffixAligned = false;
+              break;
+            }
+            suffix = suffix.sibling;
+            sk++;
+          }
+          if (suffixAligned && suffix === null && sk === count) {
+            let scan: Fiber | null = a.sibling;
+            while (scan !== null) {
+              if (scan !== b && scan.alternate !== null) {
+                disconnectUnusedWork(scan, workInProgress);
+              }
+              scan = scan.sibling;
+            }
+            const bStatus = compareWithProps(b, propsAtA);
+            const aStatus = compareWithProps(a, propsAtB);
+            const workB =
+              reuseChild(
+                b,
+                bStatus === Unchanged ? b.memoizedProps : propsAtA,
+              ) ||
+              createWorkInProgress(
+                b,
+                bStatus === Unchanged ? b.memoizedProps : propsAtA,
+              );
+            if (bStatus === HasDifferentProps) {
+              workB.flags |= PerformedWork;
+            }
+            workB.flags |= Placement;
+            workB.return = workInProgress;
+            workB.index = i;
+            workB.ref = refAtA;
+            workB.sibling = null;
+
+            if (a.sibling === b) {
+              if (aStatus !== Unchanged) {
+                const workA =
+                  reuseChild(a, propsAtB) || createWorkInProgress(a, propsAtB);
+                if (aStatus === HasDifferentProps) {
+                  workA.flags |= PerformedWork;
+                }
+                workA.return = workInProgress;
+                workA.index = idxB;
+                workA.ref = refAtB;
+                workA.sibling = null;
+                workB.sibling = workA;
+              } else if (a.alternate !== null) {
+                disconnectUnusedWork(a, workInProgress);
+              }
+            } else {
+              const workA =
+                reuseChild(
+                  a,
+                  aStatus === Unchanged ? a.memoizedProps : propsAtB,
+                ) ||
+                createWorkInProgress(
+                  a,
+                  aStatus === Unchanged ? a.memoizedProps : propsAtB,
+                );
+              if (aStatus === HasDifferentProps) {
+                workA.flags |= PerformedWork;
+              }
+              workA.flags |= Placement;
+              workA.return = workInProgress;
+              workA.index = idxB;
+              workA.ref = refAtB;
+              workA.sibling = null;
+              workB.sibling = workA;
+            }
+
+            if (previous === null) {
+              workInProgress.child = workB;
+            } else {
+              previous.sibling = workB;
+            }
+            setPartialListEdit(workInProgress, {
+              kind: PartialEditSwap2,
+              a,
+              prevA,
+              b,
+              prevB,
+            });
+            workInProgress.mode |= PartialChildrenMode;
+            return true;
+          }
+        }
+      }
+    }
+  }
+
+  return false;
+}
+
 // If the children are the same nodes in the same order, only the ones that
 // changed have to be worked on, and the list can stay as it is. Returns false if
 // they aren't.
@@ -2520,6 +2989,7 @@ export function reconcileChildrenInPlace(
     !mayHaveContextChange && canHaveDirectUpdates(workInProgress);
   const firstChild = current.child;
   let previous: Fiber | null = null;
+  let prevPermanent: Fiber | null = null;
   let child = firstChild;
   let i = 0;
   for (; i < count; i++) {
@@ -2554,14 +3024,26 @@ export function reconcileChildrenInPlace(
         if (nextProps.ref !== undefined) {
           nextRef = nextProps.ref;
         }
-        const comparison =
+        if (
           !mayHaveContextChange &&
           child.ref === nextRef &&
           !includesSomeLane(child.lanes | child.childLanes, lanes)
-            ? compareWithProps(child, nextProps)
-            : NeedsWork;
-        isUnchanged = comparison === Unchanged;
-        didCompareProps = comparison === HasDifferentProps;
+        ) {
+          if (
+            mayHaveDirectUpdates &&
+            child.tag === HostComponent &&
+            (child.mode & NeedsFiberMode) === NoMode &&
+            (!__DEV__ || nextChild._debugInfo == null)
+          ) {
+            isUnchanged = child.memoizedProps === nextProps;
+          } else {
+            const comparison = compareWithProps(child, nextProps);
+            isUnchanged = comparison === Unchanged;
+            didCompareProps = comparison === HasDifferentProps;
+          }
+        } else {
+          isUnchanged = false;
+        }
       } else if (
         isArray(nextChild) &&
         child.tag === Fragment &&
@@ -2590,6 +3072,7 @@ export function reconcileChildrenInPlace(
       disconnectUnusedWork(child, workInProgress);
     } else if (
       mayHaveDirectUpdates &&
+      (child.mode & NeedsFiberMode) === NoMode &&
       child.ref === nextRef &&
       // The fiber has a copy of this.
       (!__DEV__ || nextChild._debugInfo == null) &&
@@ -2621,9 +3104,29 @@ export function reconcileChildrenInPlace(
       }
       previous = work;
     }
+    prevPermanent = child;
     child = child.sibling;
   }
   if (i < count || child !== null) {
+    if (
+      isList &&
+      !mayHaveContextChange &&
+      firstChild !== null &&
+      tryPartialListEdit(
+        current,
+        workInProgress,
+        nextChildren,
+        count,
+        firstChild,
+        child,
+        prevPermanent,
+        i,
+        previous,
+        lanes,
+      )
+    ) {
+      return true;
+    }
     // Something was added, removed or moved.
     workInProgress.child = firstChild;
     clearDirectUpdates(workInProgress);

@@ -46,6 +46,7 @@ import {
 } from 'shared/ReactFeatureFlags';
 
 import {now} from './Scheduler';
+import hasOwnProperty from 'shared/hasOwnProperty';
 
 import {
   FunctionComponent,
@@ -481,6 +482,54 @@ function updateHostContainer(current: null | Fiber, workInProgress: Fiber) {
   }
 }
 
+function isPlainNonFormHostTag(type: Type): boolean {
+  switch (type) {
+    case 'div':
+    case 'span':
+    case 'a':
+    case 'p':
+    case 'li':
+    case 'tr':
+    case 'td':
+    case 'th':
+    case 'tbody':
+    case 'thead':
+    case 'table':
+    case 'section':
+    case 'ul':
+    case 'ol':
+    case 'h1':
+    case 'h2':
+    case 'h3':
+    case 'strong':
+    case 'em':
+    case 'b':
+    case 'i':
+    case 'nav':
+    case 'main':
+    case 'header':
+    case 'footer':
+    case 'article':
+      return true;
+    default:
+      return false;
+  }
+}
+
+function hasOnlyNonTextChildren(props: any): boolean {
+  for (const propKey in props) {
+    if (propKey !== 'children' && hasOwnProperty.call(props, propKey)) {
+      return false;
+    }
+  }
+  const children = props.children;
+  return (
+    children == null ||
+    typeof children === 'object' ||
+    typeof children === 'boolean'
+  );
+}
+
 function updateHostComponent(
   current: Fiber,
   workInProgress: Fiber,
@@ -495,6 +544,16 @@ function updateHostComponent(
     if (oldProps === newProps) {
       // In mutation mode, this is sufficient for a bailout because
       // we won't touch this node even if children changed.
+      return;
+    }
+    if (
+      enablePermanentTree &&
+      !__DEV__ &&
+      supportsResources &&
+      isPlainNonFormHostTag(type) &&
+      hasOnlyNonTextChildren(oldProps) &&
+      hasOnlyNonTextChildren(newProps)
+    ) {
       return;
     }
 
@@ -1563,7 +1622,9 @@ function completeWork(
           // TODO: For persistent renderers, we should pass children as part
           // of the initial instance creation
           markCloned(workInProgress);
-          appendAllChildren(instance, workInProgress, false, false);
+          if (workInProgress.child !== null) {
+            appendAllChildren(instance, workInProgress, false, false);
+          }
           workInProgress.stateNode = instance;
 
           // Certain renderers require commit-time effects for initial mount.

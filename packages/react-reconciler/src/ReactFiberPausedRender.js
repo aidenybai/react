@@ -34,6 +34,7 @@ import {
   hasPartialChildren,
 } from './ReactFiberPermanentFiber';
 import {forEachDirectUpdate, hasDirectUpdates} from './ReactFiberDirectUpdates';
+import {hasPartialListEdit} from './ReactFiberPartialListEdit';
 import {isInRevealedTree} from './ReactFiberHiddenContext';
 import {hasChangedProvider} from './ReactFiberNewContext';
 import {
@@ -1155,6 +1156,7 @@ export function getResumedWorkStatus(workInProgress: Fiber): 0 | 1 | 2 | 3 {
     hasUnmountedInstance(workInProgress) ||
     // Something in an element that was updated without a fiber may need one now.
     hasDirectUpdates(workInProgress) ||
+    hasPartialListEdit(workInProgress) ||
     ((isShared || hasPartialChildren(workInProgress)) &&
       !canAddChildrenWithWork(workInProgress, resumed.entangledLanes))
   ) {

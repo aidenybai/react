@@ -63,6 +63,7 @@ import {
   getFirstChildInFinishedTree,
   getPermanentFiber,
   getSiblingInFinishedTree,
+  hasPartialChildren,
 } from './ReactFiberPermanentFiber';
 import {
   FunctionComponent,
@@ -107,6 +108,7 @@ import {
   MutationMask,
   LayoutMask,
   PassiveMask,
+  PassiveStatic,
   PassiveTransitionMask,
   Visibility,
   ShouldSuspendCommit,
@@ -2063,6 +2065,39 @@ function recursivelyTraverseMutationEffects(
 
   if (parentFiber.subtreeFlags & (MutationMask | Cloned)) {
     let child = parentFiber.child;
+    if (
+      enablePermanentTree &&
+      !__DEV__ &&
+      supportsMutation &&
+      !offscreenDirectParentIsHidden &&
+      !(
+        enableProfilerTimer &&
+        enableProfilerCommitHooks &&
+        (parentFiber.mode & ProfileMode) !== NoMode
+      )
+    ) {
+      while (child !== null && child.sibling === null) {
+        const cf = child.flags;
+        const ct = child.tag;
+        if (
+          (cf & (MutationMask | Cloned | FormReset | Callback)) === NoFlags &&
+          child.deletions === null &&
+          (ct === FunctionComponent ||
+            ct === SimpleMemoComponent ||
+            ct === MemoComponent ||
+            ct === ForwardRef ||
+            ct === HostComponent ||
+            ct === Fragment)
+        ) {
+          if ((child.subtreeFlags & (MutationMask | Cloned)) === NoFlags) {
+            return;
+          }
+          child = child.child;
+        } else {
+          break;
+        }
+      }
+    }
     while (child !== null) {
       commitMutationEffectsOnFiber(child, root, lanes);
       child = child.sibling;
@@ -2108,8 +2143,12 @@ function commitMutationEffectsOnFiber(
         }
       }
       recursivelyTraverseMutationEffects(root, finishedWork, lanes);
-      commitDirectUpdates(finishedWork);
-      commitReconciliationEffects(finishedWork, lanes);
+      if (flags & HostUpdate) {
+        commitDirectUpdates(finishedWork);
+      }
+      if (flags & (Placement | Hydrating)) {
+        commitReconciliationEffects(finishedWork, lanes);
+      }
 
       if (flags & Update) {
         commitHookEffectListUnmount(
@@ -2277,10 +2316,14 @@ function commitMutationEffectsOnFiber(
 
       recursivelyTraverseMutationEffects(root, finishedWork, lanes);
 
-      commitDirectUpdates(finishedWork);
+      if (flags & HostUpdate) {
+        commitDirectUpdates(finishedWork);
+      }
       offscreenDirectParentIsHidden = prevOffscreenDirectParentIsHidden;
 
-      commitReconciliationEffects(finishedWork, lanes);
+      if (flags & (Placement | Hydrating)) {
+        commitReconciliationEffects(finishedWork, lanes);
+      }
 
       if (flags & Ref) {
         if (!offscreenSubtreeWasHidden && current !== null) {
@@ -4892,6 +4935,24 @@ function recursivelyTraversePassiveUnmountEffects(parentFiber: Fiber): void {
     if (deletions !== null) {
       for (let i = 0; i < deletions.length; i++) {
         const childToDelete = deletions[i];
+        if (
+          enablePermanentTree &&
+          !isDevToolsPresent &&
+          !enableTransitionTracing &&
+          (childToDelete.flags & (PassiveStatic | Visibility)) === NoFlags &&
+          (childToDelete.subtreeFlags & (PassiveStatic | Visibility)) ===
+            NoFlags &&
+          !(
+            enableProfilerTimer &&
+            enableProfilerCommitHooks &&
+            enableComponentPerformanceTrack &&
+            (childToDelete.mode & ProfileMode) !== NoMode
+          )
+        ) {
+          childToDelete.return = null;
+          childToDelete.alternate = null;
+          continue;
+        }
         const prevEffectStart = pushComponentEffectStart();
         // TODO: Convert this to use recursion
         nextEffect = childToDelete;
@@ -4917,7 +4978,9 @@ function recursivelyTraversePassiveUnmountEffects(parentFiber: Fiber): void {
         popComponentEffectStart(prevEffectStart);
       }
     }
-    detachAlternateSiblings(parentFiber);
+    if (!hasPartialChildren(parentFiber)) {
+      detachAlternateSiblings(parentFiber);
+    }
   }
 
   // TODO: Split PassiveMask into separate masks for mount and unmount?
@@ -5101,7 +5164,9 @@ function recursivelyTraverseDisconnectPassiveEffects(
         popComponentEffectStart(prevEffectStart);
       }
     }
-    detachAlternateSiblings(parentFiber);
+    if (!hasPartialChildren(parentFiber)) {
+      detachAlternateSiblings(parentFiber);
+    }
   }
 
   // TODO: Check PassiveStatic flag
