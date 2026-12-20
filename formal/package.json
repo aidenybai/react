@@ -1,0 +1,14 @@
+{
+  "name": "react-formal-tla",
+  "version": "1.0.0",
+  "description": "Composable formal verification of React's core architecture using tla-ts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify": "node verify-all.mjs",
+    "tlapm": "tla tlapm --strict proofs/ReactInvariantsProof.tla"
+  },
+  "dependencies": {
+    "tla": "0.0.23-dev.3806640e5"
+  }
+}
