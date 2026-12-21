@@ -1,8 +1,8 @@
 /**
- * Layer 1 Real-React Spec — Direct Formalization of `packages/react-reconciler/src/ReactFiberClassUpdateQueue.js`
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Exercises React's actual circular `shared.pending` queue, `cloneUpdateQueue`,
- * `enqueueCapturedUpdate`, and `processUpdateQueue` priority skipping & `NoLane` rebasing.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 import {
@@ -20,8 +20,8 @@ import {
   processUpdateQueue,
   SomeTransitionLane,
   SyncLane,
-} from "../lib/reconciler-harness.ts";
-import type { ArithmeticOp, RealFiber } from "../lib/types.ts";
+} from '../lib/reconciler-harness.ts';
+import type {ArithmeticOp, ClassUpdate, RealFiber} from '../lib/types.ts';
 
 const INITIAL_VALUE = 1;
 const MAX_OPS = 3;
@@ -43,7 +43,7 @@ let current: RealFiber = createFiberFromTypeAndProps(
   NoLanes,
 );
 current.tag = ClassComponent;
-current.memoizedState = { v: INITIAL_VALUE };
+current.memoizedState = {v: INITIAL_VALUE};
 initializeUpdateQueue(current);
 
 let oracleOps: ArithmeticOp[] = [];
@@ -58,12 +58,12 @@ function enqueueOp(
   if (oracleOps.length >= MAX_OPS) {
     return;
   }
-  const update = createUpdate(lane);
+  const update: ClassUpdate = createUpdate(lane);
   update.payload = updater;
   update.callback = () => {};
 
   const shared = current.updateQueue!.shared;
-  const pending = shared.pending as { next?: unknown } | null;
+  const pending = shared.pending as ClassUpdate | null;
   if (pending === null) {
     update.next = update;
   } else {
@@ -90,11 +90,11 @@ function renderAndCommitLanes(renderLanes: number): void {
 }
 
 export function enqueueTransitionAdd(): void {
-  enqueueOp(SomeTransitionLane, "add", (prev) => ({ v: prev.v + 1 }));
+  enqueueOp(SomeTransitionLane, 'add', prev => ({v: prev.v + 1}));
 }
 
 export function enqueueSyncMul(): void {
-  enqueueOp(SyncLane, "mul", (prev) => ({ v: prev.v * 2 }));
+  enqueueOp(SyncLane, 'mul', prev => ({v: prev.v * 2}));
 }
 
 export function renderSyncOnlyAndCommit(): void {
@@ -113,13 +113,11 @@ export function renderAllLanesAndCommit(): void {
 
 export function stageWipCapturedErrorThenAbort(): void {
   const tempWip: RealFiber = createWorkInProgress(current, null);
-  const captured = createUpdate(SyncLane);
+  const captured: ClassUpdate = createUpdate(SyncLane);
   captured.tag = CaptureUpdate;
-  captured.payload = { v: CAPTURED_SENTINEL, captured: true };
+  captured.payload = {v: CAPTURED_SENTINEL, captured: true};
   enqueueCapturedUpdate(tempWip, captured);
 }
-
-// --- Invariants ---
 
 export function nonCommutativeRebaseConfluence(): boolean {
   const queue = current.updateQueue!;

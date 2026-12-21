@@ -1,12 +1,11 @@
 /**
- * Layer 2 Real-React Spec — Direct Formalization of `packages/react-reconciler/src/ReactChildFiber.js`,
- * `ReactFiberWorkLoop.js`, and `ReactFiberCompleteWork.js` (`bubbleProperties`)
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Exercises React's actual keyed child reconciliation, Fiber/DOM instance reuse,
- * concurrent time-sliced yields, and urgent synchronous preemption.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
-import { checkRealReconcilerSoundness } from "../lib/fiber-invariants.ts";
+import {checkRealReconcilerSoundness} from '../lib/fiber-invariants.ts';
 import {
   flushAllAndClear,
   mountFormalApp,
@@ -15,8 +14,8 @@ import {
   runSyncUpdate,
   yieldOnceAndClear,
   yieldRenderMarker,
-} from "../lib/reconciler-harness.ts";
-import type { HostContainer, RealFiberRoot, StateSetter } from "../lib/types.ts";
+} from '../lib/reconciler-harness.ts';
+import type {HostContainer, RealFiberRoot, StateSetter} from '../lib/types.ts';
 
 const INITIAL_KEYS = [1, 2, 3];
 const REORDERED_KEYS = [3, 1, 2];
@@ -31,9 +30,9 @@ let expectedBadge: number = 0;
 let listOps: number = 0;
 let yieldedMidRender: boolean = false;
 
-function Item(props: { k: number }): unknown {
-  yieldRenderMarker("Item");
-  return React.createElement("li", { value: props.k });
+function Item(props: {k: number}): unknown {
+  yieldRenderMarker('Item');
+  return React.createElement('li', {value: props.k});
 }
 
 function ListApp(): unknown {
@@ -41,8 +40,10 @@ function ListApp(): unknown {
   const [badge, setBadge] = React.useState(0);
   setListFn = setKeys;
   setBadgeFn = setBadge;
-  const items = keys.map((k: number) => React.createElement(Item, { key: String(k), k }));
-  return React.createElement("ul", { value: badge }, ...items);
+  const items = keys.map((k: number) =>
+    React.createElement(Item, {key: String(k), k}),
+  );
+  return React.createElement('ul', {value: badge}, ...items);
 }
 
 const mounted = mountFormalApp(React.createElement(ListApp, null));
@@ -78,7 +79,7 @@ export function syncPreemptBadge(): void {
   const setBadge = setBadgeFn;
   expectedBadge += 1;
   runSyncUpdate(() => {
-    setBadge((b) => b + 1);
+    setBadge(b => b + 1);
   });
 }
 
@@ -97,8 +98,6 @@ export function flushAllWork(): void {
   yieldedMidRender = false;
   flushAllAndClear();
 }
-
-// --- Invariants ---
 
 export function keyedDomMatchesExpectedWhenIdle(): boolean {
   if (root.pendingLanes !== NoLanes) {

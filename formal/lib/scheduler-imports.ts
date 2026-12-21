@@ -1,25 +1,20 @@
 /**
- * Shared Real-React Import Hub — Scheduler & Min-Heap
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Directly re-exports React's actual scheduler source files:
- *   - packages/scheduler/src/SchedulerPriorities.js
- *   - packages/scheduler/src/SchedulerMinHeap.js
- *   - packages/scheduler/src/forks/SchedulerMock.js
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
-import type { HeapNode } from "./types.ts";
+import type {HeapNode} from './types.ts';
 
-export * from "../.react-esm/packages/scheduler/src/SchedulerPriorities.js";
+export * from '../.react-esm/packages/scheduler/src/SchedulerPriorities.js';
 export {
   peek as heapPeek,
   pop as heapPop,
   push as heapPush,
-} from "../.react-esm/packages/scheduler/src/SchedulerMinHeap.js";
-export * from "../.react-esm/packages/scheduler/src/forks/SchedulerMock.js";
+} from '../.react-esm/packages/scheduler/src/SchedulerMinHeap.js';
+export * from '../.react-esm/packages/scheduler/src/forks/SchedulerMock.js';
 
-/**
- * Verifies binary min-heap ordering on an actual React `SchedulerMinHeap` array.
- */
 export function checkRealMinHeapInvariant(heap: HeapNode[]): boolean {
   for (let i = 0; i < heap.length; i++) {
     const left = 2 * i + 1;

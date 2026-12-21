@@ -1,15 +1,11 @@
 /**
- * Top-Level Unified Real-React System Composition Spec
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Composes all core React subsystems simultaneously inside one live `ReactFiberReconciler`:
- *   - Non-commutative `useState` across `React.startTransition` (+1) and `flushSyncFromReconciler` (*2)
- *   - `React.createContext` + `React.memo` bailout piercing
- *   - `React.Suspense` + wakeable ping/retry
- *   - `React.useSyncExternalStore` + mid-render external store mutation (`StoreConsistency`)
- *   - `React.useLayoutEffect` + `React.useEffect` synced with committed state
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
-import { checkRealReconcilerSoundness } from "../lib/fiber-invariants.ts";
+import {checkRealReconcilerSoundness} from '../lib/fiber-invariants.ts';
 import {
   createExternalStore,
   createSuspendableResource,
@@ -23,8 +19,13 @@ import {
   updateContainerSync,
   yieldOnceAndClear,
   yieldRenderMarker,
-} from "../lib/reconciler-harness.ts";
-import type { ArithmeticOp, HostContainer, RealFiberRoot, StateSetter } from "../lib/types.ts";
+} from '../lib/reconciler-harness.ts';
+import type {
+  ArithmeticOp,
+  HostContainer,
+  RealFiberRoot,
+  StateSetter,
+} from '../lib/types.ts';
 
 const INITIAL_COUNT = 1;
 const SUSPENSE_READY_VALUE = 42;
@@ -35,21 +36,24 @@ const MAX_STEPS = 4;
 const AppContext = React.createContext(INITIAL_COUNT);
 const MemoCtxLeaf = React.memo(function CtxLeaf(): unknown {
   const value = React.useContext(AppContext);
-  yieldRenderMarker("CtxLeaf");
-  return React.createElement("span", { value });
+  yieldRenderMarker('CtxLeaf');
+  return React.createElement('span', {value});
 });
 
 const externalStore = createExternalStore(0);
 const suspenseResource = createSuspendableResource(SUSPENSE_READY_VALUE);
 
 function StoreLeaf(): unknown {
-  const snapshot = React.useSyncExternalStore(externalStore.subscribe, externalStore.getValue);
-  yieldRenderMarker("StoreLeaf");
-  return React.createElement("em", { value: snapshot });
+  const snapshot = React.useSyncExternalStore(
+    externalStore.subscribe,
+    externalStore.getValue,
+  );
+  yieldRenderMarker('StoreLeaf');
+  return React.createElement('em', {value: snapshot});
 }
 
 function SuspenseLeaf(): unknown {
-  return React.createElement("b", { value: suspenseResource.read() });
+  return React.createElement('b', {value: suspenseResource.read()});
 }
 
 let setCountFn: StateSetter<number> | null = null;
@@ -73,18 +77,18 @@ function UnifiedApp(): unknown {
     passiveSeenVal = count;
   }, [count]);
 
-  yieldRenderMarker("UnifiedApp");
+  yieldRenderMarker('UnifiedApp');
   return React.createElement(
     AppContext.Provider,
-    { value: count },
+    {value: count},
     React.createElement(
-      "div",
-      { value: count },
+      'div',
+      {value: count},
       React.createElement(MemoCtxLeaf, null),
       React.createElement(StoreLeaf, null),
       React.createElement(
         React.Suspense,
-        { fallback: React.createElement("b", { value: SUSPENSE_FALLBACK_VALUE }) },
+        {fallback: React.createElement('b', {value: SUSPENSE_FALLBACK_VALUE})},
         React.createElement(SuspenseLeaf, null),
       ),
     ),
@@ -101,9 +105,9 @@ export function transitionAddWithContext(): void {
   }
   const setCount = setCountFn;
   actionSteps += 1;
-  ops.push("add");
+  ops.push('add');
   React.startTransition(() => {
-    setCount((n) => n + 1);
+    setCount(n => n + 1);
   });
 }
 
@@ -113,9 +117,9 @@ export function syncMulPreempt(): void {
   }
   const setCount = setCountFn;
   actionSteps += 1;
-  ops.push("mul");
+  ops.push('mul');
   runSyncUpdate(() => {
-    setCount((n) => n * 2);
+    setCount(n => n * 2);
   });
 }
 
@@ -167,8 +171,6 @@ export function flushAll(): void {
   }
 }
 
-// --- Cross-Subsystem Invariants ---
-
 export function noLostUpdatesAndContextSyncedWhenIdle(): boolean {
   if (root.pendingLanes !== NoLanes || !suspenseResource.isReady()) {
     return true;
@@ -176,7 +178,11 @@ export function noLostUpdatesAndContextSyncedWhenIdle(): boolean {
   const divNode = container.children[0];
   const ctxNode = divNode.children[0];
   const expected = evaluateArithmeticOps(INITIAL_COUNT, ops);
-  return divNode.value === expected && ctxNode.value === expected && layoutSeenVal === expected;
+  return (
+    divNode.value === expected &&
+    ctxNode.value === expected &&
+    layoutSeenVal === expected
+  );
 }
 
 export function zeroExternalStoreTearing(): boolean {

@@ -1,15 +1,8 @@
 /**
- * Unbounded TLAPM Proof — childLanes Propagation (`markUpdateLaneFromFiberToRoot`),
- * `bubbleProperties` & Bailout Soundness
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Verified via `prove(await compile(...))` (unbounded inductive invariance `Spec => []Inv`).
- * Models a 3-level React fiber chain: HostRoot -> Parent -> Leaf across Sync & Transition lanes.
- * Proves for ALL unbounded update counts and arbitrary render/bailout interleavings:
- *   - Parent.childLanes ALWAYS covers Leaf.lanes
- *   - Root.childLanes ALWAYS covers Parent.lanes and Leaf.lanes
- *   - Root.pendingLanes ALWAYS covers all work in the tree
- *   - Bailout soundness: if Root or Parent bails out because childLanes === 0,
- *     NO descendant fiber has pending work on that lane!
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 let rootPendingSync: number = 0;
@@ -79,8 +72,6 @@ export function renderAndBubbleTrans(): void {
     rootPendingTrans = rootChildTrans;
   }
 }
-
-// --- Unbounded Inductive Invariants ---
 
 export function nonNegativeLanes(): boolean {
   return (

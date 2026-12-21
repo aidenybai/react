@@ -1,10 +1,8 @@
 /**
- * Unbounded TLAPM Proof — React Lane Priority, Suspension, Ping & Starvation Invariants
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Verified via `prove(await compile(...))` (unbounded inductive invariance `Spec => []Inv`).
- * Mirrors ReactFiberLane.js lane lifecycle over unbounded render counts:
- *   - pending/suspended/pinged/expired boolean masks for Sync, Transition, Retry, Idle tiers
- *   - Proves subset inclusion, idle/retry non-expiration, and non-idle precedence for ALL executions.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 let pendingSync: boolean = false;
@@ -20,7 +18,7 @@ let expiredTrans: boolean = false;
 let expiredRetry: boolean = false;
 let expiredIdle: boolean = false;
 
-let activeLane: number = 0; // 0=None, 1=Sync, 2=Transition, 3=Retry, 4=Idle
+let activeLane: number = 0;
 
 export function scheduleSync(): void {
   pendingSync = true;
@@ -118,8 +116,6 @@ export function commitActiveLane(): void {
     activeLane = 0;
   }
 }
-
-// --- Unbounded Inductive Invariants (proved for ALL executions) ---
 
 export function suspendedSubsetPending(): boolean {
   if (suspendedTrans) {

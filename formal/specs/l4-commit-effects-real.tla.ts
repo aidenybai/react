@@ -1,21 +1,23 @@
 /**
- * Layer 4 Real-React Spec — Direct Formalization of `packages/react-reconciler/src/ReactFiberCommitWork.js`
- * and `ReactFiberCommitEffects.js`
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Exercises React's actual commit phases across mount -> update -> unmount -> remount:
- *   - Strict phase ordering (`useInsertionEffect` -> `useLayoutEffect` + `ref` -> `useEffect`)
- *   - Destroy-before-create ordering on updates & ref detach-before-attach
- *   - Unmount cleanup completeness and 1:1 Host DOM <-> committed Fiber tree consistency
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
-import { checkRealReconcilerSoundness } from "../lib/fiber-invariants.ts";
+import {checkRealReconcilerSoundness} from '../lib/fiber-invariants.ts';
 import {
   flushAllAndClear,
   mountFormalApp,
   React,
   runSyncUpdate,
-} from "../lib/reconciler-harness.ts";
-import type { HostContainer, HostElement, RealFiberRoot, StateSetter } from "../lib/types.ts";
+} from '../lib/reconciler-harness.ts';
+import type {
+  HostContainer,
+  HostElement,
+  RealFiberRoot,
+  StateSetter,
+} from '../lib/types.ts';
 
 const MAX_COMMIT_OPS = 3;
 
@@ -36,7 +38,7 @@ let expectedVersion: number = 1;
 let opCount: number = 0;
 let passiveFlushed: boolean = true;
 
-function EffectfulChild(props: { version: number }): unknown {
+function EffectfulChild(props: {version: number}): unknown {
   const v = props.version;
 
   React.useInsertionEffect(() => {
@@ -78,7 +80,7 @@ function EffectfulChild(props: { version: number }): unknown {
     };
   }, [v]);
 
-  return React.createElement("div", {
+  return React.createElement('div', {
     value: v,
     ref: (node: HostElement | null) => {
       if (node !== null) {
@@ -98,7 +100,7 @@ function CommitApp(): unknown {
   const [version, setVersion] = React.useState(1);
   setShowFn = setShow;
   setVerFn = setVersion;
-  return show ? React.createElement(EffectfulChild, { version }) : null;
+  return show ? React.createElement(EffectfulChild, {version}) : null;
 }
 
 const mounted = mountFormalApp(React.createElement(CommitApp, null), true);
@@ -128,7 +130,12 @@ export function commitUnmount(): void {
 }
 
 export function commitRemount(): void {
-  if (opCount >= MAX_COMMIT_OPS || expectedMounted || setShowFn === null || setVerFn === null) {
+  if (
+    opCount >= MAX_COMMIT_OPS ||
+    expectedMounted ||
+    setShowFn === null ||
+    setVerFn === null
+  ) {
     return;
   }
   const setShow = setShowFn;
@@ -150,8 +157,6 @@ export function flushPassive(): void {
   flushAllAndClear();
   passiveFlushed = true;
 }
-
-// --- Invariants ---
 
 export function strictPhaseAndDestroyBeforeCreateOrder(): boolean {
   return !orderViolated && !destroyBeforeCreateViolated && !refOrderViolated;

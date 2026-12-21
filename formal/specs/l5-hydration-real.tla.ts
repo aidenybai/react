@@ -1,15 +1,11 @@
 /**
- * Layer 5 Real-React Spec — Direct Formalization of `packages/react-reconciler/src/ReactFiberHydrationContext.js`
- * and `ReactFiberShellHydration.js`
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Exercises React's actual `createHydrationContainer` and hydration context:
- *   1. Clean SSR hydration claiming an existing server host instance in place (`id === 100`)
- *      followed by an interactive client state update on the same claimed node.
- *   2. Hydration mismatch (`<span>` on server vs `<div>` on client) triggering React's
- *      `ForceClientRender` recovery to a clean client-rendered host tree.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
-import { checkRealReconcilerSoundness } from "../lib/fiber-invariants.ts";
+import {checkRealReconcilerSoundness} from '../lib/fiber-invariants.ts';
 import {
   createHydrationFixture,
   flushAllAndClear,
@@ -17,8 +13,13 @@ import {
   React,
   runSyncUpdate,
   yieldOnceAndClear,
-} from "../lib/reconciler-harness.ts";
-import type { HostContainer, HostElement, RealFiberRoot, StateSetter } from "../lib/types.ts";
+} from '../lib/reconciler-harness.ts';
+import type {
+  HostContainer,
+  HostElement,
+  RealFiberRoot,
+  StateSetter,
+} from '../lib/types.ts';
 
 const CLEAN_SERVER_ID = 100;
 const MISMATCH_SERVER_ID = 200;
@@ -30,22 +31,22 @@ let setCleanValFn: StateSetter<number> | null = null;
 function CleanHydrateApp(): unknown {
   const [value, setValue] = React.useState(CLEAN_INITIAL_VALUE);
   setCleanValFn = setValue;
-  return React.createElement("div", { value });
+  return React.createElement('div', {value});
 }
 
 function MismatchHydrateApp(): unknown {
-  return React.createElement("div", { value: MISMATCH_CLIENT_VALUE });
+  return React.createElement('div', {value: MISMATCH_CLIENT_VALUE});
 }
 
 const cleanFixture = createHydrationFixture(
   CLEAN_SERVER_ID,
-  "div",
+  'div',
   CLEAN_INITIAL_VALUE,
   React.createElement(CleanHydrateApp, null),
 );
 const mismatchFixture = createHydrationFixture(
   MISMATCH_SERVER_ID,
-  "span",
+  'span',
   99,
   React.createElement(MismatchHydrateApp, null),
 );
@@ -95,11 +96,12 @@ export function updateCleanAfterHydration(): void {
   runSyncUpdate(() => setCleanVal(cleanExpectedVal), true);
 }
 
-// --- Invariants ---
-
 export function cleanHydrationReusesServerInstance(): boolean {
   if (!cleanHydrated) {
-    return cleanContainer.children.length === 1 && cleanContainer.children[0].id === CLEAN_SERVER_ID;
+    return (
+      cleanContainer.children.length === 1 &&
+      cleanContainer.children[0].id === CLEAN_SERVER_ID
+    );
   }
   return (
     cleanContainer.children.length === 1 &&
@@ -115,7 +117,7 @@ export function mismatchRecoversToClientTree(): boolean {
   }
   return (
     mismatchContainer.children.length === 1 &&
-    mismatchContainer.children[0].type === "div" &&
+    mismatchContainer.children[0].type === 'div' &&
     mismatchContainer.children[0].value === MISMATCH_CLIENT_VALUE &&
     mismatchContainer.children[0] !== serverMismatchNode
   );
@@ -124,6 +126,10 @@ export function mismatchRecoversToClientTree(): boolean {
 export function realHydrationFiberTreesSound(): boolean {
   return (
     checkRealReconcilerSoundness(cleanContainer, cleanRoot, cleanHydrated) &&
-    checkRealReconcilerSoundness(mismatchContainer, mismatchRoot, mismatchHydrated)
+    checkRealReconcilerSoundness(
+      mismatchContainer,
+      mismatchRoot,
+      mismatchHydrated,
+    )
   );
 }

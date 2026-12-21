@@ -1,32 +1,25 @@
 /**
- * Shared Real-React Import Hub — Lanes, Flags & WorkTags
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Directly re-exports React's actual source files (mechanically Flow-stripped
- * by `formal/prepare-react.mjs`):
- *   - packages/react-reconciler/src/ReactFiberDevToolsHook.js (evaluated first for ESM cycle order)
- *   - packages/react-reconciler/src/ReactFiberLane.js
- *   - packages/react-reconciler/src/ReactFiberFlags.js
- *   - packages/react-reconciler/src/ReactWorkTags.js
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
-import { isDevToolsPresent } from "../.react-esm/packages/react-reconciler/src/ReactFiberDevToolsHook.js";
+import {isDevToolsPresent} from '../.react-esm/packages/react-reconciler/src/ReactFiberDevToolsHook.js';
 import {
   createLaneMap,
   NoLanes,
   NoTimestamp,
-} from "../.react-esm/packages/react-reconciler/src/ReactFiberLane.js";
-import type { LaneRootState } from "./types.ts";
+} from '../.react-esm/packages/react-reconciler/src/ReactFiberLane.js';
+import type {LaneRootState} from './types.ts';
 
-// Retain evaluation of ReactFiberDevToolsHook before ReactFiberLane
+// Retain evaluation order so ReactFiberDevToolsHook initializes before ReactFiberLane.
 void isDevToolsPresent;
 
-export * from "../.react-esm/packages/react-reconciler/src/ReactFiberLane.js";
-export * from "../.react-esm/packages/react-reconciler/src/ReactFiberFlags.js";
-export * from "../.react-esm/packages/react-reconciler/src/ReactWorkTags.js";
+export * from '../.react-esm/packages/react-reconciler/src/ReactFiberLane.js';
+export * from '../.react-esm/packages/react-reconciler/src/ReactFiberFlags.js';
+export * from '../.react-esm/packages/react-reconciler/src/ReactWorkTags.js';
 
-/**
- * Constructs a fresh FiberRoot lane state matching ReactFiberRoot.js fields.
- */
 export function createLaneRootState(): LaneRootState {
   return {
     pendingLanes: NoLanes,

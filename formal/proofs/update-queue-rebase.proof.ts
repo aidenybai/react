@@ -1,17 +1,8 @@
 /**
- * Unbounded TLAPM Proof — React UpdateQueue Rebasing & Update Conservation
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Verified via `prove(await compile(...))` (unbounded inductive invariance `Spec => []Inv`).
- * Mirrors ReactFiberClassUpdateQueue.js rebasing semantics over UNBOUNDED integer counts:
- *   - Updates arrive on Sync (high priority) or Transition (low priority) lanes
- *   - A Sync-only render processes pending Sync updates; if Transition updates were skipped,
- *     the Sync updates are applied to memoizedState AND retained as rebasedHigh (lane = NoLane)
- *     above baseState so the subsequent Transition render replays them on top of skippedLow!
- *   - Proves for ALL unbounded executions:
- *       1. Conservation: baseState + skippedLow + rebasedHigh + pendingSync + pendingLow === totalDispatched
- *       2. Intermediate view consistency: memoizedState === baseState + rebasedHigh
- *       3. Complete drain confluence: when pendingSync === 0 && pendingLow === 0 && skippedLow === 0,
- *          memoizedState === totalDispatched && baseState === totalDispatched && rebasedHigh === 0!
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 let baseState: number = 0;
@@ -60,8 +51,6 @@ export function renderAllLanes(): void {
   }
 }
 
-// --- Unbounded Inductive Invariants (proved for ALL integer values >= 0) ---
-
 export function nonNegativeCounts(): boolean {
   return (
     baseState >= 0 &&
@@ -76,7 +65,8 @@ export function nonNegativeCounts(): boolean {
 
 export function updateConservation(): boolean {
   return (
-    baseState + skippedLow + rebasedHigh + pendingSync + pendingLow === totalDispatched
+    baseState + skippedLow + rebasedHigh + pendingSync + pendingLow ===
+    totalDispatched
   );
 }
 

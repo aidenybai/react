@@ -1,19 +1,17 @@
 /**
- * Minimal Official Renderer Host Config Boundary (`ReactFiberConfig.js`)
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Implements ONLY the host DOM and hydration boundary contract expected by
- * `packages/react-reconciler`. Contains zero reconciler logic — all Fiber,
- * Lane, Hook, Context, Suspense, Error Boundary, Hydration, and Commit logic
- * executes directly from React's real source files.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
-export * from "../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoPersistence.js";
-export * from "../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoResources.js";
-export * from "../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoSingletons.js";
-export * from "../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoScopes.js";
-export * from "../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoTestSelectors.js";
-export * from "../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoViewTransition.js";
-export * from "../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoMicrotasks.js";
+export * from '../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoPersistence.js';
+export * from '../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoResources.js';
+export * from '../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoSingletons.js';
+export * from '../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoScopes.js';
+export * from '../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoTestSelectors.js';
+export * from '../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoViewTransition.js';
+export * from '../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoMicrotasks.js';
 
 const NO_EVENT_PRIORITY = 0;
 const DEFAULT_EVENT_PRIORITY = 0b0000000000000000000000000100000;
@@ -24,8 +22,8 @@ const returnFalse = () => false;
 const returnTrue = () => true;
 const returnNull = () => null;
 
-export const rendererVersion = "formal-0.0.1";
-export const rendererPackageName = "react-formal-host";
+export const rendererVersion = 'formal-0.0.1';
+export const rendererPackageName = 'react-formal-host';
 export const extraDevToolsConfig = null;
 export const isPrimaryRenderer = true;
 export const warnsIfNotActing = false;
@@ -41,7 +39,7 @@ export const cancelTimeout = noop;
 
 export const NotPendingTransition = null;
 export const HostTransitionContext = {
-  $$typeof: Symbol.for("react.context"),
+  $$typeof: Symbol.for('react.context'),
   _currentValue: NotPendingTransition,
   _currentValue2: NotPendingTransition,
   _threadCount: 0,
@@ -80,8 +78,8 @@ export const resetFormInstance = noop;
 export const bindToConsole = (_methodName, args) => () => args;
 
 export const getRootHostContext = () => NO_CONTEXT;
-export const getChildHostContext = (parentContext) => parentContext;
-export const getPublicInstance = (instance) => instance;
+export const getChildHostContext = parentContext => parentContext;
+export const getPublicInstance = instance => instance;
 export const prepareForCommit = returnNull;
 export const resetAfterCommit = noop;
 export const preparePortalMount = noop;
@@ -90,17 +88,15 @@ export const beforeActiveInstanceBlur = noop;
 export const afterActiveInstanceBlur = noop;
 export const detachDeletedInstance = noop;
 
-// --- In-Memory Host DOM Tree (Mutation Mode) ---
-
 let nextHostId = 1;
 
 export function createHostContainer() {
-  return { kind: "container", children: [] };
+  return {kind: 'container', children: []};
 }
 
 export function createInstance(type, props) {
   return {
-    kind: "element",
+    kind: 'element',
     id: nextHostId++,
     type,
     value: props && props.value !== undefined ? props.value : null,
@@ -111,7 +107,7 @@ export function createInstance(type, props) {
 
 export function createTextInstance(text) {
   return {
-    kind: "text",
+    kind: 'text',
     id: nextHostId++,
     text,
     hidden: false,
@@ -119,11 +115,14 @@ export function createTextInstance(text) {
 }
 
 export function cloneMutableInstance(instance, keepChildren) {
-  return { ...instance, children: keepChildren ? instance.children.slice() : [] };
+  return {
+    ...instance,
+    children: keepChildren ? instance.children.slice() : [],
+  };
 }
 
 export function cloneMutableTextInstance(textInstance) {
-  return { ...textInstance };
+  return {...textInstance};
 }
 
 export function appendInitialChild(parent, child) {
@@ -133,7 +132,9 @@ export function appendInitialChild(parent, child) {
 export const finalizeInitialChildren = returnFalse;
 
 export function shouldSetTextContent(_type, props) {
-  return typeof props.children === "string" || typeof props.children === "number";
+  return (
+    typeof props.children === 'string' || typeof props.children === 'number'
+  );
 }
 
 export function appendChild(parent, child) {
@@ -168,7 +169,8 @@ export function removeChild(parent, child) {
 export const removeChildFromContainer = removeChild;
 
 export function commitUpdate(instance, _type, _oldProps, newProps) {
-  instance.value = newProps && newProps.value !== undefined ? newProps.value : null;
+  instance.value =
+    newProps && newProps.value !== undefined ? newProps.value : null;
 }
 
 export const commitMount = noop;
@@ -208,16 +210,16 @@ export const commitNewChildToFragmentInstance = noop;
 export const deleteChildFromFragmentInstance = noop;
 export const getCurrentGestureOffset = () => 0;
 
-// --- In-Memory Hydration Host Boundary (`ReactFiberHydrationContext.js`) ---
+const getFirstChild = node => node.firstChild ?? null;
+const getNextSibling = node => node.nextSibling ?? null;
 
-const getFirstChild = (node) => node.firstChild ?? null;
-const getNextSibling = (node) => node.nextSibling ?? null;
-
-export const isSuspenseInstancePending = (inst) =>
-  inst.kind === "suspense" && inst.state === "pending";
-export const isSuspenseInstanceFallback = (inst) =>
-  inst.kind === "suspense" && inst.state === "fallback";
-export const getSuspenseInstanceFallbackErrorDetails = () => ({ digest: undefined });
+export const isSuspenseInstancePending = inst =>
+  inst.kind === 'suspense' && inst.state === 'pending';
+export const isSuspenseInstanceFallback = inst =>
+  inst.kind === 'suspense' && inst.state === 'fallback';
+export const getSuspenseInstanceFallbackErrorDetails = () => ({
+  digest: undefined,
+});
 export function registerSuspenseInstanceRetry(inst, callback) {
   inst.retry = callback;
 }
@@ -236,13 +238,13 @@ export const getFirstHydratableChildWithinSuspenseInstance = getFirstChild;
 export const getFirstHydratableChildWithinSingleton = getFirstChild;
 
 export const canHydrateInstance = (inst, type) =>
-  inst.kind === "element" && inst.type === type ? inst : null;
+  inst.kind === 'element' && inst.type === type ? inst : null;
 export const canHydrateTextInstance = (inst, text) =>
-  text !== "" && inst.kind === "text" ? inst : null;
-export const canHydrateActivityInstance = (inst) =>
-  inst.kind === "activity" ? inst : null;
-export const canHydrateSuspenseInstance = (inst) =>
-  inst.kind === "suspense" ? inst : null;
+  text !== '' && inst.kind === 'text' ? inst : null;
+export const canHydrateActivityInstance = inst =>
+  inst.kind === 'activity' ? inst : null;
+export const canHydrateSuspenseInstance = inst =>
+  inst.kind === 'suspense' ? inst : null;
 
 export function hydrateInstance(instance, _type, props) {
   instance.hydrated = true;
@@ -279,6 +281,6 @@ export function unhideDehydratedBoundary(inst) {
 export const shouldDeleteUnhydratedTailInstances = returnTrue;
 export const diffHydratedPropsForDevWarnings = returnNull;
 export const diffHydratedTextForDevWarnings = returnNull;
-export const describeHydratableInstanceForDevWarnings = () => "";
+export const describeHydratableInstanceForDevWarnings = () => '';
 export const validateHydratableInstance = noop;
 export const validateHydratableTextInstance = noop;

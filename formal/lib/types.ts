@@ -1,13 +1,16 @@
 /**
- * Shared TypeScript Types for React's Live Runtime Structures & Formal Harness
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
+ *
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
-export type ArithmeticOp = "add" | "mul" | "noop";
+export type ArithmeticOp = 'add' | 'mul' | 'noop';
 
 export type StateSetter<T> = (next: T | ((prev: T) => T)) => void;
 
 export interface HostElement {
-  kind: "element";
+  kind: 'element';
   id: number;
   type: string;
   value: number | null;
@@ -19,7 +22,7 @@ export interface HostElement {
 }
 
 export interface HostContainer {
-  kind: "container";
+  kind: 'container';
   children: HostElement[];
   firstChild?: HostElement | null;
 }
@@ -45,14 +48,22 @@ export interface LaneRootState {
   warmLanes: number;
   expiredLanes: number;
   entangledLanes: number;
-  indicatorLanes: number;
+  indicatorLanes?: number;
   errorRecoveryDisabledLanes: number;
   shellSuspendCounter: number;
   entanglements: number[];
   expirationTimes: number[];
   hiddenUpdates: Array<unknown[] | null>;
-  pooledCacheLanes: number;
-  pooledCache: unknown;
+  pooledCacheLanes?: number;
+  pooledCache?: unknown;
+}
+
+export interface ClassUpdate {
+  lane: number;
+  tag: number;
+  payload: unknown;
+  callback: (() => void) | null;
+  next: ClassUpdate | null;
 }
 
 export interface RealFiber {
@@ -66,10 +77,10 @@ export interface RealFiber {
   stateNode: HostElement | null;
   memoizedState: unknown;
   updateQueue: {
-    baseState: { v: number };
+    baseState: {v: number};
     firstBaseUpdate: unknown;
     lastBaseUpdate: unknown;
-    shared: { pending: unknown; lanes: number };
+    shared: {pending: unknown; lanes: number};
     callbacks: Array<() => void> | null;
   } | null;
 }

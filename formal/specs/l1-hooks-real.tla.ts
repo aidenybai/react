@@ -1,13 +1,11 @@
 /**
- * Layer 1 Real-React Spec — Direct Formalization of `packages/react-reconciler/src/ReactFiberHooks.js`
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Exercises React's actual Hook implementation inside a real FiberRoot:
- *   - `useState` non-commutative Transition/Sync rebasing & eager bailout
- *   - `useDeferredValue` background catch-up
- *   - `useSyncExternalStore` pre-commit `StoreConsistency` tearing check
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
-import { checkRealReconcilerSoundness } from "../lib/fiber-invariants.ts";
+import {checkRealReconcilerSoundness} from '../lib/fiber-invariants.ts';
 import {
   createExternalStore,
   evaluateArithmeticOps,
@@ -18,8 +16,13 @@ import {
   runSyncUpdate,
   yieldOnceAndClear,
   yieldRenderMarker,
-} from "../lib/reconciler-harness.ts";
-import type { ArithmeticOp, HostContainer, RealFiberRoot, StateSetter } from "../lib/types.ts";
+} from '../lib/reconciler-harness.ts';
+import type {
+  ArithmeticOp,
+  HostContainer,
+  RealFiberRoot,
+  StateSetter,
+} from '../lib/types.ts';
 
 const INITIAL_COUNT = 1;
 const MAX_OPS = 2;
@@ -34,9 +37,12 @@ let yieldedOnce: boolean = false;
 let tornCommitObserved: boolean = false;
 
 function StoreReader(): unknown {
-  const snapshot = React.useSyncExternalStore(externalStore.subscribe, externalStore.getValue);
-  yieldRenderMarker("StoreReader");
-  return React.createElement("span", { value: snapshot });
+  const snapshot = React.useSyncExternalStore(
+    externalStore.subscribe,
+    externalStore.getValue,
+  );
+  yieldRenderMarker('StoreReader');
+  return React.createElement('span', {value: snapshot});
 }
 
 function HooksApp(): unknown {
@@ -45,11 +51,11 @@ function HooksApp(): unknown {
   const deferred = React.useDeferredValue(urgent);
   setCountFn = setCount;
   setUrgentFn = setUrgent;
-  yieldRenderMarker("HooksApp");
+  yieldRenderMarker('HooksApp');
   return React.createElement(
-    "div",
-    { value: count },
-    React.createElement("p", { value: deferred }),
+    'div',
+    {value: count},
+    React.createElement('p', {value: deferred}),
     React.createElement(StoreReader, null),
   );
 }
@@ -63,9 +69,9 @@ export function dispatchTransitionAdd(): void {
     return;
   }
   const setCount = setCountFn;
-  opsDispatched.push("add");
+  opsDispatched.push('add');
   React.startTransition(() => {
-    setCount((n) => n + 1);
+    setCount(n => n + 1);
   });
 }
 
@@ -74,9 +80,9 @@ export function dispatchSyncMul(): void {
     return;
   }
   const setCount = setCountFn;
-  opsDispatched.push("mul");
+  opsDispatched.push('mul');
   runSyncUpdate(() => {
-    setCount((n) => n * 2);
+    setCount(n => n * 2);
   });
 }
 
@@ -84,8 +90,8 @@ export function dispatchEagerNoop(): void {
   if (opsDispatched.length >= MAX_OPS || setCountFn === null) {
     return;
   }
-  opsDispatched.push("noop");
-  setCountFn((n) => n);
+  opsDispatched.push('noop');
+  setCountFn(n => n);
 }
 
 export function updateUrgentForDeferred(): void {
@@ -125,13 +131,14 @@ export function flushAllConcurrentWork(): void {
   }
 }
 
-// --- Invariants ---
-
 export function useStateConfluenceWhenIdle(): boolean {
   if (root.pendingLanes !== NoLanes) {
     return true;
   }
-  return container.children[0].value === evaluateArithmeticOps(INITIAL_COUNT, opsDispatched);
+  return (
+    container.children[0].value ===
+    evaluateArithmeticOps(INITIAL_COUNT, opsDispatched)
+  );
 }
 
 export function deferredValueCatchesUpWhenIdle(): boolean {

@@ -1,10 +1,8 @@
 /**
- * Layer 0 Real-React Spec — Direct Formalization of `packages/react-reconciler/src/ReactFiberLane.js`
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Exercises React's actual lane scheduler functions:
- *   - getNextLanes, getNextLanesToFlushSync, getEntangledLanes
- *   - markRootUpdated, markRootSuspended, markRootPinged, markRootFinished
- *   - markRootEntangled, markStarvedLanesAsExpired, getHighestPriorityLane
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 import {
@@ -27,11 +25,11 @@ import {
   SomeRetryLane,
   SomeTransitionLane,
   SyncLane,
-} from "../lib/lanes-imports.ts";
-import type { LaneRootState } from "../lib/types.ts";
+} from '../lib/lanes-imports.ts';
+import type {LaneRootState} from '../lib/types.ts';
 
 const TRANSITION_LANE_2 = SomeTransitionLane << 1;
-const STARVATION_ADVANCE_MS = 6000; // Exceeds transitionLaneExpirationMs (5000ms)
+const STARVATION_ADVANCE_MS = 6000;
 
 let root: LaneRootState = createLaneRootState();
 let wipLanes: number = NoLanes;
@@ -64,7 +62,8 @@ export function beginRender(): void {
   }
   const entangled = getEntangledLanes(root, next);
   wipLanes = entangled;
-  wipEntangledAtStart = (entangled & root.entangledLanes) !== NoLanes ? entangled : NoLanes;
+  wipEntangledAtStart =
+    (entangled & root.entangledLanes) !== NoLanes ? entangled : NoLanes;
 }
 
 export function suspendWip(): void {
@@ -100,17 +99,16 @@ export function finishWip(): void {
   wipEntangledAtStart = NoLanes;
 }
 
-// --- Invariants ---
-
 export function rootLaneLatticeSound(): boolean {
-  // ReactFiberLane.js:1030–1040 (BUG-1) leaves committed lanes in surviving entanglements[i],
+  // ReactFiberLane.js:1030-1040 leaves committed lanes in surviving entanglements[i],
   // which can resurrect a committed lane into suspendedLanes when entangled.
   return (
     isSubsetOfLanes(root.suspendedLanes, root.pingedLanes) &&
     isSubsetOfLanes(root.pendingLanes, root.expiredLanes) &&
     isSubsetOfLanes(root.pendingLanes, root.entangledLanes) &&
     (root.expiredLanes & (IdleLane | SomeRetryLane)) === NoLanes &&
-    (root.entangledLanes !== NoLanes || isSubsetOfLanes(root.pendingLanes, root.suspendedLanes))
+    (root.entangledLanes !== NoLanes ||
+      isSubsetOfLanes(root.pendingLanes, root.suspendedLanes))
   );
 }
 
@@ -119,7 +117,11 @@ export function highestLaneSingleBit(): boolean {
   if (root.pendingLanes === NoLanes) {
     return highest === NoLane;
   }
-  return highest !== NoLane && (highest & (highest - 1)) === 0 && (root.pendingLanes & highest) === highest;
+  return (
+    highest !== NoLane &&
+    (highest & (highest - 1)) === 0 &&
+    (root.pendingLanes & highest) === highest
+  );
 }
 
 export function nonIdlePrecedesIdle(): boolean {

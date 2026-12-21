@@ -1,17 +1,11 @@
 /**
- * Unbounded TLAPM Proof — React 4-Phase Commit Ordering, Host DOM & Effect Cleanup Invariants
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Verified via `prove(await compile(...))` (unbounded inductive invariance `Spec => []Inv`).
- * Models React's commit pipeline over unbounded commits and mount/unmount cycles:
- *   phase: 0=idle, 1=beforeMutation, 2=mutation, 3=layout, 4=passivePending
- * Proves for ALL unbounded executions:
- *   - Strict phase transitions (0 -> 1 -> 2 -> 3 -> 4 -> 0)
- *   - hostVersion === committedVersion && hostMounted === committedMounted
- *   - Ref is NEVER attached to an unmounted node; after Layout completes, mounted node has ref attached
- *   - When idle (phase === 0), unmounted node has 0 active effects and mounted node has all effects synced
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
-let phase: number = 0; // 0=idle, 1=beforeMutation, 2=mutation, 3=layout, 4=passivePending
+let phase: number = 0;
 let wipVersion: number = 1;
 let wipMounted: boolean = true;
 
@@ -95,8 +89,6 @@ export function runPassive(): void {
     phase = 0;
   }
 }
-
-// --- Unbounded Inductive Invariants ---
 
 export function validPhaseRange(): boolean {
   return (

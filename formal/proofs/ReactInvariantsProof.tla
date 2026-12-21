@@ -1,9 +1,4 @@
 -------------------------- MODULE ReactInvariantsProof --------------------------
-(*
- * Composed Unbounded TLAPM Proof Module.
- * Reuses formal/proofs/ReactLaneAlgebra.tla via EXTENDS (no redefinition!).
- * Verified directly by `tla tlapm formal/proofs/ReactInvariantsProof.tla`.
- *)
 EXTENDS ReactLaneAlgebra, TLAPS
 
 THEOREM NonIdleAndIdleDisjoint ==
@@ -48,9 +43,6 @@ THEOREM MergePreservesSubset ==
     IsSubset(MergeLanes(A, B), A) /\ IsSubset(MergeLanes(A, B), B)
   BY DEF MergeLanes, IsSubset
 
-(*
- * Inductive proof of Root lane invariants across arbitrary unbounded updates & commits.
- *)
 VARIABLES pending, suspended, pinged, expired
 vars == <<pending, suspended, pinged, expired>>
 

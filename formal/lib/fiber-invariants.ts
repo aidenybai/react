@@ -1,8 +1,8 @@
 /**
- * Shared Reusable Invariant Walkers Over Live React Runtime Structures
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Operates directly on React's actual Fiber, FiberRoot, and HostContainer objects
- * so every reconciler spec shares a single, authoritative invariant implementation.
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 import {
@@ -13,22 +13,16 @@ import {
   NoLanes,
   OffscreenComponent,
   RetryLanes,
-} from "./lanes-imports.ts";
-import { getConcurrentlyUpdatedLanesForRoot } from "../.react-esm/packages/react-reconciler/src/ReactFiberConcurrentUpdates.js";
+} from './lanes-imports.ts';
+import {getConcurrentlyUpdatedLanesForRoot} from '../.react-esm/packages/react-reconciler/src/ReactFiberConcurrentUpdates.js';
 import type {
   HostContainer,
   HostElement,
   LaneRootState,
   RealFiber,
   RealFiberRoot,
-} from "./types.ts";
+} from './types.ts';
 
-/**
- * Verifies React's Root lane lattice invariants on a live FiberRoot:
- *   suspendedLanes ⊆ pendingLanes, pingedLanes ⊆ suspendedLanes,
- *   expiredLanes ⊆ pendingLanes, entangledLanes ⊆ pendingLanes,
- *   and IdleLane / RetryLanes never expire.
- */
 export function checkRealRootLaneInvariants(root: LaneRootState): boolean {
   return (
     isSubsetOfLanes(root.pendingLanes, root.suspendedLanes) &&
@@ -39,18 +33,11 @@ export function checkRealRootLaneInvariants(root: LaneRootState): boolean {
   );
 }
 
-/**
- * Walks React's live `child` / `sibling` / `return` / `alternate` pointers and verifies:
- *   1. Double-buffer alternate symmetry (`alternate.alternate === fiber`).
- *   2. Parent `return` pointer integrity (`child.return === parent || child.return === parent.alternate`,
- *      accounting for uncloned bailout children under suspended `OffscreenComponent`).
- *   3. `childLanes` soundness whenever React's `concurrentQueues` buffer has been flushed
- *      into the tree (`getConcurrentlyUpdatedLanesForRoot(root) === NoLanes`).
- */
 export function checkRealFiberTreeInvariants(
   rootFiber: RealFiber,
   root?: RealFiberRoot,
 ): boolean {
+  // React defers ancestor childLanes propagation in concurrentQueues until render start.
   const checkChildLanes =
     root === undefined || getConcurrentlyUpdatedLanesForRoot(root) === NoLanes;
   const stack: RealFiber[] = [rootFiber];
@@ -62,6 +49,7 @@ export function checkRealFiberTreeInvariants(
     }
     let child = parent.child;
     while (child !== null) {
+      // Uncloned bailout children (e.g. under hidden Offscreen) may point to parent.alternate.
       const returnValid =
         child.return === parent ||
         (parent.alternate !== null && child.return === parent.alternate);
@@ -81,7 +69,10 @@ export function checkRealFiberTreeInvariants(
   return true;
 }
 
-function collectTopLevelHostInstances(fiber: RealFiber | null, out: HostElement[]): void {
+function collectTopLevelHostInstances(
+  fiber: RealFiber | null,
+  out: HostElement[],
+): void {
   if (fiber === null) {
     return;
   }
@@ -96,10 +87,6 @@ function collectTopLevelHostInstances(fiber: RealFiber | null, out: HostElement[
   collectTopLevelHostInstances(fiber.sibling, out);
 }
 
-/**
- * Verifies 1:1 structural and instance-identity match between committed Host fibers
- * in `root.current` and `container.children`.
- */
 export function checkRealHostTreeMatchesFiberTree(
   container: HostContainer,
   root: RealFiberRoot,
@@ -117,9 +104,6 @@ export function checkRealHostTreeMatchesFiberTree(
   return true;
 }
 
-/**
- * Unified reconciler soundness check reused across all full-reconciler specs.
- */
 export function checkRealReconcilerSoundness(
   container: HostContainer,
   root: RealFiberRoot,

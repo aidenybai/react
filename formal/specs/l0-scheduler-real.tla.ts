@@ -1,10 +1,8 @@
 /**
- * Layer 0 Real-React Spec — Direct Formalization of `packages/scheduler/src/SchedulerMinHeap.js`
- * and `packages/scheduler/src/forks/SchedulerMock.js`
+ * Copyright (c) Meta Platforms, Inc. and affiliates.
  *
- * Exercises React's actual binary min-heap and deterministic task/timer queue scheduler:
- *   - Binary min-heap ordering & tie-breaking (`push`, `pop`, `peek`)
- *   - Priority scheduling, delayed task timer promotion, cancellation, and expired flushes
+ * This source code is licensed under the MIT license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 
 import {
@@ -20,8 +18,8 @@ import {
   unstable_flushAllWithoutAsserting,
   unstable_flushExpired,
   unstable_scheduleCallback,
-} from "../lib/scheduler-imports.ts";
-import type { HeapNode, SchedulerTaskRef } from "../lib/types.ts";
+} from '../lib/scheduler-imports.ts';
+import type {HeapNode, SchedulerTaskRef} from '../lib/types.ts';
 
 const MAX_HEAP_OPS = 3;
 const MAX_SCHEDULED_TASKS = 3;
@@ -48,7 +46,7 @@ let timeAdvanced: boolean = false;
 
 function pushHeapNode(sortIndex: number): void {
   if (heap.length < MAX_HEAP_OPS && heapNextId <= MAX_HEAP_OPS) {
-    heapPush(heap, { id: heapNextId, sortIndex });
+    heapPush(heap, {id: heapNextId, sortIndex});
     heapNextId += 1;
   }
 }
@@ -109,7 +107,7 @@ export function scheduleDelayedIdleTask(): void {
       executedDelayed += 1;
       return null;
     },
-    { delay: DELAY_MS },
+    {delay: DELAY_MS},
   );
 }
 
@@ -138,8 +136,6 @@ export function advanceTimeAndFlushAll(): void {
   }
   unstable_flushAllWithoutAsserting();
 }
-
-// --- Invariants ---
 
 export function minHeapSound(): boolean {
   if (!checkRealMinHeapInvariant(heap)) {
