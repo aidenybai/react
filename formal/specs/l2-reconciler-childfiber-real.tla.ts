@@ -1,104 +1,85 @@
 /**
  * Layer 2 Real-React Spec — Direct Formalization of `packages/react-reconciler/src/ReactChildFiber.js`,
- * `ReactFiberWorkLoop.js`, `ReactFiberCompleteWork.js` (`bubbleProperties`), and `ReactFiberConcurrentUpdates.js`
+ * `ReactFiberWorkLoop.js`, and `ReactFiberCompleteWork.js` (`bubbleProperties`)
  *
- * Executes React's ACTUAL keyed child reconciliation & concurrent time-sliced work loop:
- *   - Keyed list reconciliation: [1, 2, 3] <-> [3, 1, 2] (reorder) <-> [2, 4] (delete + insert)
- *   - Verifies keyed DOM node identity preservation for key=2 across reorder/insert/delete
- *   - Interleaves concurrent transition renders (`unstable_flushNumberOfYields(1)`) with
- *     urgent `flushSyncFromReconciler` preemption & restart
- *   - Verifies double-buffer isolation, real `childLanes` / `return` / `alternate` symmetry,
- *     and 1:1 Host DOM <-> committed Fiber tree consistency
+ * Exercises React's actual keyed child reconciliation, Fiber/DOM instance reuse,
+ * concurrent time-sliced yields, and urgent synchronous preemption.
  */
 
+import { checkRealReconcilerSoundness } from "../lib/fiber-invariants.ts";
 import {
-  checkRealFiberTreeInvariants,
-  checkRealHostTreeMatchesFiberTree,
-  checkRealRootLaneInvariants,
-} from "../lib/fiber-invariants.ts";
-import {
-  createFormalRoot,
-  flushSyncFromReconciler,
-  flushSyncWork,
+  flushAllAndClear,
+  mountFormalApp,
   NoLanes,
   React,
-  unstable_clearLog,
-  unstable_flushAllWithoutAsserting,
-  unstable_flushNumberOfYields,
-  unstable_yieldValue,
-  updateContainerSync,
+  runSyncUpdate,
+  yieldOnceAndClear,
+  yieldRenderMarker,
 } from "../lib/reconciler-harness.ts";
+import type { HostContainer, RealFiberRoot, StateSetter } from "../lib/types.ts";
 
-let setListFn: any = null;
-let setUrgentBadgeFn: any = null;
-let expectedKeys: number[] = [1, 2, 3];
+const INITIAL_KEYS = [1, 2, 3];
+const REORDERED_KEYS = [3, 1, 2];
+const INSERT_DELETE_KEYS = [2, 4];
+const PERSISTENT_KEY = 2;
+const MAX_LIST_OPS = 2;
+
+let setListFn: StateSetter<number[]> | null = null;
+let setBadgeFn: StateSetter<number> | null = null;
+let expectedKeys: number[] = INITIAL_KEYS;
 let expectedBadge: number = 0;
 let listOps: number = 0;
 let yieldedMidRender: boolean = false;
 
-function Item(props: { k: number }): any {
-  unstable_yieldValue("Item");
+function Item(props: { k: number }): unknown {
+  yieldRenderMarker("Item");
   return React.createElement("li", { value: props.k });
 }
 
-function ListApp(): any {
-  const [keys, setKeys] = React.useState([1, 2, 3]);
+function ListApp(): unknown {
+  const [keys, setKeys] = React.useState(INITIAL_KEYS);
   const [badge, setBadge] = React.useState(0);
   setListFn = setKeys;
-  setUrgentBadgeFn = setBadge;
-  const items = [];
-  for (let i = 0; i < keys.length; i++) {
-    items.push(React.createElement(Item, { key: String(keys[i]), k: keys[i] }));
-  }
-  return React.createElement(
-    "ul",
-    { value: badge },
-    ...items,
-  );
+  setBadgeFn = setBadge;
+  const items = keys.map((k: number) => React.createElement(Item, { key: String(k), k }));
+  return React.createElement("ul", { value: badge }, ...items);
 }
 
-const formal = createFormalRoot();
-let container: any = formal.container;
-let root: any = formal.root;
+const mounted = mountFormalApp(React.createElement(ListApp, null));
+let container: HostContainer = mounted.container;
+let root: RealFiberRoot = mounted.root;
 
-updateContainerSync(React.createElement(ListApp, null), root, null, null);
-flushSyncWork();
-unstable_clearLog();
-
-// Record the initial host DOM instance id of key=2 so we verify real Fiber reuse (no remount!)
 const initialKey2HostId: number = container.children[0].children[1].id;
 
-export function transitionReorderList(): void {
-  if (listOps >= 2 || setListFn === null) {
+function scheduleListTransition(nextKeys: number[]): void {
+  if (listOps >= MAX_LIST_OPS || setListFn === null) {
     return;
   }
+  const setList = setListFn;
   listOps += 1;
-  expectedKeys = [3, 1, 2];
+  expectedKeys = nextKeys;
   React.startTransition(() => {
-    setListFn([3, 1, 2]);
+    setList(nextKeys);
   });
+}
+
+export function transitionReorderList(): void {
+  scheduleListTransition(REORDERED_KEYS);
 }
 
 export function transitionInsertDeleteList(): void {
-  if (listOps >= 2 || setListFn === null) {
-    return;
-  }
-  listOps += 1;
-  expectedKeys = [2, 4];
-  React.startTransition(() => {
-    setListFn([2, 4]);
-  });
+  scheduleListTransition(INSERT_DELETE_KEYS);
 }
 
 export function syncPreemptBadge(): void {
-  if (expectedBadge >= 1 || setUrgentBadgeFn === null) {
+  if (expectedBadge >= 1 || setBadgeFn === null) {
     return;
   }
+  const setBadge = setBadgeFn;
   expectedBadge += 1;
-  flushSyncFromReconciler(() => {
-    setUrgentBadgeFn((b: number) => b + 1);
+  runSyncUpdate(() => {
+    setBadge((b) => b + 1);
   });
-  unstable_clearLog();
 }
 
 export function yieldMidConcurrentRender(): void {
@@ -106,8 +87,7 @@ export function yieldMidConcurrentRender(): void {
     return;
   }
   yieldedMidRender = true;
-  unstable_flushNumberOfYields(1);
-  unstable_clearLog();
+  yieldOnceAndClear();
 }
 
 export function flushAllWork(): void {
@@ -115,21 +95,17 @@ export function flushAllWork(): void {
     return;
   }
   yieldedMidRender = false;
-  unstable_flushAllWithoutAsserting();
-  unstable_clearLog();
+  flushAllAndClear();
 }
 
-// --- Invariants Directly Checked Against Real ReactChildFiber & WorkLoop ---
+// --- Invariants ---
 
 export function keyedDomMatchesExpectedWhenIdle(): boolean {
   if (root.pendingLanes !== NoLanes) {
     return true;
   }
   const ul = container.children[0];
-  if (ul.value !== expectedBadge) {
-    return false;
-  }
-  if (ul.children.length !== expectedKeys.length) {
+  if (ul.value !== expectedBadge || ul.children.length !== expectedKeys.length) {
     return false;
   }
   for (let i = 0; i < expectedKeys.length; i++) {
@@ -140,34 +116,21 @@ export function keyedDomMatchesExpectedWhenIdle(): boolean {
   return true;
 }
 
-/**
- * Key=2 is present in EVERY list configuration ([1,2,3], [3,1,2], [2,4]):
- * React's real ReactChildFiber keyed map MUST reuse key=2's exact Host DOM instance (same id)
- * rather than unmounting & recreating it!
- */
 export function key2HostInstanceReusedWithoutRemount(): boolean {
   const ul = container.children[0];
   for (let i = 0; i < ul.children.length; i++) {
-    if (ul.children[i].value === 2) {
+    if (ul.children[i].value === PERSISTENT_KEY) {
       return ul.children[i].id === initialKey2HostId;
     }
   }
   return false;
 }
 
-/**
- * Double-buffer isolation: host DOM NEVER shows a partially reconciled list length.
- */
 export function doubleBufferHostListAtomic(): boolean {
-  const ul = container.children[0];
-  const len = ul.children.length;
-  return len === 2 || len === 3;
+  const len = container.children[0].children.length;
+  return len === INSERT_DELETE_KEYS.length || len === INITIAL_KEYS.length;
 }
 
 export function realFiberTreeAndHostConsistent(): boolean {
-  return (
-    checkRealRootLaneInvariants(root) &&
-    checkRealFiberTreeInvariants(root.current, root) &&
-    checkRealHostTreeMatchesFiberTree(container, root)
-  );
+  return checkRealReconcilerSoundness(container, root);
 }

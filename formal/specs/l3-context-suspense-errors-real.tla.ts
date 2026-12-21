@@ -1,98 +1,90 @@
 /**
  * Layer 3 Real-React Spec — Direct Formalization of:
- *   - `packages/react-reconciler/src/ReactFiberNewContext.js` (Context + React.memo bailout piercing)
- *   - `packages/react-reconciler/src/ReactFiberSuspenseComponent.js` (Suspense + thenable ping/retry)
- *   - `packages/react-reconciler/src/ReactFiberOffscreenComponent.js` (`React.Activity` hiding & state preservation)
- *   - `packages/react-reconciler/src/ReactFiberThrow.js` + `ReactFiberUnwindWork.js` (Error Boundary capture & unwind)
- *
- * Executes React's ACTUAL implementations inside React's real reconciler!
+ *   - `ReactFiberNewContext.js` (Context propagation piercing `React.memo`)
+ *   - `ReactFiberSuspenseComponent.js` (Suspense + wakeable ping/retry)
+ *   - `ReactFiberOffscreenComponent.js` (`React.Activity` hiding, state & effect lifecycle)
+ *   - `ReactFiberThrow.js` + `ReactFiberUnwindWork.js` (Error Boundary capture & unwind)
  */
 
+import { checkRealReconcilerSoundness } from "../lib/fiber-invariants.ts";
 import {
-  checkRealFiberTreeInvariants,
-  checkRealHostTreeMatchesFiberTree,
-  checkRealRootLaneInvariants,
-} from "../lib/fiber-invariants.ts";
-import {
-  createFormalRoot,
-  flushSyncFromReconciler,
+  createSuspendableResource,
+  flushAllAndClear,
   flushSyncWork,
+  mountFormalApp,
   NoLanes,
   React,
-  unstable_clearLog,
-  unstable_flushAllWithoutAsserting,
+  runSyncUpdate,
   updateContainerSync,
 } from "../lib/reconciler-harness.ts";
+import type { HostContainer, HostElement, RealFiberRoot, StateSetter } from "../lib/types.ts";
 
-// 1. Real React Context + React.memo bailout wrapper
+const INITIAL_DATA = 10;
+const UPDATED_DATA = 20;
+const SUSPENSE_FALLBACK_VALUE = -9;
+const ERROR_FALLBACK_VALUE = -1;
+const HEALTHY_CHILD_VALUE = 1;
+const MAX_ACTIVITY_TOGGLES = 2;
+
 const ThemeContext = React.createContext(0);
-const MemoConsumer = React.memo(function InnerConsumer(): any {
-  const val = React.useContext(ThemeContext);
-  return React.createElement("span", { value: val });
+const MemoConsumer = React.memo(function InnerConsumer(): unknown {
+  const value = React.useContext(ThemeContext);
+  return React.createElement("span", { value });
 });
 
-// 2. Real Suspense wakeable resource
-let resourceReady: boolean = true;
-let resourceValue: number = 10;
-let pingCallbacks: Array<() => void> = [];
-const pendingThenable = {
-  then(resolve: () => void) {
-    pingCallbacks.push(resolve);
-  },
-};
+const resource = createSuspendableResource(INITIAL_DATA);
 
-function AsyncChild(): any {
-  if (!resourceReady) {
-    throw pendingThenable;
-  }
-  return React.createElement("b", { value: resourceValue });
+function AsyncChild(): unknown {
+  return React.createElement("b", { value: resource.read() });
 }
 
-// 3. Real React.Activity stateful child + passive effect tracking
-let setActivityCounterFn: any = null;
+let setActivityCounterFn: StateSetter<number> | null = null;
 let activityEffectActive: boolean = false;
-function ActivityChild(): any {
-  const [n, setN] = React.useState(0);
-  setActivityCounterFn = setN;
+
+function ActivityChild(): unknown {
+  const [count, setCount] = React.useState(0);
+  setActivityCounterFn = setCount;
   React.useEffect(() => {
     activityEffectActive = true;
     return () => {
       activityEffectActive = false;
     };
   }, []);
-  return React.createElement("em", { value: n });
+  return React.createElement("em", { value: count });
 }
 
-// 4. Real Class Error Boundary (ReactFiberThrow + ReactFiberUnwindWork)
 let shouldChildThrow: boolean = false;
-function ThrowingChild(): any {
+
+function ThrowingChild(): unknown {
   if (shouldChildThrow) {
-    // Throw a plain non-Error value to exercise React's full throwException -> unwindWork ->
-    // getDerivedStateFromError path without triggering V8 Error.stack formatting in tla-ts.
     throw "boom";
   }
-  return React.createElement("i", { value: 1 });
+  return React.createElement("i", { value: HEALTHY_CHILD_VALUE });
 }
 
-class ErrorBoundary extends React.Component<any, any> {
-  constructor(props: any) {
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class ErrorBoundary extends React.Component<{ children?: unknown }, ErrorBoundaryState> {
+  constructor(props: { children?: unknown }) {
     super(props);
     this.state = { hasError: false };
   }
-  static getDerivedStateFromError(): any {
+  static getDerivedStateFromError(): ErrorBoundaryState {
     return { hasError: true };
   }
-  render(): any {
+  render(): unknown {
     if (this.state.hasError) {
-      return React.createElement("u", { value: -1 });
+      return React.createElement("u", { value: ERROR_FALLBACK_VALUE });
     }
     return this.props.children;
   }
 }
 
-let setThemeFn: any = null;
-let setActModeFn: any = null;
-let setErrTickFn: any = null;
+let setThemeFn: StateSetter<number> | null = null;
+let setActModeFn: StateSetter<string> | null = null;
+let setErrTickFn: StateSetter<number> | null = null;
 let expectedTheme: number = 0;
 let expectedActMode: string = "visible";
 let expectedActCount: number = 0;
@@ -100,7 +92,7 @@ let actToggles: number = 0;
 let errorTriggered: boolean = false;
 let suspendedOnce: boolean = false;
 
-function Layer3App(): any {
+function Layer3App(): unknown {
   const [theme, setTheme] = React.useState(0);
   const [actMode, setActMode] = React.useState("visible");
   const [errTick, setErrTick] = React.useState(0);
@@ -114,7 +106,7 @@ function Layer3App(): any {
     React.createElement(MemoConsumer, null),
     React.createElement(
       React.Suspense,
-      { fallback: React.createElement("b", { value: -9 }) },
+      { fallback: React.createElement("b", { value: SUSPENSE_FALLBACK_VALUE }) },
       React.createElement(AsyncChild, null),
     ),
     React.createElement(
@@ -130,115 +122,95 @@ function Layer3App(): any {
   );
 }
 
-const formal = createFormalRoot();
-let container: any = formal.container;
-let root: any = formal.root;
+const mounted = mountFormalApp(React.createElement(Layer3App, null), true);
+let container: HostContainer = mounted.container;
+let root: RealFiberRoot = mounted.root;
 
-updateContainerSync(React.createElement(Layer3App, null), root, null, null);
-flushSyncWork();
-unstable_flushAllWithoutAsserting();
-unstable_clearLog();
+function findChildByTag(tag: string): HostElement | null {
+  for (let i = 0; i < container.children.length; i++) {
+    if (container.children[i].type === tag) {
+      return container.children[i];
+    }
+  }
+  return null;
+}
 
 export function bumpContextValue(): void {
   if (expectedTheme >= 1 || setThemeFn === null) {
     return;
   }
+  const setTheme = setThemeFn;
   expectedTheme += 1;
-  flushSyncFromReconciler(() => {
-    setThemeFn(expectedTheme);
-  });
-  unstable_flushAllWithoutAsserting();
-  unstable_clearLog();
+  runSyncUpdate(() => setTheme(expectedTheme), true);
 }
 
 export function suspendViaResource(): void {
-  if (suspendedOnce || !resourceReady || setThemeFn === null) {
+  if (suspendedOnce || !resource.isReady()) {
     return;
   }
   suspendedOnce = true;
-  resourceReady = false;
-  resourceValue = 20;
-  // Trigger a re-render of Suspense subtree while resource is pending -> commits fallback (-9)
-  flushSyncFromReconciler(() => {
-    setThemeFn((t: number) => t);
-  });
+  resource.suspendWithNextValue(UPDATED_DATA);
   updateContainerSync(React.createElement(Layer3App, null), root, null, null);
   flushSyncWork();
-  unstable_flushAllWithoutAsserting();
-  unstable_clearLog();
+  flushAllAndClear();
 }
 
 export function resolveResourceAndPing(): void {
-  if (resourceReady) {
+  if (resource.isReady()) {
     return;
   }
-  resourceReady = true;
-  const cbs = pingCallbacks.slice();
-  pingCallbacks = [];
-  for (let i = 0; i < cbs.length; i++) {
-    cbs[i]();
-  }
-  unstable_flushAllWithoutAsserting();
-  unstable_clearLog();
+  resource.resolveAndPing();
+  flushAllAndClear();
 }
 
 export function incrementActivityState(): void {
   if (expectedActCount >= 1 || setActivityCounterFn === null) {
     return;
   }
+  const setCount = setActivityCounterFn;
   expectedActCount += 1;
-  flushSyncFromReconciler(() => {
-    setActivityCounterFn((n: number) => n + 1);
-  });
-  unstable_flushAllWithoutAsserting();
-  unstable_clearLog();
+  runSyncUpdate(() => setCount((n) => n + 1), true);
 }
 
 export function toggleActivityMode(): void {
-  if (actToggles >= 2 || setActModeFn === null) {
+  if (actToggles >= MAX_ACTIVITY_TOGGLES || setActModeFn === null) {
     return;
   }
+  const setMode = setActModeFn;
   actToggles += 1;
   expectedActMode = expectedActMode === "visible" ? "hidden" : "visible";
-  flushSyncFromReconciler(() => {
-    setActModeFn(expectedActMode);
-  });
-  unstable_flushAllWithoutAsserting();
-  unstable_clearLog();
+  runSyncUpdate(() => setMode(expectedActMode), true);
 }
 
 export function triggerChildError(): void {
   if (errorTriggered || setErrTickFn === null) {
     return;
   }
+  const setTick = setErrTickFn;
   errorTriggered = true;
   shouldChildThrow = true;
-  flushSyncFromReconciler(() => {
-    setErrTickFn((k: number) => k + 1);
-  });
-  unstable_flushAllWithoutAsserting();
-  unstable_clearLog();
+  runSyncUpdate(() => setTick((k) => k + 1), true);
 }
 
-// --- Invariants Directly Checked Against Real React Context, Suspense, Activity & ErrorBoundary ---
+// --- Invariants ---
 
 export function contextPiercesMemoBailout(): boolean {
-  // container.children[0] is MemoConsumer's <span>
   const span = container.children[0];
   return span.type === "span" && span.value === expectedTheme;
 }
 
 export function suspenseMatchesResourceState(): boolean {
-  // container.children[1] is either fallback <b>(-9) or resolved AsyncChild <b>(resourceValue)
-  if (!resourceReady) {
-    // Fallback rendered
-    return container.children[1].value === -9 || container.children[2]?.value === -9;
+  if (!resource.isReady()) {
+    return (
+      container.children[1]?.value === SUSPENSE_FALLBACK_VALUE ||
+      container.children[2]?.value === SUSPENSE_FALLBACK_VALUE
+    );
   }
-  // When resolved and idle, AsyncChild's <b> MUST be visible with resourceValue
   if (root.pendingLanes === NoLanes) {
     for (let i = 0; i < container.children.length; i++) {
-      if (container.children[i].type === "b" && !container.children[i].hidden) {
-        return container.children[i].value === resourceValue;
+      const node = container.children[i];
+      if (node.type === "b" && !node.hidden) {
+        return node.value === resource.getValue();
       }
     }
     return false;
@@ -247,35 +219,23 @@ export function suspenseMatchesResourceState(): boolean {
 }
 
 export function activityPreservesStateAndDetachesEffects(): boolean {
-  // Find the <em> rendered by ActivityChild
-  let emNode: any = null;
-  for (let i = 0; i < container.children.length; i++) {
-    if (container.children[i].type === "em") {
-      emNode = container.children[i];
-      break;
-    }
-  }
+  const emNode = findChildByTag("em");
   if (emNode === null) {
     return false;
   }
   if (expectedActMode === "hidden") {
-    return emNode.hidden === true && !activityEffectActive;
+    return emNode.hidden && !activityEffectActive;
   }
-  return emNode.hidden === false && emNode.value === expectedActCount && activityEffectActive;
+  return !emNode.hidden && emNode.value === expectedActCount && activityEffectActive;
 }
 
 export function errorBoundaryCatchesAndUnwindsCleanly(): boolean {
   const last = container.children[container.children.length - 1];
-  if (errorTriggered) {
-    return last.type === "u" && last.value === -1;
-  }
-  return last.type === "i" && last.value === 1;
+  return errorTriggered
+    ? last.type === "u" && last.value === ERROR_FALLBACK_VALUE
+    : last.type === "i" && last.value === HEALTHY_CHILD_VALUE;
 }
 
 export function realFiberTreeSound(): boolean {
-  return (
-    checkRealRootLaneInvariants(root) &&
-    checkRealFiberTreeInvariants(root.current, root) &&
-    checkRealHostTreeMatchesFiberTree(container, root)
-  );
+  return checkRealReconcilerSoundness(container, root);
 }

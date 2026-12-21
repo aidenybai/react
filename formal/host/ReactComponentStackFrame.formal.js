@@ -1,35 +1,20 @@
 /**
  * Minimal V8 Stack-Formatting Host Boundary (`shared/ReactComponentStackFrame`)
  *
- * `packages/shared/ReactComponentStackFrame.js` throws a dummy `Error()` and parses
- * V8's `error.stack` to format diagnostic component stack strings for `onCaughtError`.
- * `tla-ts` intentionally refuses to synthesize V8 frame positions for `Error.stack`.
- * This thin host shim provides deterministic diagnostic strings so 100% of React's
- * real `ReactFiberThrow.js`, `ReactFiberUnwindWork.js`, and ErrorBoundary logic runs
- * unmodified inside `tla-ts`.
+ * `packages/shared/ReactComponentStackFrame.js` throws a dummy `Error()` and
+ * parses V8's `error.stack` to format diagnostic strings for `onCaughtError`.
+ * `tla-ts` intentionally refuses to synthesize V8 frame positions. Providing
+ * deterministic strings here lets 100% of React's real `ReactFiberThrow.js`,
+ * `ReactFiberUnwindWork.js`, and ErrorBoundary code paths execute unmodified.
  */
 
-export function describeBuiltInComponentFrame(name) {
-  return "\n    in " + name;
-}
+const formatFrame = (name) => `\n    in ${name}`;
 
-export function describeDebugInfoFrame(name) {
-  return "\n    in " + name;
-}
-
+export const describeBuiltInComponentFrame = formatFrame;
+export const describeDebugInfoFrame = formatFrame;
 export function describeNativeComponentFrame(fn) {
-  const name = fn && (fn.displayName || fn.name) ? fn.displayName || fn.name : "Component";
-  return "\n    in " + name;
+  return formatFrame(fn?.displayName || fn?.name || "Component");
 }
-
-export function describeClassComponentFrame(ctor) {
-  return describeNativeComponentFrame(ctor);
-}
-
-export function describeFunctionComponentFrame(fn) {
-  return describeNativeComponentFrame(fn);
-}
-
-export function describeUnknownElementTypeFrameInDEV(type) {
-  return "\n    in " + String(type);
-}
+export const describeClassComponentFrame = describeNativeComponentFrame;
+export const describeFunctionComponentFrame = describeNativeComponentFrame;
+export const describeUnknownElementTypeFrameInDEV = (type) => formatFrame(String(type));

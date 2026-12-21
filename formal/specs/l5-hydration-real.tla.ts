@@ -1,103 +1,72 @@
 /**
  * Layer 5 Real-React Spec — Direct Formalization of `packages/react-reconciler/src/ReactFiberHydrationContext.js`
- * and `packages/react-reconciler/src/ReactFiberShellHydration.js`
+ * and `ReactFiberShellHydration.js`
  *
- * Executes React's ACTUAL `createHydrationContainer` + `ReactFiberHydrationContext.js`:
- *   1. Clean SSR Hydration: pre-populated server host DOM node (`id: 100`) is claimed in-place
- *      (`hydrated === true`, preserving exact server DOM identity without remount), followed
- *      by interactive client state update.
- *   2. Hydration Mismatch Recovery: pre-populated mismatched server DOM (`<span>` vs client `<div>`)
- *      triggers React's real mismatch fallback (`ForceClientRender`), cleanly replacing server DOM
- *      so Host DOM matches client Fiber tree 1:1.
+ * Exercises React's actual `createHydrationContainer` and hydration context:
+ *   1. Clean SSR hydration claiming an existing server host instance in place (`id === 100`)
+ *      followed by an interactive client state update on the same claimed node.
+ *   2. Hydration mismatch (`<span>` on server vs `<div>` on client) triggering React's
+ *      `ForceClientRender` recovery to a clean client-rendered host tree.
  */
 
+import { checkRealReconcilerSoundness } from "../lib/fiber-invariants.ts";
 import {
-  checkRealFiberTreeInvariants,
-  checkRealHostTreeMatchesFiberTree,
-  checkRealRootLaneInvariants,
-} from "../lib/fiber-invariants.ts";
-import {
-  createFormalHydrationRoot,
-  flushSyncFromReconciler,
+  createHydrationFixture,
+  flushAllAndClear,
   NoLanes,
   React,
-  unstable_clearLog,
-  unstable_flushAllWithoutAsserting,
-  unstable_flushNumberOfYields,
+  runSyncUpdate,
+  yieldOnceAndClear,
 } from "../lib/reconciler-harness.ts";
+import type { HostContainer, HostElement, RealFiberRoot, StateSetter } from "../lib/types.ts";
 
-// --- 1. Clean SSR Hydration Root ---
-const serverCleanNode: any = {
-  kind: "element",
-  id: 100,
-  type: "div",
-  value: 1,
-  hidden: false,
-  hydrated: false,
-  children: [],
-  firstChild: null,
-  nextSibling: null,
-};
-const cleanServerContainer: any = {
-  kind: "container",
-  children: [serverCleanNode],
-  firstChild: serverCleanNode,
-};
+const CLEAN_SERVER_ID = 100;
+const MISMATCH_SERVER_ID = 200;
+const CLEAN_INITIAL_VALUE = 1;
+const MISMATCH_CLIENT_VALUE = 7;
 
-let setCleanValFn: any = null;
-function CleanHydrateApp(): any {
-  const [v, setV] = React.useState(1);
-  setCleanValFn = setV;
-  return React.createElement("div", { value: v });
+let setCleanValFn: StateSetter<number> | null = null;
+
+function CleanHydrateApp(): unknown {
+  const [value, setValue] = React.useState(CLEAN_INITIAL_VALUE);
+  setCleanValFn = setValue;
+  return React.createElement("div", { value });
 }
 
-const cleanFormal = createFormalHydrationRoot(
+function MismatchHydrateApp(): unknown {
+  return React.createElement("div", { value: MISMATCH_CLIENT_VALUE });
+}
+
+const cleanFixture = createHydrationFixture(
+  CLEAN_SERVER_ID,
+  "div",
+  CLEAN_INITIAL_VALUE,
   React.createElement(CleanHydrateApp, null),
-  cleanServerContainer,
 );
-let cleanContainer: any = cleanFormal.container;
-let cleanRoot: any = cleanFormal.root;
-let cleanHydrated: boolean = false;
-let cleanExpectedVal: number = 1;
-
-// --- 2. Mismatch SSR Hydration Root (server rendered <span>, client expects <div>) ---
-const serverMismatchNode: any = {
-  kind: "element",
-  id: 200,
-  type: "span",
-  value: 99,
-  hidden: false,
-  hydrated: false,
-  children: [],
-  firstChild: null,
-  nextSibling: null,
-};
-const mismatchServerContainer: any = {
-  kind: "container",
-  children: [serverMismatchNode],
-  firstChild: serverMismatchNode,
-};
-
-function MismatchHydrateApp(): any {
-  return React.createElement("div", { value: 7 });
-}
-
-const mismatchFormal = createFormalHydrationRoot(
+const mismatchFixture = createHydrationFixture(
+  MISMATCH_SERVER_ID,
+  "span",
+  99,
   React.createElement(MismatchHydrateApp, null),
-  mismatchServerContainer,
 );
-let mismatchContainer: any = mismatchFormal.container;
-let mismatchRoot: any = mismatchFormal.root;
-let mismatchHydrated: boolean = false;
 
-export function hydrateCleanRoot(): void {
-  if (cleanHydrated) {
-    return;
-  }
-  unstable_flushAllWithoutAsserting();
-  unstable_clearLog();
+const serverCleanNode: HostElement = cleanFixture.serverNode;
+const serverMismatchNode: HostElement = mismatchFixture.serverNode;
+let cleanContainer: HostContainer = cleanFixture.container;
+let cleanRoot: RealFiberRoot = cleanFixture.root;
+let mismatchContainer: HostContainer = mismatchFixture.container;
+let mismatchRoot: RealFiberRoot = mismatchFixture.root;
+
+let cleanHydrated: boolean = false;
+let mismatchHydrated: boolean = false;
+let cleanExpectedVal: number = CLEAN_INITIAL_VALUE;
+
+function syncHydrationFlags(): void {
   if (cleanRoot.pendingLanes === NoLanes) {
     cleanHydrated = true;
+  }
+  if (mismatchRoot.pendingLanes === NoLanes) {
+    mismatchHydrated = true;
   }
 }
 
@@ -105,48 +74,32 @@ export function stepYieldHydration(): void {
   if (cleanHydrated && mismatchHydrated) {
     return;
   }
-  unstable_flushNumberOfYields(1);
-  unstable_clearLog();
-  if (cleanRoot.pendingLanes === NoLanes) {
-    cleanHydrated = true;
+  yieldOnceAndClear();
+  syncHydrationFlags();
+}
+
+export function flushHydration(): void {
+  if (cleanHydrated && mismatchHydrated) {
+    return;
   }
-  if (mismatchRoot.pendingLanes === NoLanes) {
-    mismatchHydrated = true;
-  }
+  flushAllAndClear();
+  syncHydrationFlags();
 }
 
 export function updateCleanAfterHydration(): void {
   if (!cleanHydrated || cleanExpectedVal >= 2 || setCleanValFn === null) {
     return;
   }
+  const setCleanVal = setCleanValFn;
   cleanExpectedVal += 1;
-  flushSyncFromReconciler(() => {
-    setCleanValFn(cleanExpectedVal);
-  });
-  unstable_flushAllWithoutAsserting();
-  unstable_clearLog();
+  runSyncUpdate(() => setCleanVal(cleanExpectedVal), true);
 }
 
-export function hydrateMismatchRoot(): void {
-  if (mismatchHydrated) {
-    return;
-  }
-  unstable_flushAllWithoutAsserting();
-  unstable_clearLog();
-  if (mismatchRoot.pendingLanes === NoLanes) {
-    mismatchHydrated = true;
-  }
-}
+// --- Invariants ---
 
-// --- Invariants Directly Checked Against Real ReactFiberHydrationContext.js ---
-
-/**
- * Clean hydration claims the existing server DOM instance (id === 100) in place without remounting,
- * and subsequent client updates mutate that exact same claimed instance!
- */
 export function cleanHydrationReusesServerInstance(): boolean {
   if (!cleanHydrated) {
-    return cleanContainer.children.length === 1 && cleanContainer.children[0].id === 100;
+    return cleanContainer.children.length === 1 && cleanContainer.children[0].id === CLEAN_SERVER_ID;
   }
   return (
     cleanContainer.children.length === 1 &&
@@ -156,10 +109,6 @@ export function cleanHydrationReusesServerInstance(): boolean {
   );
 }
 
-/**
- * Mismatched hydration recovers via React's real ForceClientRender fallback:
- * replaces mismatched <span> with client-rendered <div>(7) matching the committed Fiber tree!
- */
 export function mismatchRecoversToClientTree(): boolean {
   if (!mismatchHydrated) {
     return true;
@@ -167,19 +116,14 @@ export function mismatchRecoversToClientTree(): boolean {
   return (
     mismatchContainer.children.length === 1 &&
     mismatchContainer.children[0].type === "div" &&
-    mismatchContainer.children[0].value === 7 &&
+    mismatchContainer.children[0].value === MISMATCH_CLIENT_VALUE &&
     mismatchContainer.children[0] !== serverMismatchNode
   );
 }
 
 export function realHydrationFiberTreesSound(): boolean {
-  const cleanOk =
-    checkRealRootLaneInvariants(cleanRoot) &&
-    checkRealFiberTreeInvariants(cleanRoot.current, cleanRoot) &&
-    (!cleanHydrated || checkRealHostTreeMatchesFiberTree(cleanContainer, cleanRoot));
-  const mismatchOk =
-    checkRealRootLaneInvariants(mismatchRoot) &&
-    checkRealFiberTreeInvariants(mismatchRoot.current, mismatchRoot) &&
-    (!mismatchHydrated || checkRealHostTreeMatchesFiberTree(mismatchContainer, mismatchRoot));
-  return cleanOk && mismatchOk;
+  return (
+    checkRealReconcilerSoundness(cleanContainer, cleanRoot, cleanHydrated) &&
+    checkRealReconcilerSoundness(mismatchContainer, mismatchRoot, mismatchHydrated)
+  );
 }

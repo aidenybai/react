@@ -1,11 +1,10 @@
 /**
- * Minimal Official Renderer Host Config Boundary for Formalizing React Reconciler
+ * Minimal Official Renderer Host Config Boundary (`ReactFiberConfig.js`)
  *
- * Implements ONLY the host/DOM boundary contract defined by
- * `packages/react-reconciler/src/ReactFiberConfig.js` (analogous to ReactNoop).
- * Contains ZERO React reconciler logic — all Fiber, Lane, Hook, Context,
- * Suspense, Error Boundary, Hydration, and Commit logic runs directly from
- * React's real source files in `packages/react-reconciler/src/`.
+ * Implements ONLY the host DOM and hydration boundary contract expected by
+ * `packages/react-reconciler`. Contains zero reconciler logic — all Fiber,
+ * Lane, Hook, Context, Suspense, Error Boundary, Hydration, and Commit logic
+ * executes directly from React's real source files.
  */
 
 export * from "../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoPersistence.js";
@@ -16,26 +15,29 @@ export * from "../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithN
 export * from "../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoViewTransition.js";
 export * from "../.react-esm/packages/react-reconciler/src/ReactFiberConfigWithNoMicrotasks.js";
 
-const NoEventPriority = 0;
-const DefaultEventPriority = 0b0000000000000000000000000100000;
+const NO_EVENT_PRIORITY = 0;
+const DEFAULT_EVENT_PRIORITY = 0b0000000000000000000000000100000;
+const NO_CONTEXT = {};
+
+const noop = () => {};
+const returnFalse = () => false;
+const returnTrue = () => true;
+const returnNull = () => null;
 
 export const rendererVersion = "formal-0.0.1";
 export const rendererPackageName = "react-formal-host";
 export const extraDevToolsConfig = null;
-
 export const isPrimaryRenderer = true;
 export const warnsIfNotActing = false;
 export const supportsMutation = true;
 export const supportsHydration = true;
-
 export const noTimeout = -1;
+
 let nextTimeoutId = 1;
-export function scheduleTimeout(_fn, _delay) {
-  const id = nextTimeoutId;
-  nextTimeoutId += 1;
-  return id;
+export function scheduleTimeout() {
+  return nextTimeoutId++;
 }
-export function cancelTimeout(_id) {}
+export const cancelTimeout = noop;
 
 export const NotPendingTransition = null;
 export const HostTransitionContext = {
@@ -47,96 +49,59 @@ export const HostTransitionContext = {
   Consumer: null,
 };
 
-let currentUpdatePriority = NoEventPriority;
-export function setCurrentUpdatePriority(newPriority) {
-  currentUpdatePriority = newPriority;
+let currentUpdatePriority = NO_EVENT_PRIORITY;
+export function setCurrentUpdatePriority(priority) {
+  currentUpdatePriority = priority;
 }
 export function getCurrentUpdatePriority() {
   return currentUpdatePriority;
 }
 export function resolveUpdatePriority() {
-  if (currentUpdatePriority !== NoEventPriority) {
-    return currentUpdatePriority;
-  }
-  return DefaultEventPriority;
+  return currentUpdatePriority !== NO_EVENT_PRIORITY
+    ? currentUpdatePriority
+    : DEFAULT_EVENT_PRIORITY;
 }
 
-export function trackSchedulerEvent() {}
-export function resolveEventType() {
-  return null;
-}
-export function resolveEventTimeStamp() {
-  return -1.1;
-}
-export function shouldAttemptEagerTransition() {
-  return false;
-}
-export function requestPostPaintCallback(_cb) {}
-export function maySuspendCommit(_type, _props) {
-  return false;
-}
-export function maySuspendCommitOnUpdate(_type, _oldProps, _newProps) {
-  return false;
-}
-export function maySuspendCommitInSyncRender(_type, _props) {
-  return false;
-}
-export function preloadInstance(_type, _props) {
-  return true;
-}
-export function startSuspendingCommit() {}
-export function suspendInstance(_type, _props) {}
-export function suspendOnActiveViewTransition(_container) {}
-export function waitForCommitToBeReady() {
-  return null;
-}
-export function getSuspendedCommitReason() {
-  return null;
-}
-export function resetFormInstance(_form) {}
-export function bindToConsole(_methodName, args) {
-  return () => args;
-}
+export const trackSchedulerEvent = noop;
+export const resolveEventType = returnNull;
+export const resolveEventTimeStamp = () => -1.1;
+export const shouldAttemptEagerTransition = returnFalse;
+export const requestPostPaintCallback = noop;
+export const maySuspendCommit = returnFalse;
+export const maySuspendCommitOnUpdate = returnFalse;
+export const maySuspendCommitInSyncRender = returnFalse;
+export const preloadInstance = returnTrue;
+export const startSuspendingCommit = noop;
+export const suspendInstance = noop;
+export const suspendOnActiveViewTransition = noop;
+export const waitForCommitToBeReady = returnNull;
+export const getSuspendedCommitReason = returnNull;
+export const resetFormInstance = noop;
+export const bindToConsole = (_methodName, args) => () => args;
 
-const NO_CONTEXT = {};
-export function getRootHostContext(_rootContainerInstance) {
-  return NO_CONTEXT;
-}
-export function getChildHostContext(parentHostContext, _type) {
-  return parentHostContext;
-}
-export function getPublicInstance(instance) {
-  return instance;
-}
-export function prepareForCommit(_containerInfo) {
-  return null;
-}
-export function resetAfterCommit(_containerInfo) {}
-export function preparePortalMount(_containerInfo) {}
-export function getInstanceFromNode(_node) {
-  return null;
-}
-export function beforeActiveInstanceBlur(_internalInstanceHandle) {}
-export function afterActiveInstanceBlur() {}
-export function detachDeletedInstance(_instance) {}
+export const getRootHostContext = () => NO_CONTEXT;
+export const getChildHostContext = (parentContext) => parentContext;
+export const getPublicInstance = (instance) => instance;
+export const prepareForCommit = returnNull;
+export const resetAfterCommit = noop;
+export const preparePortalMount = noop;
+export const getInstanceFromNode = returnNull;
+export const beforeActiveInstanceBlur = noop;
+export const afterActiveInstanceBlur = noop;
+export const detachDeletedInstance = noop;
 
-// --- In-memory Host DOM Tree (Mutation mode) ---
+// --- In-Memory Host DOM Tree (Mutation Mode) ---
 
 let nextHostId = 1;
-export function resetHostIdCounter() {
-  nextHostId = 1;
-}
 
 export function createHostContainer() {
   return { kind: "container", children: [] };
 }
 
-export function createInstance(type, props, _rootContainer, _hostContext, _internalHandle) {
-  const id = nextHostId;
-  nextHostId += 1;
+export function createInstance(type, props) {
   return {
     kind: "element",
-    id,
+    id: nextHostId++,
     type,
     value: props && props.value !== undefined ? props.value : null,
     hidden: false,
@@ -144,87 +109,69 @@ export function createInstance(type, props, _rootContainer, _hostContext, _inter
   };
 }
 
-export function createTextInstance(text, _rootContainer, _hostContext, _internalHandle) {
-  const id = nextHostId;
-  nextHostId += 1;
+export function createTextInstance(text) {
   return {
     kind: "text",
-    id,
+    id: nextHostId++,
     text,
     hidden: false,
   };
 }
 
 export function cloneMutableInstance(instance, keepChildren) {
-  return {
-    ...instance,
-    children: keepChildren ? instance.children.slice() : [],
-  };
+  return { ...instance, children: keepChildren ? instance.children.slice() : [] };
 }
 
 export function cloneMutableTextInstance(textInstance) {
   return { ...textInstance };
 }
 
-export function appendInitialChild(parentInstance, child) {
-  parentInstance.children.push(child);
+export function appendInitialChild(parent, child) {
+  parent.children.push(child);
 }
 
-export function finalizeInitialChildren(_instance, _type, _props, _hostContext) {
-  return false;
-}
+export const finalizeInitialChildren = returnFalse;
 
 export function shouldSetTextContent(_type, props) {
-  return (
-    typeof props.children === "string" || typeof props.children === "number"
-  );
+  return typeof props.children === "string" || typeof props.children === "number";
 }
 
-export function appendChild(parentInstance, child) {
-  const idx = parentInstance.children.indexOf(child);
+export function appendChild(parent, child) {
+  const idx = parent.children.indexOf(child);
   if (idx !== -1) {
-    parentInstance.children.splice(idx, 1);
+    parent.children.splice(idx, 1);
   }
-  parentInstance.children.push(child);
+  parent.children.push(child);
 }
+export const appendChildToContainer = appendChild;
 
-export function appendChildToContainer(container, child) {
-  appendChild(container, child);
-}
-
-export function insertBefore(parentInstance, child, beforeChild) {
-  const existing = parentInstance.children.indexOf(child);
+export function insertBefore(parent, child, beforeChild) {
+  const existing = parent.children.indexOf(child);
   if (existing !== -1) {
-    parentInstance.children.splice(existing, 1);
+    parent.children.splice(existing, 1);
   }
-  const idx = parentInstance.children.indexOf(beforeChild);
+  const idx = parent.children.indexOf(beforeChild);
   if (idx !== -1) {
-    parentInstance.children.splice(idx, 0, child);
+    parent.children.splice(idx, 0, child);
   } else {
-    parentInstance.children.push(child);
+    parent.children.push(child);
   }
 }
+export const insertInContainerBefore = insertBefore;
 
-export function insertInContainerBefore(container, child, beforeChild) {
-  insertBefore(container, child, beforeChild);
-}
-
-export function removeChild(parentInstance, child) {
-  const idx = parentInstance.children.indexOf(child);
+export function removeChild(parent, child) {
+  const idx = parent.children.indexOf(child);
   if (idx !== -1) {
-    parentInstance.children.splice(idx, 1);
+    parent.children.splice(idx, 1);
   }
 }
+export const removeChildFromContainer = removeChild;
 
-export function removeChildFromContainer(container, child) {
-  removeChild(container, child);
-}
-
-export function commitUpdate(instance, _type, _oldProps, newProps, _internalHandle) {
+export function commitUpdate(instance, _type, _oldProps, newProps) {
   instance.value = newProps && newProps.value !== undefined ? newProps.value : null;
 }
 
-export function commitMount(_instance, _type, _newProps, _internalHandle) {}
+export const commitMount = noop;
 
 export function commitTextUpdate(textInstance, _oldText, newText) {
   textInstance.text = newText;
@@ -237,10 +184,7 @@ export function resetTextContent(instance) {
 export function hideInstance(instance) {
   instance.hidden = true;
 }
-
-export function hideTextInstance(textInstance) {
-  textInstance.hidden = true;
-}
+export const hideTextInstance = hideInstance;
 
 export function unhideInstance(instance, props) {
   instance.hidden = false;
@@ -258,122 +202,83 @@ export function clearContainer(container) {
   container.children = [];
 }
 
-export function createFragmentInstance() {
-  return null;
-}
-export function updateFragmentInstanceFiber() {}
-export function commitNewChildToFragmentInstance() {}
-export function deleteChildFromFragmentInstance() {}
-export function getCurrentGestureOffset() {
-  return 0;
-}
+export const createFragmentInstance = returnNull;
+export const updateFragmentInstanceFiber = noop;
+export const commitNewChildToFragmentInstance = noop;
+export const deleteChildFromFragmentInstance = noop;
+export const getCurrentGestureOffset = () => 0;
 
-// --- In-memory Hydration Host Boundary (for ReactFiberHydrationContext.js) ---
+// --- In-Memory Hydration Host Boundary (`ReactFiberHydrationContext.js`) ---
 
-export function isSuspenseInstancePending(instance) {
-  return instance.kind === "suspense" && instance.state === "pending";
+const getFirstChild = (node) => node.firstChild ?? null;
+const getNextSibling = (node) => node.nextSibling ?? null;
+
+export const isSuspenseInstancePending = (inst) =>
+  inst.kind === "suspense" && inst.state === "pending";
+export const isSuspenseInstanceFallback = (inst) =>
+  inst.kind === "suspense" && inst.state === "fallback";
+export const getSuspenseInstanceFallbackErrorDetails = () => ({ digest: undefined });
+export function registerSuspenseInstanceRetry(inst, callback) {
+  inst.retry = callback;
 }
-export function isSuspenseInstanceFallback(instance) {
-  return instance.kind === "suspense" && instance.state === "fallback";
-}
-export function getSuspenseInstanceFallbackErrorDetails(_instance) {
-  return { digest: undefined };
-}
-export function registerSuspenseInstanceRetry(instance, callback) {
-  instance.retry = callback;
-}
-export function canHydrateFormStateMarker(_instance) {
-  return false;
-}
-export function isFormStateMarkerMatching(_instance) {
-  return false;
-}
-export function getNextHydratableSibling(instance) {
-  return instance.nextSibling ?? null;
-}
-export function getNextHydratableSiblingAfterSingleton(instance) {
-  return instance.nextSibling ?? null;
-}
-export function getFirstHydratableChild(parentInstance) {
-  return parentInstance.firstChild ?? null;
-}
-export function getFirstHydratableChildWithinContainer(container) {
-  return container.firstChild ?? null;
-}
-export function getFirstHydratableChildWithinActivityInstance(instance) {
-  return instance.firstChild ?? null;
-}
-export function getFirstHydratableChildWithinSuspenseInstance(instance) {
-  return instance.firstChild ?? null;
-}
-export function getFirstHydratableChildWithinSingleton(instance) {
-  return instance.firstChild ?? null;
-}
-export function canHydrateInstance(instance, type, _props, _inRoot) {
-  return instance.kind === "element" && instance.type === type ? instance : null;
-}
-export function canHydrateTextInstance(instance, text, _inRoot) {
-  if (text === "") return null;
-  return instance.kind === "text" ? instance : null;
-}
-export function canHydrateActivityInstance(instance, _inRoot) {
-  return instance.kind === "activity" ? instance : null;
-}
-export function canHydrateSuspenseInstance(instance, _inRoot) {
-  return instance.kind === "suspense" ? instance : null;
-}
-export function hydrateInstance(instance, _type, props, _hostContext, _internalHandle) {
+export const canHydrateFormStateMarker = returnFalse;
+export const isFormStateMarkerMatching = returnFalse;
+
+export const getNextHydratableSibling = getNextSibling;
+export const getNextHydratableSiblingAfterSingleton = getNextSibling;
+export const getNextHydratableInstanceAfterActivityInstance = getNextSibling;
+export const getNextHydratableInstanceAfterSuspenseInstance = getNextSibling;
+
+export const getFirstHydratableChild = getFirstChild;
+export const getFirstHydratableChildWithinContainer = getFirstChild;
+export const getFirstHydratableChildWithinActivityInstance = getFirstChild;
+export const getFirstHydratableChildWithinSuspenseInstance = getFirstChild;
+export const getFirstHydratableChildWithinSingleton = getFirstChild;
+
+export const canHydrateInstance = (inst, type) =>
+  inst.kind === "element" && inst.type === type ? inst : null;
+export const canHydrateTextInstance = (inst, text) =>
+  text !== "" && inst.kind === "text" ? inst : null;
+export const canHydrateActivityInstance = (inst) =>
+  inst.kind === "activity" ? inst : null;
+export const canHydrateSuspenseInstance = (inst) =>
+  inst.kind === "suspense" ? inst : null;
+
+export function hydrateInstance(instance, _type, props) {
   instance.hydrated = true;
   if (props && props.value !== undefined) {
     instance.value = props.value;
   }
   return true;
 }
-export function hydrateTextInstance(textInstance, text, _internalHandle) {
+
+export function hydrateTextInstance(textInstance, text) {
   textInstance.hydrated = true;
   return textInstance.text !== text;
 }
-export function hydrateActivityInstance(activityInstance, _internalHandle) {
-  activityInstance.hydrated = true;
+
+export function hydrateActivityInstance(inst) {
+  inst.hydrated = true;
 }
-export function hydrateSuspenseInstance(suspenseInstance, _internalHandle) {
-  suspenseInstance.hydrated = true;
+export const hydrateSuspenseInstance = hydrateActivityInstance;
+
+export const commitHydratedInstance = noop;
+export const commitHydratedContainer = noop;
+export const commitHydratedActivityInstance = noop;
+export const commitHydratedSuspenseInstance = noop;
+export const finalizeHydratedChildren = returnFalse;
+export const flushHydrationEvents = noop;
+export const clearActivityBoundary = noop;
+export const clearSuspenseBoundary = noop;
+export const clearActivityBoundaryFromContainer = noop;
+export const clearSuspenseBoundaryFromContainer = noop;
+export const hideDehydratedBoundary = hideInstance;
+export function unhideDehydratedBoundary(inst) {
+  inst.hidden = false;
 }
-export function getNextHydratableInstanceAfterActivityInstance(instance) {
-  return instance.nextSibling ?? null;
-}
-export function getNextHydratableInstanceAfterSuspenseInstance(instance) {
-  return instance.nextSibling ?? null;
-}
-export function commitHydratedInstance(_instance) {}
-export function commitHydratedContainer(_container) {}
-export function commitHydratedActivityInstance(_instance) {}
-export function commitHydratedSuspenseInstance(_instance) {}
-export function finalizeHydratedChildren(_instance, _type, _props, _hostContext) {
-  return false;
-}
-export function flushHydrationEvents(_container) {}
-export function clearActivityBoundary(_instance) {}
-export function clearSuspenseBoundary(_instance) {}
-export function clearActivityBoundaryFromContainer(_container) {}
-export function clearSuspenseBoundaryFromContainer(_container) {}
-export function hideDehydratedBoundary(instance) {
-  instance.hidden = true;
-}
-export function unhideDehydratedBoundary(instance) {
-  instance.hidden = false;
-}
-export function shouldDeleteUnhydratedTailInstances(_type) {
-  return true;
-}
-export function diffHydratedPropsForDevWarnings() {
-  return null;
-}
-export function diffHydratedTextForDevWarnings() {
-  return null;
-}
-export function describeHydratableInstanceForDevWarnings() {
-  return "";
-}
-export function validateHydratableInstance() {}
-export function validateHydratableTextInstance() {}
+export const shouldDeleteUnhydratedTailInstances = returnTrue;
+export const diffHydratedPropsForDevWarnings = returnNull;
+export const diffHydratedTextForDevWarnings = returnNull;
+export const describeHydratableInstanceForDevWarnings = () => "";
+export const validateHydratableInstance = noop;
+export const validateHydratableTextInstance = noop;

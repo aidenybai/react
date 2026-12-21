@@ -2,18 +2,9 @@
  * Layer 0 Real-React Spec — Direct Formalization of `packages/scheduler/src/SchedulerMinHeap.js`
  * and `packages/scheduler/src/forks/SchedulerMock.js`
  *
- * Imports and executes React's ACTUAL binary min-heap and deterministic Scheduler directly:
- *   - SchedulerMinHeap: push, pop, peek, siftUp, siftDown, compare
- *   - SchedulerMock: unstable_scheduleCallback (immediate + delayed -> timerQueue/taskQueue),
- *     unstable_cancelCallback, unstable_advanceTime, unstable_flushExpired,
- *     unstable_flushAllWithoutAsserting
- *
- * Verifies:
- *   - Binary min-heap structural & tie-breaking invariant on real SchedulerMinHeap
- *   - Priority execution ordering: ImmediatePriority executes before NormalPriority / IdlePriority
- *   - Canceled tasks NEVER execute their callback
- *   - Delayed tasks NEVER execute before their startTime arrives, and DO execute once time advances
- *   - No lost non-canceled tasks after advancing time and flushing all
+ * Exercises React's actual binary min-heap and deterministic task/timer queue scheduler:
+ *   - Binary min-heap ordering & tie-breaking (`push`, `pop`, `peek`)
+ *   - Priority scheduling, delayed task timer promotion, cancellation, and expired flushes
  */
 
 import {
@@ -30,38 +21,44 @@ import {
   unstable_flushExpired,
   unstable_scheduleCallback,
 } from "../lib/scheduler-imports.ts";
+import type { HeapNode, SchedulerTaskRef } from "../lib/types.ts";
 
-// 1. Direct SchedulerMinHeap state
-let heap: any[] = [];
+const MAX_HEAP_OPS = 3;
+const MAX_SCHEDULED_TASKS = 3;
+const DELAY_MS = 100;
+const ADVANCE_MS = 200;
+
+let heap: HeapNode[] = [];
 let heapNextId: number = 1;
 
-// 2. Real SchedulerMock state (bounded to 3 scheduled tasks)
 let scheduledCount: number = 0;
 let immediateScheduled: boolean = false;
+let delayedScheduled: boolean = false;
+let normalCanceled: boolean = false;
+let delayedCanceled: boolean = false;
+let normalTaskRef: SchedulerTaskRef | null = null;
+let delayedTaskRef: SchedulerTaskRef | null = null;
+
 let executedNormal: number = 0;
 let executedImmediate: number = 0;
 let executedDelayed: number = 0;
 let canceledExecuted: boolean = false;
 let delayedRanEarly: boolean = false;
-let delayedScheduled: boolean = false;
-let delayedCanceled: boolean = false;
-let delayedTaskRef: any = null;
-let normalTaskRef: any = null;
-let normalCanceled: boolean = false;
 let timeAdvanced: boolean = false;
 
-export function pushHeapLow(): void {
-  if (heap.length < 3 && heapNextId <= 3) {
-    heapPush(heap, { id: heapNextId, sortIndex: 10 });
+function pushHeapNode(sortIndex: number): void {
+  if (heap.length < MAX_HEAP_OPS && heapNextId <= MAX_HEAP_OPS) {
+    heapPush(heap, { id: heapNextId, sortIndex });
     heapNextId += 1;
   }
 }
 
+export function pushHeapLow(): void {
+  pushHeapNode(10);
+}
+
 export function pushHeapHigh(): void {
-  if (heap.length < 3 && heapNextId <= 3) {
-    heapPush(heap, { id: heapNextId, sortIndex: 1 });
-    heapNextId += 1;
-  }
+  pushHeapNode(1);
 }
 
 export function popHeap(): void {
@@ -69,7 +66,7 @@ export function popHeap(): void {
 }
 
 export function scheduleNormalTask(): void {
-  if (scheduledCount >= 3 || normalTaskRef !== null) {
+  if (scheduledCount >= MAX_SCHEDULED_TASKS || normalTaskRef !== null) {
     return;
   }
   scheduledCount += 1;
@@ -83,7 +80,7 @@ export function scheduleNormalTask(): void {
 }
 
 export function scheduleImmediateTask(): void {
-  if (scheduledCount >= 3 || immediateScheduled) {
+  if (scheduledCount >= MAX_SCHEDULED_TASKS || immediateScheduled) {
     return;
   }
   scheduledCount += 1;
@@ -95,7 +92,7 @@ export function scheduleImmediateTask(): void {
 }
 
 export function scheduleDelayedIdleTask(): void {
-  if (scheduledCount >= 3 || delayedScheduled) {
+  if (scheduledCount >= MAX_SCHEDULED_TASKS || delayedScheduled) {
     return;
   }
   scheduledCount += 1;
@@ -112,7 +109,7 @@ export function scheduleDelayedIdleTask(): void {
       executedDelayed += 1;
       return null;
     },
-    { delay: 100 },
+    { delay: DELAY_MS },
   );
 }
 
@@ -137,12 +134,12 @@ export function flushExpiredNow(): void {
 export function advanceTimeAndFlushAll(): void {
   if (!timeAdvanced) {
     timeAdvanced = true;
-    unstable_advanceTime(200);
+    unstable_advanceTime(ADVANCE_MS);
   }
   unstable_flushAllWithoutAsserting();
 }
 
-// --- Invariants Directly Checked Against Real SchedulerMinHeap & SchedulerMock ---
+// --- Invariants ---
 
 export function minHeapSound(): boolean {
   if (!checkRealMinHeapInvariant(heap)) {

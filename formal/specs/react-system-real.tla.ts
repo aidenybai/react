@@ -1,92 +1,68 @@
 /**
  * Top-Level Unified Real-React System Composition Spec
  *
- * Executes ALL core React subsystems simultaneously inside ONE live real `ReactFiberReconciler`
- * instance (`ReactClient.js` + `ReactFiberWorkLoop.js` + `ReactFiberLane.js` + `ReactFiberHooks.js`
- * + `ReactFiberNewContext.js` + `ReactFiberSuspenseComponent.js` + `ReactFiberCommitWork.js`
- * + `SchedulerMock.js` + `SchedulerMinHeap.js`):
+ * Composes all core React subsystems simultaneously inside one live `ReactFiberReconciler`:
  *   - Non-commutative `useState` across `React.startTransition` (+1) and `flushSyncFromReconciler` (*2)
  *   - `React.createContext` + `React.memo` bailout piercing
- *   - `React.Suspense` + real thrown wakeable + ping/retry
- *   - `React.useSyncExternalStore` + mid-concurrent-render store mutation (StoreConsistency guard)
+ *   - `React.Suspense` + wakeable ping/retry
+ *   - `React.useSyncExternalStore` + mid-render external store mutation (`StoreConsistency`)
  *   - `React.useLayoutEffect` + `React.useEffect` synced with committed state
- *
- * Verifies cross-subsystem invariants simultaneously on React's ACTUAL source code!
  */
 
+import { checkRealReconcilerSoundness } from "../lib/fiber-invariants.ts";
 import {
-  checkRealFiberTreeInvariants,
-  checkRealHostTreeMatchesFiberTree,
-  checkRealRootLaneInvariants,
-} from "../lib/fiber-invariants.ts";
-import {
-  createFormalRoot,
-  flushSyncFromReconciler,
+  createExternalStore,
+  createSuspendableResource,
+  evaluateArithmeticOps,
+  flushAllAndClear,
   flushSyncWork,
+  mountFormalApp,
   NoLanes,
   React,
-  unstable_clearLog,
-  unstable_flushAllWithoutAsserting,
-  unstable_flushNumberOfYields,
-  unstable_yieldValue,
+  runSyncUpdate,
   updateContainerSync,
+  yieldOnceAndClear,
+  yieldRenderMarker,
 } from "../lib/reconciler-harness.ts";
+import type { ArithmeticOp, HostContainer, RealFiberRoot, StateSetter } from "../lib/types.ts";
 
-// Shared Context + React.memo consumer
-const AppContext = React.createContext(1);
-const MemoCtxLeaf = React.memo(function CtxLeaf(): any {
-  const ctxVal = React.useContext(AppContext);
-  unstable_yieldValue("CtxLeaf");
-  return React.createElement("span", { value: ctxVal });
+const INITIAL_COUNT = 1;
+const SUSPENSE_READY_VALUE = 42;
+const SUSPENSE_FALLBACK_VALUE = -1;
+const MAX_OPS = 2;
+const MAX_STEPS = 4;
+
+const AppContext = React.createContext(INITIAL_COUNT);
+const MemoCtxLeaf = React.memo(function CtxLeaf(): unknown {
+  const value = React.useContext(AppContext);
+  yieldRenderMarker("CtxLeaf");
+  return React.createElement("span", { value });
 });
 
-// Shared external store (useSyncExternalStore)
-let storeVal: number = 0;
-let listeners: Array<() => void> = [];
-function subStore(cb: () => void): () => void {
-  listeners.push(cb);
-  return () => {
-    const i = listeners.indexOf(cb);
-    if (i !== -1) listeners.splice(i, 1);
-  };
-}
-function snapStore(): number {
-  return storeVal;
+const externalStore = createExternalStore(0);
+const suspenseResource = createSuspendableResource(SUSPENSE_READY_VALUE);
+
+function StoreLeaf(): unknown {
+  const snapshot = React.useSyncExternalStore(externalStore.subscribe, externalStore.getValue);
+  yieldRenderMarker("StoreLeaf");
+  return React.createElement("em", { value: snapshot });
 }
 
-function StoreLeaf(): any {
-  const s = React.useSyncExternalStore(subStore, snapStore);
-  unstable_yieldValue("StoreLeaf");
-  return React.createElement("em", { value: s });
+function SuspenseLeaf(): unknown {
+  return React.createElement("b", { value: suspenseResource.read() });
 }
 
-// Shared Suspense resource
-let resReady: boolean = true;
-let resPings: Array<() => void> = [];
-const resThenable = {
-  then(r: () => void) {
-    resPings.push(r);
-  },
-};
-
-function SuspenseLeaf(): any {
-  if (!resReady) {
-    throw resThenable;
-  }
-  return React.createElement("b", { value: 42 });
-}
-
-let setCountFn: any = null;
-let layoutSeenVal: number = 1;
-let passiveSeenVal: number = 1;
-let ops: string[] = []; // bounded to 2 non-commutative ops
+let setCountFn: StateSetter<number> | null = null;
+let layoutSeenVal: number = INITIAL_COUNT;
+let passiveSeenVal: number = INITIAL_COUNT;
+let ops: ArithmeticOp[] = [];
 let suspendedOnce: boolean = false;
 let yieldedOnce: boolean = false;
 let tornCommitObserved: boolean = false;
 let actionSteps: number = 0;
 
-function UnifiedApp(): any {
-  const [count, setCount] = React.useState(1);
+function UnifiedApp(): unknown {
+  const [count, setCount] = React.useState(INITIAL_COUNT);
   setCountFn = setCount;
 
   React.useLayoutEffect(() => {
@@ -97,7 +73,7 @@ function UnifiedApp(): any {
     passiveSeenVal = count;
   }, [count]);
 
-  unstable_yieldValue("UnifiedApp");
+  yieldRenderMarker("UnifiedApp");
   return React.createElement(
     AppContext.Provider,
     { value: count },
@@ -108,97 +84,75 @@ function UnifiedApp(): any {
       React.createElement(StoreLeaf, null),
       React.createElement(
         React.Suspense,
-        { fallback: React.createElement("b", { value: -1 }) },
+        { fallback: React.createElement("b", { value: SUSPENSE_FALLBACK_VALUE }) },
         React.createElement(SuspenseLeaf, null),
       ),
     ),
   );
 }
 
-const formal = createFormalRoot();
-let container: any = formal.container;
-let root: any = formal.root;
-
-updateContainerSync(React.createElement(UnifiedApp, null), root, null, null);
-flushSyncWork();
-unstable_flushAllWithoutAsserting();
-unstable_clearLog();
-
-function expectedCount(): number {
-  let v = 1;
-  for (let i = 0; i < ops.length; i++) {
-    if (ops[i] === "add") v = v + 1;
-    else v = v * 2;
-  }
-  return v;
-}
+const mounted = mountFormalApp(React.createElement(UnifiedApp, null), true);
+let container: HostContainer = mounted.container;
+let root: RealFiberRoot = mounted.root;
 
 export function transitionAddWithContext(): void {
-  if (actionSteps >= 4 || ops.length >= 2 || setCountFn === null) {
+  if (actionSteps >= MAX_STEPS || ops.length >= MAX_OPS || setCountFn === null) {
     return;
   }
+  const setCount = setCountFn;
   actionSteps += 1;
   ops.push("add");
   React.startTransition(() => {
-    setCountFn((n: number) => n + 1);
+    setCount((n) => n + 1);
   });
 }
 
 export function syncMulPreempt(): void {
-  if (actionSteps >= 4 || ops.length >= 2 || setCountFn === null) {
+  if (actionSteps >= MAX_STEPS || ops.length >= MAX_OPS || setCountFn === null) {
     return;
   }
+  const setCount = setCountFn;
   actionSteps += 1;
   ops.push("mul");
-  flushSyncFromReconciler(() => {
-    setCountFn((n: number) => n * 2);
+  runSyncUpdate(() => {
+    setCount((n) => n * 2);
   });
-  unstable_clearLog();
 }
 
 export function mutateStoreConcurrently(): void {
-  if (actionSteps >= 4 || storeVal >= 1) {
+  if (actionSteps >= MAX_STEPS || externalStore.getValue() >= 1) {
     return;
   }
   actionSteps += 1;
-  storeVal += 1;
-  for (let i = 0; i < listeners.length; i++) {
-    listeners[i]();
-  }
+  externalStore.increment();
 }
 
 export function triggerSuspense(): void {
-  if (actionSteps >= 4 || suspendedOnce || !resReady) {
+  if (actionSteps >= MAX_STEPS || suspendedOnce || !suspenseResource.isReady()) {
     return;
   }
   actionSteps += 1;
   suspendedOnce = true;
-  resReady = false;
+  suspenseResource.suspendWithNextValue(SUSPENSE_READY_VALUE);
   updateContainerSync(React.createElement(UnifiedApp, null), root, null, null);
   flushSyncWork();
-  unstable_clearLog();
+  flushAllAndClear();
 }
 
 export function resolveSuspense(): void {
-  if (resReady) {
+  if (suspenseResource.isReady()) {
     return;
   }
-  resReady = true;
-  const cbs = resPings.slice();
-  resPings = [];
-  for (let i = 0; i < cbs.length; i++) {
-    cbs[i]();
-  }
+  suspenseResource.resolveAndPing();
 }
 
 export function yieldMidRender(): void {
-  if (actionSteps >= 4 || root.pendingLanes === NoLanes || yieldedOnce) {
+  if (actionSteps >= MAX_STEPS || root.pendingLanes === NoLanes || yieldedOnce) {
     return;
   }
   actionSteps += 1;
   yieldedOnce = true;
-  unstable_flushNumberOfYields(1);
-  unstable_clearLog();
+  yieldOnceAndClear();
 }
 
 export function flushAll(): void {
@@ -206,44 +160,34 @@ export function flushAll(): void {
     return;
   }
   yieldedOnce = false;
-  unstable_flushAllWithoutAsserting();
-  unstable_clearLog();
+  flushAllAndClear();
   const storeNode = container.children[0].children[1];
-  if (storeNode.value !== storeVal) {
+  if (storeNode.value !== externalStore.getValue()) {
     tornCommitObserved = true;
   }
 }
 
-// --- Cross-Subsystem Invariants on Real React ---
+// --- Cross-Subsystem Invariants ---
 
 export function noLostUpdatesAndContextSyncedWhenIdle(): boolean {
-  if (root.pendingLanes !== NoLanes || !resReady) {
+  if (root.pendingLanes !== NoLanes || !suspenseResource.isReady()) {
     return true;
   }
   const divNode = container.children[0];
   const ctxNode = divNode.children[0];
-  const exp = expectedCount();
-  return divNode.value === exp && ctxNode.value === exp && layoutSeenVal === exp;
+  const expected = evaluateArithmeticOps(INITIAL_COUNT, ops);
+  return divNode.value === expected && ctxNode.value === expected && layoutSeenVal === expected;
 }
 
 export function zeroExternalStoreTearing(): boolean {
   const storeNode = container.children[0].children[1];
-  return !tornCommitObserved && storeNode.value <= storeVal;
+  return !tornCommitObserved && (storeNode.value ?? 0) <= externalStore.getValue();
 }
 
 export function effectsCoherentWithCommittedTree(): boolean {
-  const divNode = container.children[0];
-  // Layout effect is ALWAYS synchronously consistent with committed DOM
-  if (layoutSeenVal !== divNode.value) {
-    return false;
-  }
-  return true;
+  return layoutSeenVal === container.children[0].value;
 }
 
 export function realHostDomAndFiberTreeCoherent(): boolean {
-  return (
-    checkRealRootLaneInvariants(root) &&
-    checkRealFiberTreeInvariants(root.current, root) &&
-    checkRealHostTreeMatchesFiberTree(container, root)
-  );
+  return checkRealReconcilerSoundness(container, root);
 }

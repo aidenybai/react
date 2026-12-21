@@ -1,31 +1,20 @@
 /**
  * Layer 0 Real-React Spec — Direct Formalization of `packages/react-reconciler/src/ReactFiberLane.js`
  *
- * Imports and executes React's ACTUAL 1,452-line `ReactFiberLane.js` directly via `formal/lib/`:
+ * Exercises React's actual lane scheduler functions:
  *   - getNextLanes, getNextLanesToFlushSync, getEntangledLanes
  *   - markRootUpdated, markRootSuspended, markRootPinged, markRootFinished
- *   - markRootEntangled, markStarvedLanesAsExpired, getLanesToRetrySynchronouslyOnError
- *   - claimNextTransitionUpdateLane, claimNextRetryLane, createLaneMap
- *
- * Verifies:
- *   - Root lane lattice invariants (suspended ⊆ pending, pinged ⊆ suspended, expired ⊆ pending,
- *     entangled ⊆ pending, Idle & Retry lanes never expire even under markStarvedLanesAsExpired)
- *   - Non-idle precedence over IdleLane in real getNextLanes
- *   - Single-bit property of getHighestPriorityLane
- *   - Render-start entanglement closure via real markRootEntangled + getEntangledLanes
- *   - getNextLanesToFlushSync always includes SyncLane when flushing non-hydration update lanes
+ *   - markRootEntangled, markStarvedLanesAsExpired, getHighestPriorityLane
  */
 
 import {
-  createLaneMap,
-  DefaultLane,
+  createLaneRootState,
   getEntangledLanes,
   getHighestPriorityLane,
   getNextLanes,
   getNextLanesToFlushSync,
   IdleLane,
   includesNonIdleWork,
-  isDevToolsPresent,
   isSubsetOfLanes,
   markRootEntangled,
   markRootFinished,
@@ -35,33 +24,16 @@ import {
   markStarvedLanesAsExpired,
   NoLane,
   NoLanes,
-  NoTimestamp,
   SomeRetryLane,
   SomeTransitionLane,
   SyncLane,
 } from "../lib/lanes-imports.ts";
+import type { LaneRootState } from "../lib/types.ts";
 
-const devToolsFlagLoaded: boolean = isDevToolsPresent === false || isDevToolsPresent === true;
+const TRANSITION_LANE_2 = SomeTransitionLane << 1;
+const STARVATION_ADVANCE_MS = 6000; // Exceeds transitionLaneExpirationMs (5000ms)
 
-const TransitionLane2: number = SomeTransitionLane << 1;
-
-let root: any = {
-  pendingLanes: NoLanes,
-  suspendedLanes: NoLanes,
-  pingedLanes: NoLanes,
-  warmLanes: NoLanes,
-  expiredLanes: NoLanes,
-  entangledLanes: NoLanes,
-  indicatorLanes: NoLanes,
-  errorRecoveryDisabledLanes: NoLanes,
-  shellSuspendCounter: 0,
-  entanglements: createLaneMap(NoLanes),
-  expirationTimes: createLaneMap(NoTimestamp),
-  hiddenUpdates: createLaneMap(null),
-  pooledCacheLanes: NoLanes,
-  pooledCache: null,
-};
-
+let root: LaneRootState = createLaneRootState();
 let wipLanes: number = NoLanes;
 let wipEntangledAtStart: number = NoLanes;
 let currentTime: number = 0;
@@ -75,9 +47,9 @@ export function scheduleTransition1(): void {
 }
 
 export function scheduleEntangledTransition2(): void {
-  markRootUpdated(root, TransitionLane2);
+  markRootUpdated(root, TRANSITION_LANE_2);
   if (isSubsetOfLanes(root.pendingLanes, SomeTransitionLane)) {
-    markRootEntangled(root, SomeTransitionLane | TransitionLane2);
+    markRootEntangled(root, SomeTransitionLane | TRANSITION_LANE_2);
   }
 }
 
@@ -92,10 +64,7 @@ export function beginRender(): void {
   }
   const entangled = getEntangledLanes(root, next);
   wipLanes = entangled;
-  wipEntangledAtStart =
-    (entangled & root.entangledLanes) !== NoLanes
-      ? entangled
-      : NoLanes;
+  wipEntangledAtStart = (entangled & root.entangledLanes) !== NoLanes ? entangled : NoLanes;
 }
 
 export function suspendWip(): void {
@@ -115,11 +84,9 @@ export function pingSuspended(): void {
 }
 
 export function advanceClockAndExpireStarved(): void {
-  // First call stamps expirationTimes at t=0; second call at t=6000 expires starved Sync/Default/Transition lanes
-  // (transitionLaneExpirationMs = 5000 in ReactFeatureFlags.js) while Idle & Retry never expire!
   markStarvedLanesAsExpired(root, currentTime);
   if (currentTime === 0) {
-    currentTime = 6000;
+    currentTime = STARVATION_ADVANCE_MS;
   }
 }
 
@@ -133,29 +100,26 @@ export function finishWip(): void {
   wipEntangledAtStart = NoLanes;
 }
 
-// --- Invariants Directly Checked Against Real ReactFiberLane.js ---
+// --- Invariants ---
 
 export function rootLaneLatticeSound(): boolean {
-  // Note: ReactFiberLane.js:1030–1040 (markRootFinished) clears entanglements[finished] but does
-  // NOT strip finished lanes from surviving entanglements[remaining], so getEntangledLanes can
-  // resurrect a committed lane into suspendedLanes. All other root lane lattice invariants hold:
+  // ReactFiberLane.js:1030–1040 (BUG-1) leaves committed lanes in surviving entanglements[i],
+  // which can resurrect a committed lane into suspendedLanes when entangled.
   return (
-    devToolsFlagLoaded &&
     isSubsetOfLanes(root.suspendedLanes, root.pingedLanes) &&
     isSubsetOfLanes(root.pendingLanes, root.expiredLanes) &&
     isSubsetOfLanes(root.pendingLanes, root.entangledLanes) &&
     (root.expiredLanes & (IdleLane | SomeRetryLane)) === NoLanes &&
-    // When no transition entanglement occurred, suspendedLanes is strictly a subset of pendingLanes
     (root.entangledLanes !== NoLanes || isSubsetOfLanes(root.pendingLanes, root.suspendedLanes))
   );
 }
 
 export function highestLaneSingleBit(): boolean {
-  const h = getHighestPriorityLane(root.pendingLanes);
+  const highest = getHighestPriorityLane(root.pendingLanes);
   if (root.pendingLanes === NoLanes) {
-    return h === NoLane;
+    return highest === NoLane;
   }
-  return h !== NoLane && (h & (h - 1)) === 0 && (root.pendingLanes & h) === h;
+  return highest !== NoLane && (highest & (highest - 1)) === 0 && (root.pendingLanes & highest) === highest;
 }
 
 export function nonIdlePrecedesIdle(): boolean {
@@ -168,10 +132,7 @@ export function nonIdlePrecedesIdle(): boolean {
 
 export function flushSyncIncludesSyncLane(): boolean {
   const syncBatch = getNextLanesToFlushSync(root, NoLanes);
-  if (syncBatch === NoLanes) {
-    return true;
-  }
-  return (syncBatch & SyncLane) === SyncLane;
+  return syncBatch === NoLanes || (syncBatch & SyncLane) === SyncLane;
 }
 
 export function entanglementClosedAtRenderStart(): boolean {

@@ -1,23 +1,8 @@
 /**
  * Layer 1 Real-React Spec — Direct Formalization of `packages/react-reconciler/src/ReactFiberClassUpdateQueue.js`
  *
- * Imports and executes React's ACTUAL `ReactFiberClassUpdateQueue.js` and `ReactFiber.js` directly:
- *   - createFiber, createWorkInProgress
- *   - initializeUpdateQueue, cloneUpdateQueue, createUpdate, enqueueCapturedUpdate, processUpdateQueue
- *
- * Exercises:
- *   - Circular-linked `shared.pending` queue transfer + structural sharing across current/wip
- *   - Non-commutative updates (+1 on TransitionLane vs *2 on SyncLane)
- *   - Partial Sync-only renders skipping Transition updates and rebasing Sync updates with NoLane
- *   - Callback de-duplication across rebased updates
- *   - WIP CaptureUpdate isolation on aborted renders
- *
- * Verifies:
- *   - Non-commutative rebasing confluence: once all lanes drain, committed state === strict
- *     insertion-order oracle
- *   - Skipped updates ALWAYS retain non-zero lanes on the fiber
- *   - Aborted WIP CaptureUpdate NEVER leaks into committed `current` state/queue
- *   - Each dispatched callback is queued at most once (rebased clones suppress duplicate callbacks)
+ * Exercises React's actual circular `shared.pending` queue, `cloneUpdateQueue`,
+ * `enqueueCapturedUpdate`, and `processUpdateQueue` priority skipping & `NoLane` rebasing.
  */
 
 import {
@@ -28,32 +13,57 @@ import {
   createUpdate,
   createWorkInProgress,
   enqueueCapturedUpdate,
+  evaluateArithmeticOps,
   initializeUpdateQueue,
-  NoLane,
   NoLanes,
   NoMode,
   processUpdateQueue,
   SomeTransitionLane,
   SyncLane,
 } from "../lib/reconciler-harness.ts";
+import type { ArithmeticOp, RealFiber } from "../lib/types.ts";
 
-class DummyClass {}
-// Real React Fiber + UpdateQueue initialized with { v: 1 }
-let current: any = createFiberFromTypeAndProps(DummyClass, null, null, null, NoMode, NoLanes);
+const INITIAL_VALUE = 1;
+const MAX_OPS = 3;
+const CAPTURED_SENTINEL = -999;
+
+interface CounterState {
+  v: number;
+  captured?: boolean;
+}
+
+class CounterClass {}
+
+let current: RealFiber = createFiberFromTypeAndProps(
+  CounterClass,
+  null,
+  null,
+  null,
+  NoMode,
+  NoLanes,
+);
 current.tag = ClassComponent;
-current.memoizedState = { v: 1 };
+current.memoizedState = { v: INITIAL_VALUE };
 initializeUpdateQueue(current);
 
-let wip: any = null;
-let oracleOps: string[] = []; // bounded to 3 non-commutative ops ("add" | "mul")
+let oracleOps: ArithmeticOp[] = [];
 let totalCallbacksDispatched: number = 0;
 let totalCallbacksCommitted: number = 0;
-let wipCapturedPending: boolean = false;
-let committedCaptured: boolean = false;
 
-function appendToSharedPending(update: any): void {
-  const shared = current.updateQueue.shared;
-  const pending = shared.pending;
+function enqueueOp(
+  lane: number,
+  op: ArithmeticOp,
+  updater: (prev: CounterState) => CounterState,
+): void {
+  if (oracleOps.length >= MAX_OPS) {
+    return;
+  }
+  const update = createUpdate(lane);
+  update.payload = updater;
+  update.callback = () => {};
+
+  const shared = current.updateQueue!.shared;
+  const pending = shared.pending as { next?: unknown } | null;
   if (pending === null) {
     update.next = update;
   } else {
@@ -61,133 +71,86 @@ function appendToSharedPending(update: any): void {
     pending.next = update;
   }
   shared.pending = update;
-  current.lanes |= update.lane;
-  if (wip !== null) {
-    wip.lanes |= update.lane;
-  }
+  current.lanes |= lane;
+
+  oracleOps.push(op);
+  totalCallbacksDispatched += 1;
 }
 
-function evaluateOracle(): number {
-  let v = 1;
-  for (let i = 0; i < oracleOps.length; i++) {
-    if (oracleOps[i] === "add") {
-      v = v + 1;
-    } else {
-      v = v * 2;
-    }
+function renderAndCommitLanes(renderLanes: number): void {
+  const wip: RealFiber = createWorkInProgress(current, null);
+  cloneUpdateQueue(current, wip);
+  processUpdateQueue(wip, null, null, renderLanes);
+  const callbacks = wip.updateQueue!.callbacks;
+  if (callbacks !== null) {
+    totalCallbacksCommitted += callbacks.length;
+    wip.updateQueue!.callbacks = null;
   }
-  return v;
+  current = wip;
 }
 
 export function enqueueTransitionAdd(): void {
-  if (oracleOps.length >= 3) {
-    return;
-  }
-  const u = createUpdate(SomeTransitionLane);
-  u.payload = (prev: any) => ({ v: prev.v + 1 });
-  u.callback = () => {};
-  appendToSharedPending(u);
-  oracleOps.push("add");
-  totalCallbacksDispatched += 1;
+  enqueueOp(SomeTransitionLane, "add", (prev) => ({ v: prev.v + 1 }));
 }
 
 export function enqueueSyncMul(): void {
-  if (oracleOps.length >= 3) {
-    return;
-  }
-  const u = createUpdate(SyncLane);
-  u.payload = (prev: any) => ({ v: prev.v * 2 });
-  u.callback = () => {};
-  appendToSharedPending(u);
-  oracleOps.push("mul");
-  totalCallbacksDispatched += 1;
+  enqueueOp(SyncLane, "mul", (prev) => ({ v: prev.v * 2 }));
 }
 
 export function renderSyncOnlyAndCommit(): void {
   if ((current.lanes & SyncLane) === NoLanes) {
     return;
   }
-  wip = createWorkInProgress(current, null);
-  cloneUpdateQueue(current, wip);
-  processUpdateQueue(wip, null, null, SyncLane);
-  const cbs = wip.updateQueue.callbacks;
-  if (cbs !== null) {
-    totalCallbacksCommitted += cbs.length;
-    wip.updateQueue.callbacks = null;
-  }
-  // Commit swap: current = wip
-  current = wip;
-  wip = null;
+  renderAndCommitLanes(SyncLane);
 }
 
 export function renderAllLanesAndCommit(): void {
   if (current.lanes === NoLanes) {
     return;
   }
-  wip = createWorkInProgress(current, null);
-  cloneUpdateQueue(current, wip);
-  processUpdateQueue(wip, null, null, SyncLane | SomeTransitionLane);
-  const cbs = wip.updateQueue.callbacks;
-  if (cbs !== null) {
-    totalCallbacksCommitted += cbs.length;
-    wip.updateQueue.callbacks = null;
-  }
-  current = wip;
-  wip = null;
+  renderAndCommitLanes(SyncLane | SomeTransitionLane);
 }
 
 export function stageWipCapturedErrorThenAbort(): void {
-  if (wip !== null || wipCapturedPending) {
-    return;
-  }
-  // Stage a WIP render that captures an error via REAL enqueueCapturedUpdate,
-  // then simulate preemption/abort before commit: current MUST remain untouched!
-  const tempWip = createWorkInProgress(current, null);
-  const cap = createUpdate(SyncLane);
-  cap.tag = CaptureUpdate;
-  cap.payload = { v: -999, captured: true };
-  enqueueCapturedUpdate(tempWip, cap);
-  // Abort tempWip without committing
-  wipCapturedPending = false;
+  const tempWip: RealFiber = createWorkInProgress(current, null);
+  const captured = createUpdate(SyncLane);
+  captured.tag = CaptureUpdate;
+  captured.payload = { v: CAPTURED_SENTINEL, captured: true };
+  enqueueCapturedUpdate(tempWip, captured);
 }
 
-// --- Invariants Directly Checked Against Real ReactFiberClassUpdateQueue.js ---
+// --- Invariants ---
 
 export function nonCommutativeRebaseConfluence(): boolean {
-  if (current.lanes !== NoLanes || current.updateQueue.shared.pending !== null) {
+  const queue = current.updateQueue!;
+  if (current.lanes !== NoLanes || queue.shared.pending !== null) {
     return true;
   }
-  const expected = evaluateOracle();
+  const expected = evaluateArithmeticOps(INITIAL_VALUE, oracleOps);
+  const state = current.memoizedState as CounterState;
   return (
-    current.memoizedState.v === expected &&
-    current.updateQueue.baseState.v === expected &&
-    current.updateQueue.firstBaseUpdate === null &&
-    current.updateQueue.lastBaseUpdate === null
+    state.v === expected &&
+    queue.baseState.v === expected &&
+    queue.firstBaseUpdate === null &&
+    queue.lastBaseUpdate === null
   );
 }
 
 export function skippedUpdatesRemainScheduled(): boolean {
-  if (current.updateQueue.firstBaseUpdate !== null) {
-    return current.lanes !== NoLanes;
-  }
-  return true;
+  return current.updateQueue!.firstBaseUpdate === null || current.lanes !== NoLanes;
 }
 
 export function callbacksNeverDuplicateOrDrop(): boolean {
   if (totalCallbacksCommitted > totalCallbacksDispatched) {
     return false;
   }
-  if (current.lanes === NoLanes && current.updateQueue.shared.pending === null) {
+  if (current.lanes === NoLanes && current.updateQueue!.shared.pending === null) {
     return totalCallbacksCommitted === totalCallbacksDispatched;
   }
   return true;
 }
 
 export function abortedCaptureNeverLeaksToCurrent(): boolean {
-  return (
-    !committedCaptured &&
-    current.memoizedState.v !== -999 &&
-    current.memoizedState.captured !== true &&
-    NoLane === 0
-  );
+  const state = current.memoizedState as CounterState;
+  return state.v !== CAPTURED_SENTINEL && state.captured !== true;
 }
