@@ -1,6 +1,6 @@
 # `formal/`
 
-Direct formal verification of React core (`packages/react`, `packages/react-reconciler`, `packages/scheduler`, `packages/shared`) and React Compiler (`compiler/packages/babel-plugin-react-compiler`, `compiler/packages/react-compiler-runtime`) using [`tla-ts`](https://github.com/aidenybai/tla-ts) and `tla tlapm`.
+Direct formal verification of React core (`packages/react`, `packages/react-reconciler`, `packages/scheduler`, `packages/shared`) and React Compiler (`compiler/packages/babel-plugin-react-compiler`, `compiler/packages/react-compiler-runtime`) using [`tla-ts`](https://github.com/aidenybai/tla-ts) and `tla tlapm` — 100% TypeScript, zero handwritten `.tla` files.
 
 ## Layout
 
@@ -11,7 +11,7 @@ Direct formal verification of React core (`packages/react`, `packages/react-reco
   - `crypto.formal.js`, `pretty-format.formal.js`, `babel-host.formal.js`, `zod-passthrough.formal.js` — Diagnostic/config-schema host boundaries for React Compiler (no compiler pass logic is shimmed).
 - `lib/` — Shared TypeScript types (`types.ts`), direct re-export hubs (`lanes-imports.ts`, `scheduler-imports.ts`, `reconciler-harness.ts`, `compiler-harness.ts`), and invariant walkers (`fiber-invariants.ts`, `compiler-invariants.ts`).
 - `specs/` — 13 direct real-source `.tla.ts` specs: 9 for React core (Layers 0–5 + unified system) and 4 for React Compiler (HIR/SSA, Inference/ReactiveScopes, Validation, and `react-compiler-runtime` inside the real reconciler).
-- `proofs/` — 12 unbounded TLAPM proof modules proved directly via `tla tlapm --strict` (10 `.proof.ts` modules + `ReactInvariantsProof.tla` `EXTENDS ReactLaneAlgebra` + `ReactCompilerProof.tla`).
+- `proofs/` — 11 pure TypeScript unbounded inductive proof modules (`.proof.ts`) proved directly via `tla tlapm --strict` (**473/473 obligations**).
 - `bug-witnesses.mjs` / `verify-all.mjs` — Executable witnesses for 4 real React bugs and unified verification runner.
 
 ## Commands
@@ -20,13 +20,13 @@ Direct formal verification of React core (`packages/react`, `packages/react-reco
 cd formal
 npm install
 npm run typecheck
-npm run tlapm     # Runs `tla tlapm --strict` across all 12 unbounded proof modules (450/450 obligations)
-npm run verify    # Prepares 335 modules, runs 4 bug witnesses, 13 model checks, and all 12 TLAPM proofs
+npm run tlapm     # Runs `tla tlapm --strict` across all 11 pure-TS proof modules (473/473 obligations)
+npm run verify    # Prepares 335 modules, runs 4 bug witnesses, 13 model checks, and all 11 TLAPM proofs
 ```
 
 ## Results
 
-| Module | Real Sources / Proof Target | Distinct | Depth | Invs / Theorems | TLAPM | Status |
+| Module | Real Sources / Proof Target | Distinct | Depth | Invs | TLAPM | Status |
 |---|---|---:|---:|---:|---:|---|
 | `specs/l0-lanes-real.tla.ts` | `ReactFiberLane.js` | 17,430 | 28 | 5 | - | PASS |
 | `specs/l0-scheduler-real.tla.ts` | `SchedulerMinHeap.js`, `SchedulerMock.js` | 17,344 | 15 | 4 | - | PASS |
@@ -41,18 +41,17 @@ npm run verify    # Prepares 335 modules, runs 4 bug witnesses, 13 model checks,
 | `specs/c1-compiler-inference-scopes-real.tla.ts` | Compiler: `InferTypes`, `AliasingEffects`, `MutableRanges`, `ReactiveScopes`, `BuildReactiveFunction` | 9 | 5 | 3 | - | PASS |
 | `specs/c2-compiler-validation-real.tla.ts` | Compiler: `ValidateHooksUsage`, `ValidateNoCapitalizedCalls`, `ValidateNoRefAccessInRender` | 26 | 5 | 2 | - | PASS |
 | `specs/c3-compiler-runtime-memo-real.tla.ts` | Compiler: `react-compiler-runtime` `c()` inside real `ReactFiberReconciler` | 76 | 7 | 3 | - | PASS |
-| `proofs/ReactInvariantsProof.tla` | `EXTENDS ReactLaneAlgebra` (`tla tlapm --strict`) | ∞ | ∞ | 11 theorems | 35/35 | PASS |
-| `proofs/ReactCompilerProof.tla` | Compiler SSA, mutable range & scope deps (`tla tlapm --strict`) | ∞ | ∞ | 3 theorems | 21/21 | PASS |
-| `proofs/lane-priority.proof.ts` | Unbounded lane lattice & expiration (`tla tlapm --strict`) | ∞ | ∞ | 6 | 55/55 | PASS |
-| `proofs/scheduler-min-heap.proof.ts` | Unbounded scheduler queues & conservation (`tla tlapm --strict`) | ∞ | ∞ | 3 | 43/43 | PASS |
-| `proofs/update-queue-rebase.proof.ts` | Unbounded UpdateQueue rebasing conservation (`tla tlapm --strict`) | ∞ | ∞ | 5 | 37/37 | PASS |
-| `proofs/external-store-tearing.proof.ts` | Unbounded `useSyncExternalStore` zero-tearing (`tla tlapm --strict`) | ∞ | ∞ | 2 | 25/25 | PASS |
-| `proofs/child-lanes-bailout.proof.ts` | Unbounded `childLanes` & bailout soundness (`tla tlapm --strict`) | ∞ | ∞ | 5 | 43/43 | PASS |
-| `proofs/suspense-error-unwind.proof.ts` | Unbounded Activity & ErrorBoundary unwind (`tla tlapm --strict`) | ∞ | ∞ | 4 | 46/46 | PASS |
-| `proofs/commit-effects-order.proof.ts` | Unbounded 4-phase commit & cleanup (`tla tlapm --strict`) | ∞ | ∞ | 8 | 55/55 | PASS |
-| `proofs/ssr-selective-hydration.proof.ts` | Unbounded streaming hydration & event replay (`tla tlapm --strict`) | ∞ | ∞ | 2 | 31/31 | PASS |
-| `proofs/compiler-ssa-scopes.proof.ts` | Unbounded Compiler SSA & scope deps (`tla tlapm --strict`) | ∞ | ∞ | 4 | 34/34 | PASS |
-| `proofs/compiler-memo-cache.proof.ts` | Unbounded Compiler `useMemoCache` `$[i]` soundness (`tla tlapm --strict`) | ∞ | ∞ | 3 | 25/25 | PASS |
+| `proofs/lane-algebra.proof.ts` | Set-theoretic lane lattice & root invariance (`tla tlapm --strict`) | ∞ | ∞ | 7 | 73/73 | PASS |
+| `proofs/lane-priority.proof.ts` | Lane priority, suspension & expiration (`tla tlapm --strict`) | ∞ | ∞ | 6 | 55/55 | PASS |
+| `proofs/scheduler-min-heap.proof.ts` | Scheduler queues & task conservation (`tla tlapm --strict`) | ∞ | ∞ | 3 | 43/43 | PASS |
+| `proofs/update-queue-rebase.proof.ts` | UpdateQueue rebasing conservation (`tla tlapm --strict`) | ∞ | ∞ | 5 | 37/37 | PASS |
+| `proofs/external-store-tearing.proof.ts` | `useSyncExternalStore` zero-tearing (`tla tlapm --strict`) | ∞ | ∞ | 2 | 25/25 | PASS |
+| `proofs/child-lanes-bailout.proof.ts` | `childLanes` & bailout soundness (`tla tlapm --strict`) | ∞ | ∞ | 5 | 43/43 | PASS |
+| `proofs/suspense-error-unwind.proof.ts` | Activity conservation & ErrorBoundary unwind (`tla tlapm --strict`) | ∞ | ∞ | 4 | 46/46 | PASS |
+| `proofs/commit-effects-order.proof.ts` | 4-phase commit & cleanup (`tla tlapm --strict`) | ∞ | ∞ | 8 | 55/55 | PASS |
+| `proofs/ssr-selective-hydration.proof.ts` | Streaming hydration & event replay (`tla tlapm --strict`) | ∞ | ∞ | 2 | 31/31 | PASS |
+| `proofs/compiler-ssa-scopes.proof.ts` | Compiler SSA, mutable ranges & scope dep pruning (`tla tlapm --strict`) | ∞ | ∞ | 4 | 40/40 | PASS |
+| `proofs/compiler-memo-cache.proof.ts` | Compiler `useMemoCache` `$[i]` soundness (`tla tlapm --strict`) | ∞ | ∞ | 3 | 25/25 | PASS |
 
 ## Real React Bugs Confirmed (`bug-witnesses.mjs`)
 

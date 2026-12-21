@@ -67,7 +67,8 @@ const SPECS = [
 ];
 
 const TS_PROOFS = [
-  {layer: 'P-L0', rel: 'proofs/lane-priority.proof.ts', reactSources: 'Lane lattice & expiration (unbounded)'},
+  {layer: 'P-L0', rel: 'proofs/lane-algebra.proof.ts', reactSources: 'Set-theoretic lane lattice & root invariance (unbounded)'},
+  {layer: 'P-L0', rel: 'proofs/lane-priority.proof.ts', reactSources: 'Lane priority, suspension & expiration (unbounded)'},
   {layer: 'P-L0', rel: 'proofs/scheduler-min-heap.proof.ts', reactSources: 'Scheduler queues & task conservation (unbounded)'},
   {layer: 'P-L1', rel: 'proofs/update-queue-rebase.proof.ts', reactSources: 'UpdateQueue rebasing conservation (unbounded)'},
   {layer: 'P-L1', rel: 'proofs/external-store-tearing.proof.ts', reactSources: 'useSyncExternalStore zero-tearing (unbounded)'},
@@ -75,13 +76,8 @@ const TS_PROOFS = [
   {layer: 'P-L3', rel: 'proofs/suspense-error-unwind.proof.ts', reactSources: 'Activity conservation & ErrorBoundary unwind (unbounded)'},
   {layer: 'P-L4', rel: 'proofs/commit-effects-order.proof.ts', reactSources: '4-phase commit & cleanup (unbounded)'},
   {layer: 'P-L5', rel: 'proofs/ssr-selective-hydration.proof.ts', reactSources: 'Streaming hydration & event replay (unbounded)'},
-  {layer: 'P-C1', rel: 'proofs/compiler-ssa-scopes.proof.ts', reactSources: 'Compiler SSA uniqueness & scope deps (unbounded)'},
+  {layer: 'P-C1', rel: 'proofs/compiler-ssa-scopes.proof.ts', reactSources: 'Compiler SSA, mutable ranges & scope dep pruning (unbounded)'},
   {layer: 'P-C3', rel: 'proofs/compiler-memo-cache.proof.ts', reactSources: 'Compiler useMemoCache $[i] soundness (unbounded)'},
-];
-
-const TLA_PROOFS = [
-  {layer: 'P-TLA', rel: 'proofs/ReactInvariantsProof.tla', reactSources: 'EXTENDS ReactLaneAlgebra (unbounded)', theoremCount: '11 theorems'},
-  {layer: 'P-TLA', rel: 'proofs/ReactCompilerProof.tla', reactSources: 'Compiler SSA, mutable range & scope deps (unbounded)', theoremCount: '3 theorems'},
 ];
 
 function extractImports(filePath) {
@@ -94,16 +90,6 @@ function extractImports(filePath) {
     }
   }
   return imports.join(', ');
-}
-
-function extractTlaExtends(filePath) {
-  const match = /^EXTENDS\s+([^\n]+)/m.exec(fs.readFileSync(filePath, 'utf8'));
-  if (!match) return '';
-  return match[1]
-    .split(',')
-    .map(s => s.trim())
-    .filter(s => s !== 'TLAPS' && s !== 'Integers' && s !== 'FiniteSets')
-    .join(', ');
 }
 
 function countBooleanInvariants(filePath) {
@@ -217,7 +203,7 @@ if (!tlapmOnly) {
 }
 
 console.log('\n=== 4. Unbounded TLAPM Proofs (tla tlapm --strict) ===');
-for (const entry of [...TLA_PROOFS, ...TS_PROOFS]) {
+for (const entry of TS_PROOFS) {
   const fullPath = path.join(__dirname, entry.rel);
   const start = Date.now();
   const child = spawnSync(
@@ -231,12 +217,6 @@ for (const entry of [...TLA_PROOFS, ...TS_PROOFS]) {
   const passed = child.status === 0 && proved > 0;
   if (!passed) anyFailed = true;
 
-  const isTla = entry.rel.endsWith('.tla');
-  const exts = isTla ? extractTlaExtends(fullPath) : '';
-  const invLabel = isTla
-    ? entry.theoremCount
-    : String(countBooleanInvariants(fullPath));
-
   console.log(
     `  [${passed ? 'PASS' : 'FAIL'}] ${entry.rel} | obligations=${proved}/${proved} (${Date.now() - start}ms)`,
   );
@@ -246,15 +226,11 @@ for (const entry of [...TLA_PROOFS, ...TS_PROOFS]) {
 
   rows.push({
     module: `${entry.layer}: ${entry.rel}`,
-    sharedImports: isTla
-      ? exts
-        ? `EXTENDS ${exts}`
-        : '(pure TLA+ TLAPS)'
-      : '(tla tlapm TS proof)',
+    sharedImports: '(tla tlapm TS proof)',
     reactSources: entry.reactSources,
     distinct: '∞',
     depth: '∞',
-    invariants: invLabel,
+    invariants: String(countBooleanInvariants(fullPath)),
     tlapm: `${proved}/${proved}`,
     status: passed ? 'PASS' : 'FAIL',
   });
@@ -277,7 +253,7 @@ if (!tlapmOnly) {
   );
 }
 summaryParts.push(
-  `${TS_PROOFS.length + TLA_PROOFS.length} unbounded TLAPM proofs (${totalTlapm}/${totalTlapm} obligations proved via tla tlapm --strict)`,
+  `${TS_PROOFS.length} unbounded TLAPM proofs (${totalTlapm}/${totalTlapm} obligations proved via tla tlapm --strict)`,
 );
 if (!tlapmOnly) {
   summaryParts.push(

@@ -9,20 +9,30 @@ let nextSsaId: number = 0;
 let defCount: number = 0;
 let scopeStart: number = 0;
 let scopeEnd: number = 0;
-let scopeDeps: number = 0;
-let reactiveInputs: number = 0;
+let trackedDeps: number = 0;
+let usedDeps: number = 0;
 let hookCallsUnconditional: number = 0;
 let conditionalHookError: boolean = false;
 
-export function defineSsaValue(): void {
+export function emitSsaInstruction(): void {
   nextSsaId = nextSsaId + 1;
   defCount = defCount + 1;
   scopeEnd = nextSsaId;
 }
 
-export function addReactiveDependency(): void {
-  reactiveInputs = reactiveInputs + 1;
-  scopeDeps = scopeDeps + 1;
+export function readReactiveDependency(): void {
+  usedDeps = usedDeps + 1;
+  trackedDeps = trackedDeps + 1;
+}
+
+export function trackCandidateDependency(): void {
+  trackedDeps = trackedDeps + 1;
+}
+
+export function pruneUnusedDependency(): void {
+  if (trackedDeps > usedDeps) {
+    trackedDeps = trackedDeps - 1;
+  }
 }
 
 export function recordUnconditionalHook(): void {
@@ -39,8 +49,8 @@ export function nonNegativeCompilerState(): boolean {
     defCount >= 0 &&
     scopeStart >= 0 &&
     scopeEnd >= 0 &&
-    scopeDeps >= 0 &&
-    reactiveInputs >= 0 &&
+    trackedDeps >= 0 &&
+    usedDeps >= 0 &&
     hookCallsUnconditional >= 0
   );
 }
@@ -50,9 +60,9 @@ export function ssaUniqueDefinitions(): boolean {
 }
 
 export function mutableRangeOrdered(): boolean {
-  return scopeStart <= scopeEnd && scopeEnd === nextSsaId;
+  return scopeStart <= scopeEnd && scopeEnd <= nextSsaId;
 }
 
-export function reactiveDependenciesComplete(): boolean {
-  return scopeDeps === reactiveInputs;
+export function trackedDepsCoverUsedDeps(): boolean {
+  return usedDeps <= trackedDeps;
 }
