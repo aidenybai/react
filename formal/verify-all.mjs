@@ -50,8 +50,6 @@ if (singleIdx !== -1 && process.argv[singleIdx + 1]) {
   process.exit(result.status === 'success' ? 0 : 1);
 }
 
-const {compile, prove} = await import('tla');
-
 const SPECS = [
   {layer: 'L0', rel: 'specs/l0-lanes-real.tla.ts', reactSources: 'ReactFiberLane.js'},
   {layer: 'L0', rel: 'specs/l0-scheduler-real.tla.ts', reactSources: 'SchedulerMinHeap.js, SchedulerMock.js'},
@@ -70,14 +68,20 @@ const SPECS = [
 
 const TS_PROOFS = [
   {layer: 'P-L0', rel: 'proofs/lane-priority.proof.ts', reactSources: 'Lane lattice & expiration (unbounded)'},
+  {layer: 'P-L0', rel: 'proofs/scheduler-min-heap.proof.ts', reactSources: 'Scheduler queues & task conservation (unbounded)'},
   {layer: 'P-L1', rel: 'proofs/update-queue-rebase.proof.ts', reactSources: 'UpdateQueue rebasing conservation (unbounded)'},
+  {layer: 'P-L1', rel: 'proofs/external-store-tearing.proof.ts', reactSources: 'useSyncExternalStore zero-tearing (unbounded)'},
   {layer: 'P-L2', rel: 'proofs/child-lanes-bailout.proof.ts', reactSources: 'childLanes & bailout soundness (unbounded)'},
+  {layer: 'P-L3', rel: 'proofs/suspense-error-unwind.proof.ts', reactSources: 'Activity conservation & ErrorBoundary unwind (unbounded)'},
   {layer: 'P-L4', rel: 'proofs/commit-effects-order.proof.ts', reactSources: '4-phase commit & cleanup (unbounded)'},
+  {layer: 'P-L5', rel: 'proofs/ssr-selective-hydration.proof.ts', reactSources: 'Streaming hydration & event replay (unbounded)'},
+  {layer: 'P-C1', rel: 'proofs/compiler-ssa-scopes.proof.ts', reactSources: 'Compiler SSA uniqueness & scope deps (unbounded)'},
   {layer: 'P-C3', rel: 'proofs/compiler-memo-cache.proof.ts', reactSources: 'Compiler useMemoCache $[i] soundness (unbounded)'},
 ];
 
 const TLA_PROOFS = [
-  {layer: 'P-TLA', rel: 'proofs/ReactInvariantsProof.tla', reactSources: 'EXTENDS ReactLaneAlgebra (unbounded)'},
+  {layer: 'P-TLA', rel: 'proofs/ReactInvariantsProof.tla', reactSources: 'EXTENDS ReactLaneAlgebra (unbounded)', theoremCount: '11 theorems'},
+  {layer: 'P-TLA', rel: 'proofs/ReactCompilerProof.tla', reactSources: 'Compiler SSA, mutable range & scope deps (unbounded)', theoremCount: '3 theorems'},
 ];
 
 function extractImports(filePath) {
@@ -160,117 +164,98 @@ function printSummaryTable(rows) {
   }
 }
 
-console.log('=== 1. Preparing Real React + React Compiler Sources ===');
-const prep = prepareReactSources();
-console.log(
-  `Prepared ${prep.reactCount} React + ${prep.compilerCount} React Compiler modules into .react-esm/ (skipped ${prep.skipped}).\n`,
-);
+const tlapmOnly = process.argv.includes('--tlapm-only');
 
-console.log('=== 2. Real React Source Bug Witnesses ===');
-const witnesses = await runRealReactBugWitnesses();
-for (const w of witnesses) {
+let witnesses = [];
+if (!tlapmOnly) {
+  console.log('=== 1. Preparing Real React + React Compiler Sources ===');
+  const prep = prepareReactSources();
   console.log(
-    `  [${w.reproduced ? 'CONFIRMED' : 'FIXED'}] ${w.id} @ ${w.location}: ${w.detail}`,
+    `Prepared ${prep.reactCount} React + ${prep.compilerCount} React Compiler modules into .react-esm/ (skipped ${prep.skipped}).\n`,
   );
+
+  console.log('=== 2. Real React Source Bug Witnesses ===');
+  witnesses = await runRealReactBugWitnesses();
+  for (const w of witnesses) {
+    console.log(
+      `  [${w.reproduced ? 'CONFIRMED' : 'FIXED'}] ${w.id} @ ${w.location}: ${w.detail}`,
+    );
+  }
+  console.log('');
 }
-console.log('');
 
 const rows = [];
 let anyFailed = false;
 
-console.log('=== 3. Direct Real-React Model Checks ===');
-for (const entry of SPECS) {
+if (!tlapmOnly) {
+  console.log('=== 3. Direct Real-React Model Checks ===');
+  for (const entry of SPECS) {
+    const fullPath = path.join(__dirname, entry.rel);
+    const invCount = countBooleanInvariants(fullPath);
+    const result = runSpecInChild(entry.rel);
+    const passed = result.status === 'success';
+    if (!passed) anyFailed = true;
+
+    console.log(
+      `  [${passed ? 'PASS' : 'FAIL'}] ${entry.rel} | distinct=${result.distinctStates} depth=${result.depth} invs=${invCount} (${result.elapsed}ms)`,
+    );
+    if (!passed) {
+      console.error('   ', result.violation ?? result.failure);
+    }
+
+    rows.push({
+      module: `${entry.layer}: ${entry.rel}`,
+      sharedImports: extractImports(fullPath),
+      reactSources: entry.reactSources,
+      distinct: String(result.distinctStates),
+      depth: String(result.depth),
+      invariants: String(invCount),
+      tlapm: '-',
+      status: passed ? 'PASS' : 'FAIL',
+    });
+  }
+}
+
+console.log('\n=== 4. Unbounded TLAPM Proofs (tla tlapm --strict) ===');
+for (const entry of [...TLA_PROOFS, ...TS_PROOFS]) {
   const fullPath = path.join(__dirname, entry.rel);
-  const invCount = countBooleanInvariants(fullPath);
-  const result = runSpecInChild(entry.rel);
-  const passed = result.status === 'success';
+  const start = Date.now();
+  const child = spawnSync(
+    process.execPath,
+    [path.join(__dirname, 'node_modules/tla/dist/cli.js'), 'tlapm', '--strict', entry.rel],
+    {encoding: 'utf8', cwd: __dirname},
+  );
+  const out = `${child.stdout || ''}\n${child.stderr || ''}`;
+  const match = /All (\d+) obligations proved\./.exec(out);
+  const proved = match ? Number(match[1]) : 0;
+  const passed = child.status === 0 && proved > 0;
   if (!passed) anyFailed = true;
 
+  const isTla = entry.rel.endsWith('.tla');
+  const exts = isTla ? extractTlaExtends(fullPath) : '';
+  const invLabel = isTla
+    ? entry.theoremCount
+    : String(countBooleanInvariants(fullPath));
+
   console.log(
-    `  [${passed ? 'PASS' : 'FAIL'}] ${entry.rel} | distinct=${result.distinctStates} depth=${result.depth} invs=${invCount} (${result.elapsed}ms)`,
+    `  [${passed ? 'PASS' : 'FAIL'}] ${entry.rel} | obligations=${proved}/${proved} (${Date.now() - start}ms)`,
   );
   if (!passed) {
-    console.error('   ', result.violation ?? result.failure);
+    console.error(out.slice(-400));
   }
 
   rows.push({
     module: `${entry.layer}: ${entry.rel}`,
-    sharedImports: extractImports(fullPath),
-    reactSources: entry.reactSources,
-    distinct: String(result.distinctStates),
-    depth: String(result.depth),
-    invariants: String(invCount),
-    tlapm: '-',
-    status: passed ? 'PASS' : 'FAIL',
-  });
-}
-
-console.log('\n=== 4. Unbounded TLAPM Proofs ===');
-for (const entry of TS_PROOFS) {
-  const fullPath = path.join(__dirname, entry.rel);
-  const invCount = countBooleanInvariants(fullPath);
-  const start = Date.now();
-  const compiled = await compile({
-    fileName: fullPath,
-    source: fs.readFileSync(fullPath, 'utf8'),
-  });
-  const result = await prove(compiled);
-  const total = result.obligations.length;
-  const failed = result.obligations.filter(
-    o => o.status !== 'proved' && o.status !== 'trivial',
-  ).length;
-  const passed = failed === 0 && total > 0;
-  if (!passed) anyFailed = true;
-
-  console.log(
-    `  [${passed ? 'PASS' : 'FAIL'}] ${entry.rel} | obligations=${total - failed}/${total} invs=${invCount} (${Date.now() - start}ms)`,
-  );
-
-  rows.push({
-    module: `${entry.layer}: ${entry.rel}`,
-    sharedImports: '(single-file TS proof)',
+    sharedImports: isTla
+      ? exts
+        ? `EXTENDS ${exts}`
+        : '(pure TLA+ TLAPS)'
+      : '(tla tlapm TS proof)',
     reactSources: entry.reactSources,
     distinct: '∞',
     depth: '∞',
-    invariants: String(invCount),
-    tlapm: `${total - failed}/${total}`,
-    status: passed ? 'PASS' : 'FAIL',
-  });
-}
-
-for (const entry of TLA_PROOFS) {
-  const fullPath = path.join(__dirname, entry.rel);
-  const tlaDir = path.dirname(fullPath);
-  const exts = extractTlaExtends(fullPath);
-  const start = Date.now();
-  const result = await prove({
-    source: fs.readFileSync(fullPath, 'utf8'),
-    loadModule: name => {
-      const candidate = path.join(tlaDir, `${name}.tla`);
-      return fs.existsSync(candidate)
-        ? fs.readFileSync(candidate, 'utf8')
-        : undefined;
-    },
-  });
-  const total = result.obligations.length;
-  const failed = result.obligations.filter(
-    o => o.status !== 'proved' && o.status !== 'trivial',
-  ).length;
-  const passed = failed === 0 && total > 0;
-  if (!passed) anyFailed = true;
-
-  console.log(
-    `  [${passed ? 'PASS' : 'FAIL'}] ${entry.rel} | EXTENDS ${exts} | obligations=${total - failed}/${total} (${Date.now() - start}ms)`,
-  );
-
-  rows.push({
-    module: `${entry.layer}: ${entry.rel}`,
-    sharedImports: `EXTENDS ${exts}`,
-    reactSources: entry.reactSources,
-    distinct: '∞',
-    depth: '∞',
-    invariants: '11 theorems',
-    tlapm: `${total - failed}/${total}`,
+    invariants: invLabel,
+    tlapm: `${proved}/${proved}`,
     status: passed ? 'PASS' : 'FAIL',
   });
 }
@@ -285,11 +270,21 @@ const totalTlapm = rows
   .filter(r => r.tlapm.includes('/'))
   .reduce((acc, r) => acc + Number(r.tlapm.split('/')[0]), 0);
 
-console.log(
-  `\nTotals: ${SPECS.length} direct real-React model-checked specs (${totalStates.toLocaleString()} distinct states), ` +
-    `${TS_PROOFS.length + TLA_PROOFS.length} unbounded TLAPM proofs (${totalTlapm}/${totalTlapm} obligations proved), ` +
-    `${witnesses.filter(w => w.reproduced).length}/${witnesses.length} real React source bugs reproduced.`,
+const summaryParts = [];
+if (!tlapmOnly) {
+  summaryParts.push(
+    `${SPECS.length} direct real-source model checks (${totalStates.toLocaleString()} distinct states)`,
+  );
+}
+summaryParts.push(
+  `${TS_PROOFS.length + TLA_PROOFS.length} unbounded TLAPM proofs (${totalTlapm}/${totalTlapm} obligations proved via tla tlapm --strict)`,
 );
+if (!tlapmOnly) {
+  summaryParts.push(
+    `${witnesses.filter(w => w.reproduced).length}/${witnesses.length} real React bugs reproduced`,
+  );
+}
+console.log(`\nTotals: ${summaryParts.join(', ')}.`);
 
 if (anyFailed) {
   console.error('\nVERIFICATION FAILED.');
