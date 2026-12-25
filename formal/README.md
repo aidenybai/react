@@ -6,7 +6,7 @@ This package proves properties of React in TLA+ and checks the real source of Re
 cd formal && npm ci --ignore-scripts
 eval "$(scripts/setup.sh)"      # the OCaml tlapm and the Java TLC, on x86-64 Linux
 node src/source.ts              # after each change of React's source
-node src/run.ts                 # prove, model and code. Needs Node 26
+node src/run.ts                 # prove, model and code. Needs Node 26.15.1
 ```
 
 ## The source
