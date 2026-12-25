@@ -1,0 +1,248 @@
+{
+  "modules": {
+    "react-reconciler/src/ReactEventPriorities": {
+      "specs": ["LaneSets"],
+      "shown": "An event priority comes back from its lane, a set has the priority of its most urgent lane, and higher and lower order the four priorities.",
+      "notShown": "`isHigherEventPriority` and the priorities of real browser events."
+    },
+    "react-reconciler/src/ReactFiberAct": {
+      "specs": ["Act"],
+      "shown": "In the development build with `IS_REACT_ACT_ENVIRONMENT`, all work goes to the queue of `act`.",
+      "notShown": "The warnings about updates outside `act`, and legacy mode."
+    },
+    "react-reconciler/src/ReactFiberAsyncAction": {
+      "specs": [
+        "AsyncAction",
+        "ActionQueue",
+        "ActionErrors",
+        "OptimisticErrors",
+        "FormStatus",
+        "Thenables",
+        "Indicator"
+      ],
+      "shown": "Up to two overlapping async actions with an optimistic state: the screen has the result from the click on, `isPending` shows as long as an action runs, and all results come in one commit. The spec is proved for any number of actions. Each error of `useTransition`, `useActionState`, a form action or a plain `startTransition` reaches a boundary or `reportError` once, also with an `Activity` that hides the component, and the optimistic state of a failed action goes away. `useFormStatus` has the data of the last submission until no action runs. An action may return an object with only a `then`. The default indicator of an experimental root shows as long as something goes on that has no loading state.",
+      "notShown": "An answer in the middle of a render of the action, which shows the first bug. Two actions of one `useTransition` or form where the first fails, which is the second bug, and actions whose component is gone, whose error nobody gets (undecided). Hiding goes with one action at a time. The indicator has one root, and no action starts before the update of the last one shows, which is another bug."
+    },
+    "react-reconciler/src/ReactFiberAsyncDispatcher": {
+      "specs": ["ClientCache"],
+      "shown": "`React.cache` reaches the cache of the client during a render.",
+      "notShown": "`getOwner` of the development build."
+    },
+    "react-reconciler/src/ReactFiberCallUserSpace": {
+      "specs": ["Effects", "HiddenTree", "RebaseClass"],
+      "shown": "Renders, effects and their cleanups run through it in the production build.",
+      "notShown": "The names of its frames in development stacks. No spec here covers component stacks."
+    },
+    "react-reconciler/src/ReactFiberClassUpdateQueue": {
+      "specs": ["RebaseClass"],
+      "shown": "Two updates of a class in any mix of urgent and other lanes, with renders that yield anywhere: each screen is a replay in order that has all urgent updates, none is lost, and each callback runs once after its commit.",
+      "notShown": "Updates that replace the state, `forceUpdate`, updates of a hidden class, and updates inside an updater."
+    },
+    "react-reconciler/src/ReactFiberClientCache": {
+      "specs": ["ClientCache"],
+      "shown": "In the experimental build, all readers of a commit share one result, also with overlapping updates, and an update that starts alone reads anew.",
+      "notShown": "Errors, several roots or renderers, and storage that suspended boundaries hold."
+    },
+    "react-reconciler/src/ReactFiberConcurrentUpdates": {
+      "specs": ["Rebase", "RebaseClass", "HiddenTree"],
+      "shown": "Updates that arrive in the middle of a render aren't lost and keep their order. Updates of a hidden tree show whole.",
+      "notShown": "The warning for updates of unmounted components."
+    },
+    "react-reconciler/src/ReactFiberGestureScheduler": {
+      "specs": ["GestureQueue", "GestureCommit", "GestureTwo"],
+      "shown": "Gestures of the experimental build that end in reverse order of their start: one shows at a time, its view transition stops when it ends, and no gesture changes the screen before it ends. One that ends past the middle commits its end state once, before what its action asked for, also when it runs backwards. Two that overlap commit one after the other.",
+      "notShown": "What the two gesture bugs exclude: the first of two gestures that ends first, and transitions during a gesture. No spec here gives a gesture transition types."
+    },
+    "react-reconciler/src/ReactFiberHooks": {
+      "specs": [
+        "Rebase",
+        "AsyncAction",
+        "ActionQueue",
+        "Store",
+        "Deferred",
+        "Suspense",
+        "Effects",
+        "Identity",
+        "HiddenTree",
+        "ActionErrors",
+        "OptimisticErrors",
+        "RenderUpdates",
+        "UsePromise",
+        "DeferredInitial",
+        "DeferredHidden",
+        "FormStatus",
+        "Handles",
+        "ServerStore",
+        "Thenables"
+      ],
+      "shown": "State and reducers rebase in order; `useOptimistic`, `useTransition` and `useActionState` keep the promises of the docs with errors and overlapping actions; readers of a store never differ; a deferred value never goes back and catches up; `use` waits for data; effects clean up before they run again; effect events read the last props; ids are unique and stable; the cache of the compiler survives dropped renders; updates in a render count once, with the commit, and children never see the state in between; the initial value of `useDeferredValue` shows first and never again; `use` reads settled and rejected promises. A handle of `useImperativeHandle` is there exactly as long as its component shows, and of its version. Hydration uses `getServerSnapshot` and keeps the nodes, and then each reader shows the store. A tree that opens again has the initial deferred value, or the final one if that was ready. The status of a form ends with its reset.",
+      "notShown": "Each hook has its own small app. `ActionQueue` has one action function for all renders, as an inline one shows a bug after an error. No transition updates a state that a pending render also updates, which is another bug. An action doesn't start while an error waits to show, which is a bug too. No spec here checks the warnings of the development build."
+    },
+    "react-reconciler/src/ReactFiberLane": {
+      "specs": [
+        "Lanes",
+        "LaneSets",
+        "Entangle",
+        "Expiration",
+        "HydrationLanes",
+        "HydrationActivity",
+        "HydrationNested"
+      ],
+      "shown": "On the functions themselves, in every order of calls: what is pending is rendered or waits for data and is warm, warming up never comes before work that is ready, and a render of one lane takes all that are entangled with it. Proved for any set of lanes. A new fallback leaves a retry that is known to wait. Lanes get a deadline when they are ready and expire at the first look after it, except retries. After an error all pending lanes are tried again. An update of a page that isn't hydrated hydrates first, also in an idle lane, in an `Activity` and in nested boundaries. The set operations act as sets, and claims give each lane in turn.",
+      "notShown": "A click and a transition on an `Activity` whose code isn't there, which is a bug. No spec here covers the maps of the profiler. `markRootFinished` can leave a finished lane in the rows of others, which only renders more together. React doesn't try again when only hidden work fails (undecided)."
+    },
+    "react-reconciler/src/ReactFiberLaneStorage": {
+      "specs": ["ClientCache"],
+      "shown": "A lane keeps its storage as long as a root has work on it, so interrupted renders share results.",
+      "notShown": "Storage of Suspense, SuspenseList and hidden trees."
+    },
+    "react-reconciler/src/ReactFiberReconciler": {
+      "specs": [
+        "RootSchedule",
+        "Rebase",
+        "HydrationLanes",
+        "HydrationActivity",
+        "HydrationNested",
+        "Indicator"
+      ],
+      "shown": "`createContainer`, `updateContainer` and `flushSyncFromReconciler` drive every check. Events on content that isn't hydrated raise its priority.",
+      "notShown": "Portals, `findHostInstance`, and the overrides for DevTools."
+    },
+    "react-reconciler/src/ReactFiberRoot": {
+      "specs": ["RootSchedule", "NestedUpdates"],
+      "shown": "Two roots have work of their own, and an error in one leaves the other.",
+      "notShown": "Root options other than the error handlers and the default indicator."
+    },
+    "react-reconciler/src/ReactFiberRootScheduler": {
+      "specs": ["RootSchedule", "Act", "Indicator"],
+      "shown": "Two roots with events that update one or both: what an event updates urgently shows when it ends, no root with work is left without a task, and all work ends. The default indicator starts with the event that needs it and stops with the work.",
+      "notShown": "`popstate`, throttling, and the entry point without microtasks, which React DOM doesn't use."
+    },
+    "react-reconciler/src/ReactFiberThenable": {
+      "specs": ["Suspense", "ActionQueue", "UsePromise", "Thenables"],
+      "shown": "Three pages with data behind `use`: data shows only when it is there, a transition hides nothing, the page and its body are one, and all of it shows in the end. A promise with a `status` never shows a fallback, one that is settled shows none in a transition, and a rejected one reaches its boundary once, with its reason. The same holds for objects with only a `then` that call back at once, in a microtask or in an event.",
+      "notShown": "No spec here reaches the limit on uncached promises."
+    },
+    "react-reconciler/src/ReactFiberTransition": {
+      "specs": ["AsyncAction", "GestureQueue", "TransitionTypes", "ActionErrors"],
+      "shown": "`startTransition` marks updates, starts async actions and gestures, and hands on the types.",
+      "notShown": "Transition tracing, whose flag is off."
+    },
+    "react-reconciler/src/ReactFiberTransitionTypes": {
+      "specs": ["TransitionTypes"],
+      "shown": "Each type arrives once, with the commit of its transition, also from an async action.",
+      "notShown": "Transitions that overlap: the first commit takes the types of all, as react/react#37712 reports."
+    },
+    "react-reconciler/src/ReactFiberWorkLoop": {
+      "specs": [
+        "Rebase",
+        "RootSchedule",
+        "Store",
+        "Deferred",
+        "Suspense",
+        "Effects",
+        "HeldCommit",
+        "NestedUpdates",
+        "HiddenTree",
+        "AsyncAction",
+        "UsePromise",
+        "GestureCommit",
+        "HydrationLanes",
+        "HydrationNested",
+        "GestureTwo",
+        "Expiration"
+      ],
+      "shown": "Renders that yield, restart and suspend at the places that each spec lists never show half a tree. A commit that waits for an image keeps the old screen and gives way to newer work. Endless chains of updates end with an error, and chains up to the limit don't.",
+      "notShown": "Places to yield other than those that the specs list, profiling, and view transitions that animate. Hydration that yields has one update or event. An error during an urgent update while an action runs is a bug."
+    }
+  },
+  "blocked": {
+    "react-reconciler/src/ReactFiberActivityComponent": "Only types.",
+    "react-reconciler/src/ReactHookEffectTags": "Only constants.",
+    "react-reconciler/src/ReactInternalTypes": "Only types.",
+    "react-reconciler/src/ReactPostPaintCallback": "Only transition tracing uses it, whose flag is off in all npm builds.",
+    "react-reconciler/src/ReactRootTags": "Only constants.",
+    "react-reconciler/src/Scheduler": "Only re-exports the scheduler, which another area covers."
+  },
+  "bugs": [
+    {
+      "title": "With two actions of one useTransition at once, the end of the later one hides the error of the first for good",
+      "module": "react-reconciler/src/ReactFiberHooks",
+      "repro": "repros/bugs/reconciler-later-action-hides-error.ts"
+    },
+    {
+      "title": "After the action of useActionState throws, a render with an inline action lets the next action run, and the error is never seen",
+      "module": "react-reconciler/src/ReactFiberHooks",
+      "repro": "repros/bugs/reconciler-action-after-error-hides-it.ts"
+    },
+    {
+      "title": "An async action commits in two parts when it ends during a render, so the optimistic state goes back for a moment",
+      "module": "react-reconciler/src/ReactFiberAsyncAction",
+      "repro": "repros/bugs/reconciler-async-action-commits-in-two-parts.ts"
+    },
+    {
+      "title": "A transition that updates a state while React renders loses the update that the component made in that render",
+      "module": "react-reconciler/src/ReactFiberHooks",
+      "repro": "repros/bugs/reconciler-render-update-lost.ts"
+    },
+    {
+      "title": "While an action of useTransition runs, an update that throws shows neither itself nor the error boundary until the action is done",
+      "module": "react-reconciler/src/ReactFiberWorkLoop",
+      "repro": "repros/bugs/reconciler-error-waits-for-action.ts"
+    },
+    {
+      "title": "While a dehydrated Activity waits for its code, a transition and a click make React render without end",
+      "module": "react-reconciler/src/ReactFiberBeginWork",
+      "repro": "repros/bugs/reconciler-activity-hydration-spins.ts"
+    },
+    {
+      "title": "The default transition indicator stops while a second async action still runs (experimental)",
+      "module": "react-reconciler/src/ReactFiberAsyncAction",
+      "repro": "repros/bugs/reconciler-indicator-stops-early.ts"
+    },
+    {
+      "title": "The end of a gesture forgets a transition or gesture that waited for it (experimental)",
+      "module": "react-reconciler/src/ReactFiberWorkLoop",
+      "repro": "repros/bugs/reconciler-gesture-end-forgets-transition.ts"
+    },
+    {
+      "title": "A gesture that started second stays in the queue when the first ends before it (experimental)",
+      "module": "react-reconciler/src/ReactFiberGestureScheduler",
+      "repro": "repros/bugs/reconciler-ended-gesture-stays-in-queue.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "The error of an action whose component is gone reaches nobody",
+      "module": "react-reconciler/src/ReactFiberHooks",
+      "repro": "repros/undecided/reconciler-action-error-after-unmount.ts"
+    },
+    {
+      "title": "A hidden Activity keeps an error that a second render does not have, as the branch of `getLanesToRetrySynchronouslyOnError` for hidden work never runs",
+      "module": "react-reconciler/src/ReactFiberLane",
+      "repro": "repros/undecided/reconciler-hidden-tree-keeps-race.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "An exported array with `@leadsTo` is ignored without a warning, so its property is never checked",
+      "repro": "repros/gaps/reconciler-ignored-property.tla.ts",
+      "workaround": "Export a function and name the other one: `@leadsTo isDone`."
+    },
+    {
+      "title": "A string whose random part the code cuts off stops a check, as in `shared/enqueueTask.js`, which `act` uses",
+      "repro": "repros/gaps/reconciler-random-name.tla.ts",
+      "workaround": "`host/EnqueueTaskBrowser.js` calls `setImmediate`."
+    },
+    {
+      "title": "A set of one-letter strings from a `.cfg` differs from the keys of the object in the mapping",
+      "repro": "repros/gaps/reconciler-one-letter-names.tla.ts",
+      "workaround": "Names with more than one letter."
+    },
+    {
+      "title": "The stack of an error stops a check, which React reads to describe a component after an error",
+      "repro": "repros/gaps/reconciler-stack-in-render.tla.ts",
+      "workaround": "`host/ComponentStackFrameBrowser.js` describes components by their names only."
+    }
+  ]
+}
