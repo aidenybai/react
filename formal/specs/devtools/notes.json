@@ -1,0 +1,700 @@
+{
+  "modules": {
+    "react-devtools-shared/src/bridge": {
+      "specs": ["Bridge", "Operations"],
+      "shown": "Every message arrives once and in order, however the sends and the flushes interleave. Shutdown sends what is left, and nothing after it.",
+      "notShown": "What a wall does with a message that it can't clone. A listener that sends from inside a flush."
+    },
+    "react-devtools-shared/src/backend/fiber/renderer": {
+      "specs": [
+        "Operations",
+        "OperationsSuspense",
+        "OperationsTypes",
+        "Inspection",
+        "Reasons",
+        "ReasonsLog",
+        "ServerLogs",
+        "Profiler"
+      ],
+      "shown": "For every sequence of a few commits, filter changes and late connections, the operations rebuild the tree of the fibers that the filters show, and the tree of Suspense boundaries. While profiling, the operations of each commit give its snapshot. Inspecting an element answers with everything, one part or \"no change\", and the panel then shows what the page had: proved for every number of changes and requests. A Server Component has the errors and warnings of the response that the page shows.",
+      "notShown": "What it finds out about async work, a class that skips a render with shouldComponentUpdate (the comments say that \"no change\" ignores it), consumers and profilers that a filter hides (see the bugs), editing through the renderer, the counts of a Server Component whose errors became as many warnings (see the bug), other virtual instances of Server Components (only random tests in plain Node), Activity slices, error and warning counts of a boundary that suspends (see the bug), React Native and React before 19. The renderer is the test host of the reconciler, not React DOM."
+    },
+    "react-devtools-shared/src/backend/agent": {
+      "specs": ["Operations", "Inspection", "Profiler"],
+      "shown": "It passes on operations, filters, requests for an element and the start and stop of the Profiler.",
+      "notShown": "Everything about selection, highlighting, storage, editing and hosts. The renderer is the test host of the reconciler, not React DOM."
+    },
+    "react-devtools-shared/src/backend/index": {
+      "specs": ["Operations"],
+      "shown": "DevTools that connect before or after the first commit get the whole page.",
+      "notShown": "Legacy renderers, unsupported versions and the native style editor."
+    },
+    "react-devtools-shared/src/attachRenderer": {
+      "specs": ["Operations"],
+      "shown": "DevTools that connect before or after the first commit get the whole page.",
+      "notShown": "Legacy renderers, unsupported versions and the native style editor."
+    },
+    "react-devtools-shared/src/backend/fiber/shared/DevToolsFiberInternalReactConstants": {
+      "specs": ["Operations", "OperationsSuspense", "OperationsTypes", "Facade"],
+      "shown": "The names and types of function, class, host, Suspense, context, memo, forwardRef, mode and root fibers.",
+      "notShown": "The work tags of old versions of React, and wrapped names in fibers. Consumers and profilers have the type of an unknown element: see the bugs."
+    },
+    "react-devtools-shared/src/backend/fiber/shared/DevToolsFiberInspection": {
+      "specs": ["Operations", "OperationsSuspense"],
+      "shown": "What the operations need from them for function, host and Suspense fibers.",
+      "notShown": "Every other fiber, and what inspecting an element reads."
+    },
+    "react-devtools-shared/src/backend/fiber/shared/DevToolsFiberSuspense": {
+      "specs": ["Operations", "OperationsSuspense"],
+      "shown": "What the operations need from them for function, host and Suspense fibers.",
+      "notShown": "Every other fiber, and what inspecting an element reads."
+    },
+    "react-devtools-shared/src/backend/fiber/shared/DevToolsFiberChangeDetection": {
+      "specs": ["Reasons", "ReasonsLog", "Profiler"],
+      "shown": "Which components of a commit rendered, and why: each set of a prop, two states, a context and the state of a class that change in one commit gives exactly these reasons. Over a recording, an input that no commit lists has the value that it began with: proved for every number of commits and any inputs, checked on the code for two commits.",
+      "notShown": "Conditional calls of use (see the bug), useSyncExternalStore, and compiled components. The facade calls it for subtrees that React skipped: https://github.com/react/react/pull/38072 is open."
+    },
+    "react-devtools-shared/src/devtools/store": {
+      "specs": ["StoreTree", "Operations", "Search", "Timeline", "Steps", "Profiler"],
+      "shown": "Weights, collapsed subtrees and roots: getElementAtIndex and getIndexOfElementID are inverse, and the rows are those of the open elements. Model checked and proved for the tree, checked on the code. The Suspense timeline has each boundary once and in order.",
+      "notShown": "Owners lists (see the bug), collapsing inside a collapsed subtree (see the bug), Activity slices, the inverse of the index functions is not proved for every size of a tree."
+    },
+    "react-devtools-shared/src/devtools/ProfilerStore": {
+      "specs": ["Profiler"],
+      "shown": "A profile starts and ends once, waits for the data of the renderer, and has every commit in between.",
+      "notShown": "A profile that starts right after another one stopped: the store then throws \"Unexpected profiling data update from renderer\" and recovers. A stop before the store knows that the renderer started: it then logs the stack of an error, which tla-ts can't read."
+    },
+    "react-devtools-shared/src/devtools/ProfilingCache": {
+      "specs": ["Profiler"],
+      "shown": "Replaying the operations gives the tree of the page after each commit.",
+      "notShown": "Errors of a page that logs in an effect while profiling: see the bug."
+    },
+    "react-devtools-shared/src/devtools/views/Profiler/CommitTreeBuilder": {
+      "specs": ["Profiler"],
+      "shown": "Replaying the operations gives the tree of the page after each commit.",
+      "notShown": "Errors of a page that logs in an effect while profiling: see the bug."
+    },
+    "react-devtools-shared/src/devtools/views/Profiler/FlamegraphChartBuilder": {
+      "specs": ["Profiler"],
+      "shown": "The flames of a commit are the tree of its page, and the ranked chart lists each component that rendered, slowest first.",
+      "notShown": "Compiled components, HOC badges and the widths of real durations: the clock of the checks moves by hand."
+    },
+    "react-devtools-shared/src/devtools/views/Profiler/RankedChartBuilder": {
+      "specs": ["Profiler"],
+      "shown": "The flames of a commit are the tree of its page, and the ranked chart lists each component that rendered, slowest first.",
+      "notShown": "Compiled components, HOC badges and the widths of real durations: the clock of the checks moves by hand."
+    },
+    "react-devtools-shared/src/devtools/views/Profiler/utils": {
+      "specs": ["Profiler"],
+      "shown": "Exporting a profile and importing it gives the same profile.",
+      "notShown": "Profiles of older versions, and the colors."
+    },
+    "react-devtools-shared/src/devtools/views/Profiler/useCommitFilteringAndNavigation": {
+      "specs": ["CommitFilter"],
+      "shown": "The selected commit is one that the filter shows, and the arrows visit those in a circle. Proved for every number of commits.",
+      "notShown": "Another root: https://github.com/react/react/pull/37101 is open."
+    },
+    "react-devtools-shared/src/devtools/views/Components/TreeContext": {
+      "specs": ["Search"],
+      "shown": "The reducer runs in React with a real store. Every result matches the text and is mounted, each match is found once, and the selected row is the row of the selected element.",
+      "notShown": "The order of results after a new match (see the bug) or a reorder, the owners view and its keys (see the bug), collapsed results, sibling keys and the inspected activity."
+    },
+    "react-devtools-shared/src/devtools/views/SuspenseTab/SuspenseTreeContext": {
+      "specs": ["Steps"],
+      "shown": "The selected step is one of the timeline, new boundaries are followed until the user moves, and playing stops at the end. Proved for every number of boundaries.",
+      "notShown": "The step that a double click selects is checked on the code only. The filter for unique suspenders (see the bug), hovering, nested boundaries. When the last boundary goes away while playing, the player stays on without a step to go to."
+    },
+    "react-devtools-shared/src/hydration": {
+      "specs": ["Hydration"],
+      "shown": "What the backend cleans, sent as JSON and filled in path by path, is the value that the page has, for small nestings of objects, arrays, maps, sets, functions, elements and symbols.",
+      "notShown": "Dates, whose preview is in local time, getters, proxies, typed array subclasses, DataView sizes, shared references, and objects with a hasOwnProperty of their own: known, with pull requests open."
+    },
+    "react-devtools-shared/src/backend/utils/index": {
+      "specs": ["Hydration", "EditPaths", "Utils"],
+      "shown": "Setting, deleting and renaming a path changes that path only and copies the objects on the way. Console arguments and versions.",
+      "notShown": "Renaming a key to itself: https://github.com/react/react/pull/38501 is open. Symbols in console arguments."
+    },
+    "react-devtools-shared/src/utils": {
+      "specs": ["Strings", "Utils", "EditPaths", "Hydration", "StoreTree"],
+      "shown": "The string table round trips, wrapped names, sorted entries and keys, saved filters, and paths in objects.",
+      "notShown": "Lone surrogates in names, previews of values, sorting of names that sort before digits (\"$a\"), and helpers of the page (local storage failures, editors)."
+    },
+    "react-devtools-shared/src/devtools/utils": {
+      "specs": ["Utils"],
+      "shown": "What a user edits is read back as the same value.",
+      "notShown": "Double quotes in single quotes (see the bug), and printing the store for snapshots."
+    },
+    "react-devtools-shared/src/devtools/views/hooks": {
+      "specs": ["Settings", "CommitFilter"],
+      "shown": "Only useLocalStorage: the value of the last write, here or in another window.",
+      "notShown": "The Hooks that need elements of a page."
+    },
+    "react-devtools-shared/src/devtools/views/utils": {
+      "specs": ["Utils"],
+      "shown": "Searching for words and for patterns, and shortening text.",
+      "notShown": "Copying, downloads and the names of Suspense boundaries. A shortened text has one character more than the limit."
+    },
+    "react-devtools-shared/src/inspectedElementCache": {
+      "specs": ["Polling", "Inspector"],
+      "shown": "One request at a time, no request after it is paused or aborted, and another one a second after each answer. A paused polling goes on when it resumes.",
+      "notShown": "Two resumes within a second (see the bug), and an answer that replaces the cache while a part is on its way (see the undecided one)."
+    },
+    "react-devtools-shared/src/backendAPI": {
+      "specs": ["Polling", "Hydration"],
+      "shown": "An answer belongs to the request with its id, and the parts of an element that arrive later are filled in.",
+      "notShown": "The ten second timeout, and copying values."
+    },
+    "react-devtools-shared/src/inspectedElementMutableSource": {
+      "specs": ["Polling", "Inspection"],
+      "shown": "Full data, no change, a part and not found lead to the right state, with requests and answers on their way.",
+      "notShown": "A part of an element that is not the last one that was asked for: the views always ask for the element first."
+    },
+    "react-devtools-shared/src/dynamicImportCache": {
+      "specs": ["Loading"],
+      "shown": "The first answer counts, a late one changes nothing, a silence of 30 seconds ends as a failure, and rendering again loads nothing again.",
+      "notShown": "React without use."
+    },
+    "react-devtools-shared/src/hookNamesCache": {
+      "specs": ["Loading"],
+      "shown": "The first answer counts, a late one changes nothing, a silence of 30 seconds ends as a failure, and rendering again loads nothing again.",
+      "notShown": "React without use."
+    },
+    "react-devtools-shared/src/hook": {
+      "specs": ["Console", "Operations"],
+      "shown": "Outside of Strict Mode the console gets what the page logs, unchanged. In the second render it is dimmed or left out, and the console is back after it.",
+      "notShown": "console.log() without arguments (see the bug), breakpoints, component stacks, and the check of dead code."
+    },
+    "react-devtools-shared/src/backend/utils/formatWithStyles": {
+      "specs": ["Console"],
+      "shown": "Each kind of argument gets its placeholder, and the style surrounds the whole text.",
+      "notShown": "Placeholders without an argument."
+    },
+    "react-devtools-shared/src/backend/utils/formatConsoleArguments": {
+      "specs": ["Utils"],
+      "shown": "Strings and placeholders move into the template, and the text that prints stays the same.",
+      "notShown": "Symbols and missing arguments: pull requests are open."
+    },
+    "react-devtools-shared/src/backend/utils/parseStackTrace": {
+      "specs": ["Stacks"],
+      "shown": "The calls that V8 and Firefox write are read back, up to the bottom frame of React, and the first one with an address is the place of a component.",
+      "notShown": "Structured stacks: tla-ts can't read the stack of an error. Other engines."
+    },
+    "react-devtools-shared/src/devtools/views/Components/formatLocationForDisplay": {
+      "specs": ["Stacks"],
+      "shown": "The short name of a file, with the folder for an index file.",
+      "notShown": "Addresses of Metro."
+    },
+    "react-devtools-shared/src/symbolicateSource": {
+      "specs": ["SourceMaps"],
+      "shown": "The comment of a script leads to its map, for relative, absolute and complete addresses, and a missing file or map gives nothing.",
+      "notShown": "Inline maps, ignore lists, and the parser of URL: the checks have a small one of their own."
+    },
+    "react-devtools-shared/src/hooks/SourceMapConsumer": {
+      "specs": ["SourceMaps"],
+      "shown": "A place belongs to the last segment and to the last section before it. Overlapping sections are refused.",
+      "notShown": "The last segment of a line, and the column of a section on its later lines: https://github.com/react/react/pull/38238 and 38239 are open."
+    },
+    "react-devtools-shared/src/hooks/astUtils": {
+      "specs": ["HookNames"],
+      "shown": "For three Hooks in a component, in ten, three and two forms of declarations, each Hook gets the name of the variable with its value. It runs on syntax trees of the real parser. Plain Node ran all ten forms for each of the three.",
+      "notShown": "Two components with a variable of the same name (see the bug), TypeScript, Flow, and classes. `debug` and the source maps of `@babel/generator` have small stand-ins."
+    },
+    "react-devtools-shared/src/hooks/generateHookMap": {
+      "specs": ["HookNames"],
+      "shown": "The map gives the same names as the syntax tree, after it was encoded and decoded.",
+      "notShown": "A declaration without a name before others: see the undecided one."
+    },
+    "react-devtools-shared/src/hooks/getHookNameForLocation": {
+      "specs": ["SourceMaps", "HookNames"],
+      "shown": "The name of a Hook is the one of the last entry at or before its place.",
+      "notShown": "Columns in generated code that no entry covers."
+    },
+    "react-devtools-shared/src/hooks/SourceMapMetadataConsumer": {
+      "specs": ["HookMetadata", "HookFiles"],
+      "shown": "For maps of three files and maps with sections, each file has the names of its own section, or none, however the map writes its path, and the last one counts when a file comes twice. The names are found in the field of React and in that of Facebook.",
+      "notShown": "A file without names before others in the field of React: https://github.com/react/react/pull/37832 is open. In the field of Facebook the check has such files."
+    },
+    "react-devtools-shared/src/hooks/parseHookNames/index": {
+      "specs": ["HookFiles"],
+      "shown": "For two Hooks in one or two scripts with an inline map, a map at a complete or a relative address, a map with names, a missing map or none, each Hook has the name in the source, or in the script when there is no map. Every file is loaded once.",
+      "notShown": "Two sources of one name, and addresses without a host: see the bugs. Several maps in one script, scripts that fail to load or are too long, sources in Flow, and the cache of later calls. The worker has a stand-in that calls the module."
+    },
+    "react-devtools-shared/src/hooks/parseHookNames/loadSourceAndMetadata": {
+      "specs": ["HookFiles"],
+      "shown": "For two Hooks in one or two scripts with an inline map, a map at a complete or a relative address, a map with names, a missing map or none, each Hook has the name in the source, or in the script when there is no map. Every file is loaded once.",
+      "notShown": "Two sources of one name, and addresses without a host: see the bugs. Several maps in one script, scripts that fail to load or are too long, sources in Flow, and the cache of later calls. The worker has a stand-in that calls the module."
+    },
+    "react-devtools-shared/src/hooks/parseHookNames/parseSourceAndMetadata": {
+      "specs": ["HookFiles"],
+      "shown": "For two Hooks in one or two scripts with an inline map, a map at a complete or a relative address, a map with names, a missing map or none, each Hook has the name in the source, or in the script when there is no map. Every file is loaded once.",
+      "notShown": "Two sources of one name, and addresses without a host: see the bugs. Several maps in one script, scripts that fail to load or are too long, sources in Flow, and the cache of later calls. The worker has a stand-in that calls the module."
+    },
+    "react-devtools-shared/src/hooks/SourceMapUtils": {
+      "specs": ["HookFiles"],
+      "shown": "For two Hooks in one or two scripts with an inline map, a map at a complete or a relative address, a map with names, a missing map or none, each Hook has the name in the source, or in the script when there is no map. Every file is loaded once.",
+      "notShown": "Two sources of one name, and addresses without a host: see the bugs. Several maps in one script, scripts that fail to load or are too long, sources in Flow, and the cache of later calls. The worker has a stand-in that calls the module."
+    },
+    "react-devtools-shared/src/hooks/ErrorTester": {
+      "specs": ["HookFiles"],
+      "shown": "Only the answer that the browser applies no source maps to errors.",
+      "notShown": "The other answer: the stack of an error has a stand-in."
+    },
+    "react-devtools-shared/src/backend/flight/renderer": {
+      "specs": ["ServerLogs"],
+      "shown": "What the server logs while a Server Component renders is listed for that component, without the badge that React adds, with the name of another server, and as often as it came.",
+      "notShown": "Errors that are not text (see the bug), and component stacks. The rest of the module answers nothing."
+    },
+    "react-devtools-shared/src/devtools/views/Profiler/ProfilerContext": {
+      "specs": ["ProfilerViews"],
+      "shown": "For every four steps of loading a profile, choosing a root, a commit, a search, a result and a component, the root and the commit are those of the profile, the results are the components of the commit, and the selected one is what the user went to last.",
+      "notShown": "Searching in a later commit and then choosing another root, a result after the last one of a commit, and a selection when another profile is loaded: see the three bugs. Starting and stopping, the tabs, and the selection in the Components tab."
+    },
+    "react-devtools-shared/src/devtools/views/Settings/SettingsContext": {
+      "specs": ["Settings"],
+      "shown": "Every choice of the user, here or in another window, is what the views get, the backend hears of it once, and each document has the colors of the theme.",
+      "notShown": "A stored value that is no setting. The font size for a density: no style sheet has the variable that it reads."
+    },
+    "react-devtools-shared/src/devtools/views/Settings/SettingsModalContext": {
+      "specs": ["Settings"],
+      "shown": "The dialog asks each time that it opens, and gets the answers.",
+      "notShown": "An answer that never comes."
+    },
+    "react-devtools-shared/src/devtools/views/Components/OwnersListContext": {
+      "specs": ["Owners"],
+      "shown": "The list waits for the backend at most, and then has the owners of the selected component, in every order of selections and answers.",
+      "notShown": "Owners that change while a component stays."
+    },
+    "react-devtools-shared/src/devtools/views/Components/NativeStyleEditor/context": {
+      "specs": ["NativeStyles"],
+      "shown": "While a view is selected, the editor asks again after each answer, with one timer at most, and shows the last answer.",
+      "notShown": "The style of the view that was selected before shows until the first answer about the new one, and a late answer about it until the next one, a second later at most. The backend can cause that by measuring a second time after an edit."
+    },
+    "react-devtools-shared/src/devtools/views/Components/InspectedElementContext": {
+      "specs": ["Inspector", "PanelHookNames"],
+      "shown": "When every answer is there, the panel shows the last one about the selected component, and what the user expanded is open. The names of the Hooks are those of the selected component and of the code that runs, and are looked for only when the user wants them. The backend is a small stand-in that does what `Inspection` checks on the real one.",
+      "notShown": "Expanding an object while an answer with changes is on its way: see the undecided one. Names after Fast Refresh in a panel that opened without names: see the bug. A page that goes away."
+    },
+    "react-debug-tools/src/ReactDebugHooks": {
+      "specs": [],
+      "shown": "src/devtools-inspect-hooks.ts, in plain Node: for 1,651 components, every way to nest a few Hooks and custom Hooks of up to three levels gives the tree of the Hooks that the component used, with its values and ids. Three changes to the source that were made by hand are all noticed.",
+      "notShown": "It is no check of tla-ts, which can't read the stack of an error. Recursive custom Hooks, use with a promise, compiled components, and engines other than V8."
+    },
+    "react-refresh/src/ReactFreshRuntime": {
+      "specs": ["Refresh"],
+      "shown": "After each refresh every root shows the newest code. State stays while the signature stays, and a new signature remounts. A root that failed is tried again with the next edit, and other components are left alone. Proved for every number of edits, checked on the code for two.",
+      "notShown": "Hydrated roots that failed (see the bug), class components, memo and forwardRef, renderers that load later, and React Native."
+    },
+    "react-devtools-facade/src/DevToolsFacade": {
+      "specs": ["Facade"],
+      "shown": "The facade follows the roots of a page: a root that is empty is gone.",
+      "notShown": "Hooks, sources and stacks of components, suspended boundaries, and attaching to a hook that exists. The renderer is the test host of the reconciler, not React DOM."
+    },
+    "react-devtools-facade/src/DevToolsFacadeTools": {
+      "specs": ["Facade"],
+      "shown": "It puts the tools together.",
+      "notShown": "Hooks, sources and stacks of components, suspended boundaries, and attaching to a hook that exists. The renderer is the test host of the reconciler, not React DOM."
+    },
+    "react-devtools-facade/src/DevToolsFacadeTreeTools": {
+      "specs": ["Facade"],
+      "shown": "The snapshot is the tree of the fibers to any depth, a component keeps its uid while it is mounted, parents and hosts agree with the tree, and the pages of a search are the whole result.",
+      "notShown": "Hooks, sources and stacks of components, suspended boundaries, and attaching to a hook that exists. The renderer is the test host of the reconciler, not React DOM."
+    },
+    "react-devtools-facade/src/DevToolsFacadeProfilerTools": {
+      "specs": ["Facade"],
+      "shown": "A trace has the commits between its start and its stop, slowest component first.",
+      "notShown": "Hooks, sources and stacks of components, suspended boundaries, and attaching to a hook that exists. Which components a commit lists: https://github.com/react/react/pull/38072 is open. The renderer is the test host of the reconciler, not React DOM."
+    },
+    "react-devtools-shared/src/constants": {
+      "specs": ["StoreTree", "Operations"],
+      "shown": "The numbers of the operations are those that both ends use.",
+      "notShown": "They have no logic."
+    },
+    "react-devtools-shared/src/devtools/views/ErrorBoundary/cache": {
+      "specs": ["GitHubIssues"],
+      "shown": "DevTools looks once for the issue of each error, errors that differ in an id are the same, and the first of an answer, a failure or the end of the time decides what the user sees.",
+      "notShown": "An issue that was found, after its time is over: see the bug. The address for a new issue."
+    },
+    "react-devtools-shared/src/devtools/views/ErrorBoundary/githubAPI": {
+      "specs": ["GitHubIssues"],
+      "shown": "DevTools looks once for the issue of each error, errors that differ in an id are the same, and the first of an answer, a failure or the end of the time decides what the user sees.",
+      "notShown": "An issue that was found, after its time is over: see the bug. The address for a new issue."
+    },
+    "react-devtools-shared/src/devtools/views/Editor/utils": {
+      "specs": ["OpenResource"],
+      "shown": "A click opens the place in the editor of the user when it can, with the path, line and column in its address, or else in the browser when that can show it. Otherwise the button is off.",
+      "notShown": "Special characters in a path: https://github.com/react/react/pull/38066 is open."
+    },
+    "react-devtools-shared/src/devtools/views/useOpenResource": {
+      "specs": ["OpenResource"],
+      "shown": "A click opens the place in the editor of the user when it can, with the path, line and column in its address, or else in the browser when that can show it. Otherwise the button is off.",
+      "notShown": "Special characters in a path: https://github.com/react/react/pull/38066 is open."
+    },
+    "react-devtools-shared/src/devtools/views/Components/utils": {
+      "specs": ["ViewHelpers"],
+      "shown": "An edit of a Hook gets the path inside its value, however deep the Hook is. A promise without a name gets the one of the library function that the user's code called, or of the user's function.",
+      "notShown": "Functions that the backend gives without a name: the source has a TODO for them."
+    },
+    "react-devtools-shared/src/devtools/views/useInferredName": {
+      "specs": ["ViewHelpers"],
+      "shown": "An edit of a Hook gets the path inside its value, however deep the Hook is. A promise without a name gets the one of the library function that the user's code called, or of the user's function.",
+      "notShown": "Functions that the backend gives without a name: the source has a TODO for them."
+    },
+    "react-devtools-shared/src/storage": {
+      "specs": ["ViewHelpers", "Settings"],
+      "shown": "It reads what it wrote, and a browser that refuses is the same as an empty one.",
+      "notShown": "A storage that is full."
+    },
+    "react-devtools-shared/src/backend/shared/DevToolsReactDispatcher": {
+      "specs": ["ViewHelpers"],
+      "shown": "It finds the dispatcher in the field of each version of React, and writes to it.",
+      "notShown": "A renderer that brings a dispatcher of its own."
+    },
+    "react-devtools-shared/src/backend/NativeStyleEditor/resolveBoxStyle": {
+      "specs": ["ViewHelpers"],
+      "shown": "The box has the sides that the style names: one for all, then the axes, then a side.",
+      "notShown": "Percentages."
+    },
+    "react-devtools-shared/src/backend/NativeStyleEditor/setupNativeStyleEditor": {
+      "specs": ["StyleEditing"],
+      "shown": "Setting, renaming or removing an attribute changes that one only, in a style that is an object, a style sheet or a list, and in a host view. The panel then gets that style.",
+      "notShown": "Renaming in a list: see the bug. Views that can't be measured, and real layout."
+    },
+    "react-devtools-extensions/src/main/fetchFileWithCaching": {
+      "specs": ["ExtensionFiles"],
+      "shown": "Everybody who asks for a file gets its text from the resources, the network log or the page, or hears that there is none. While the page looks for it, nobody asks for it again.",
+      "notShown": "The log finds a file and the page is asked too: https://github.com/react/react/pull/37959 is open. Chrome has a small stand-in."
+    },
+    "react-devtools-extensions/src/contentScripts/fileFetcher": {
+      "specs": ["ExtensionFiles"],
+      "shown": "Everybody who asks for a file gets its text from the resources, the network log or the page, or hears that there is none. While the page looks for it, nobody asks for it again.",
+      "notShown": "The log finds a file and the page is asked too: https://github.com/react/react/pull/37959 is open. Chrome has a small stand-in."
+    },
+    "react-devtools-extensions/src/background/messageHandlers": {
+      "specs": ["ExtensionFiles", "ExtensionPolling"],
+      "shown": "It passes on requests for files and questions for the page, and their answers and errors.",
+      "notShown": "Injecting the backend, and the tab of the panel."
+    },
+    "react-devtools-extensions/src/main/reactPolling": {
+      "specs": ["ExtensionPolling"],
+      "shown": "DevTools asks the page until React is there, hears of it once and not after the user left, tells once that it takes long, and leaves no timer. A page that forbids scripts from strings is asked through a content script.",
+      "notShown": "The other scripts of evalScripts. Chrome has a small stand-in."
+    },
+    "react-devtools-extensions/src/main/evalInInspectedWindow": {
+      "specs": ["ExtensionPolling"],
+      "shown": "DevTools asks the page until React is there, hears of it once and not after the user left, tells once that it takes long, and leaves no timer. A page that forbids scripts from strings is asked through a content script.",
+      "notShown": "The other scripts of evalScripts. Chrome has a small stand-in."
+    },
+    "react-devtools-extensions/src/evalScripts": {
+      "specs": ["ExtensionPolling"],
+      "shown": "DevTools asks the page until React is there, hears of it once and not after the user left, tells once that it takes long, and leaves no timer. A page that forbids scripts from strings is asked through a content script.",
+      "notShown": "The other scripts of evalScripts. Chrome has a small stand-in."
+    },
+    "react-devtools-extensions/src/contentScripts/fallbackEvalContext": {
+      "specs": ["ExtensionPolling"],
+      "shown": "DevTools asks the page until React is there, hears of it once and not after the user left, tells once that it takes long, and leaves no timer. A page that forbids scripts from strings is asked through a content script.",
+      "notShown": "The other scripts of evalScripts. Chrome has a small stand-in."
+    },
+    "react-devtools-extensions/src/contentScripts/proxy": {
+      "specs": ["ExtensionPolling", "ExtensionFiles"],
+      "shown": "Only that they relay the questions, the files and the answers.",
+      "notShown": "Ports, reconnecting and the worker that Chrome stops: https://github.com/react/react/pull/37848 is open for the polling next to it."
+    },
+    "react-devtools-extensions/src/background/index": {
+      "specs": ["ExtensionPolling", "ExtensionFiles"],
+      "shown": "Only that they relay the questions, the files and the answers.",
+      "notShown": "Ports, reconnecting and the worker that Chrome stops: https://github.com/react/react/pull/37848 is open for the polling next to it."
+    },
+    "react-devtools-extensions/src/main/debounce": {
+      "specs": ["ViewHelpers"],
+      "shown": "Of calls in a row the last one counts, once the caller is quiet.",
+      "notShown": "Calls after the panel is gone."
+    },
+    "react-devtools-core/src/backend": {
+      "specs": ["Connection"],
+      "shown": "There is one connection or one timer that tries again, however sockets close and fail. Each connection gets the whole page, and nothing connects while the user is in another app.",
+      "notShown": "What DevTools asks the app. A page that renders nothing when DevTools connects (see the bug), reload and profile, a style resolver that the app sets after a second connection (from reading the source, only the first connection hears of it), and connectWithCustomMessagingProtocol."
+    },
+    "react-devtools-core/src/editor": {
+      "specs": ["LaunchEditor"],
+      "shown": "It finds the file of a component in the folders of the project, and starts the editor that runs on a Mac with the file and the line.",
+      "notShown": "Editors in environment variables, which tla-ts can't read: see the gap. When two terminal editors follow each other, DevTools forgets the second one as the first one ends, and then doesn't end it before a third. Windows."
+    },
+    "react-devtools-cdt-mcp/src/DevToolsCdtMcp": {
+      "specs": ["CdtTools"],
+      "shown": "Each of the twelve tools passes the arguments that its schema names to the facade, and answers with data that Chrome can copy. A page registers once, and keeps its tools until it unregisters.",
+      "notShown": "What the facade answers: `Facade` has that."
+    },
+    "react-refresh/src/ReactFreshBabelPlugin": {
+      "specs": [],
+      "shown": "src/devtools-babel-plugin.ts, in plain Node: 5,280 calls transform a module for every place, form and set of Hooks. The module makes the same components, each with Hooks has one signature that every render reaches, keys differ when the Hooks do, and the components of the module are registered by name.",
+      "notShown": "It is no check of tla-ts, which can't load Babel. Cases and static blocks (see the bug), JSX that uses a component before it is registered, comments that reset, TypeScript, and object methods, which get no signature."
+    }
+  },
+  "blocked": {
+    "react-devtools-shared/src/devtools/views/*": "It is view code: components, their styles and event handlers. It needs a page, which the repros have and the checks do not. The logic below this folder that has specs is listed by name.",
+    "react-devtools-shared/src/devtools/ContextMenu/*": "It is view code: components, their styles and event handlers. It needs a page, which the repros have and the checks do not.",
+    "react-devtools-shared/src/devtools/index": "It mounts the user interface.",
+    "react-devtools-shared/src/devtools/cache": "It hands the cache of an experimental build of React to the views.",
+    "react-devtools-shared/src/devtools/storeErrorLogger": "It passes errors of the store to a logger.",
+    "react-devtools-shell/src/*": "Example pages for people who work on DevTools, and what their end-to-end tests open.",
+    "react-devtools-extensions/src/background/tabsManager": "It sets the icon of a tab by the address of the tab, as Chrome reports it.",
+    "react-devtools-extensions/src/contentScripts/messages": "Types, and two calls of postMessage.",
+    "react-devtools-extensions/src/*": "The browser extension: it wires APIs of the browser that only exist in one. Its messages go over the bridge, which has a spec.",
+    "react-devtools-core/src/*": "It starts a WebSocket server or client, and hands it to the bridge, which has a spec.",
+    "react-devtools-inline/src/*": "It hands windows to the hook, the bridge and the store, which have specs. The repros run the published package.",
+    "react-devtools-fusebox/src/*": "It mounts the user interface in the debugger of React Native.",
+    "react-devtools-cdt-mcp/src/*": "It registers the tools of the facade, which has a spec, with Chrome DevTools.",
+    "react-devtools-shared/src/config/*": "Flags of the builds.",
+    "react-devtools-shared/src/devtools/constants": "Styles as text, and the sizes of the views.",
+    "react-devtools-shared/src/errors/*": "Classes of errors.",
+    "react-devtools-shared/src/backend/NativeStyleEditor/types": "Types.",
+    "react-devtools-shared/src/backend/StyleX/*": "It reads the style sheets of the page, and only the builds of Facebook call it.",
+    "react-devtools-shared/src/backend/legacy/*": "It reads React 0.x to 15, which is not in this repository.",
+    "react-devtools-shared/src/backend/views/*": "It draws over the page, with canvas and layout that the checks do not have.",
+    "react-devtools-shared/src/backend/flight/*": "It joins the stacks of the owners of a Server Component, and tla-ts can't read the stack of an error.",
+    "react-devtools-shared/src/backend/types": "Types and constants.",
+    "react-devtools-shared/src/backend/fiber/shared/DevToolsFiberTypes": "Types and constants.",
+    "react-devtools-shared/src/events": "Types and constants.",
+    "react-devtools-shared/src/frontend/types": "Types and constants.",
+    "react-devtools-shared/src/hooks/SourceMapTypes": "Types and constants.",
+    "react-devtools-shared/src/backend/shared/ReactSymbols": "Constants.",
+    "react-devtools-shared/src/backend/shared/DevToolsServerComponentLogs": "One map without logic, which `ServerLogs` fills and reads.",
+    "react-devtools-shared/src/backend/shared/DevToolsConsolePatching": "It calls components to read the stack of an error, which tla-ts can't do: see repros/gaps/devtools-error-stack.tla.ts.",
+    "react-devtools-shared/src/backend/shared/DevToolsComponentStackFrame": "It calls components to read the stack of an error, which tla-ts can't do: see repros/gaps/devtools-error-stack.tla.ts.",
+    "react-devtools-shared/src/backend/shared/DevToolsOwnerStack": "It calls components to read the stack of an error, which tla-ts can't do: see repros/gaps/devtools-error-stack.tla.ts.",
+    "react-devtools-shared/src/backend/fiber/DevToolsFiberComponentStack": "It calls components to read the stack of an error, which tla-ts can't do: see repros/gaps/devtools-error-stack.tla.ts.",
+    "react-devtools-shared/src/backend/DevToolsNativeHost": "It finds a host of React Native.",
+    "react-devtools-shared/src/frontend/hooks/*": "It listens to an event of the extension.",
+    "react-devtools-shared/src/frontend/utils/*": "It asks the browser for a permission.",
+    "react-devtools-shared/src/hooks/parseHookNames/*": "It exports a module to a worker. `HookFiles` calls the module without one.",
+    "react-devtools-shared/src/hooks/ErrorTesterCompiled": "It tells whether the browser keeps the names in stacks, by reading the stack of an error.",
+    "react-devtools-shared/src/hookSourceLocation": "One line: a key of a place.",
+    "react-devtools-shared/src/Logger": "It logs and measures, and changes nothing that a user sees.",
+    "react-devtools-shared/src/registerDevToolsEventLogger": "It logs and measures, and changes nothing that a user sees.",
+    "react-devtools-shared/src/PerformanceLoggingUtils": "It logs and measures, and changes nothing that a user sees.",
+    "react-devtools-shared/src/UnsupportedBridgeOperationError": "A class of errors.",
+    "react-devtools-shared/src/isArray": "One line.",
+    "react-debug-tools/src/ReactDebugTools": "It exports ReactDebugHooks."
+  },
+  "bugs": [
+    {
+      "title": "A component that mounts while a search is on puts a wrong element into the results",
+      "module": "react-devtools-shared/src/devtools/views/Components/TreeContext",
+      "repro": "repros/bugs/devtools-search-new-match.ts"
+    },
+    {
+      "title": "Alt and the right arrow key hang DevTools after a search selected something else",
+      "module": "react-devtools-shared/src/devtools/views/Components/TreeContext",
+      "repro": "repros/bugs/devtools-owner-keys-hang.ts"
+    },
+    {
+      "title": "A root that rendered nothing before DevTools opened breaks the Components tab",
+      "module": "react-devtools-shared/src/backend/fiber/renderer",
+      "repro": "repros/bugs/devtools-empty-root-connect.ts"
+    },
+    {
+      "title": "Filters don't change while a root of the page renders nothing",
+      "module": "react-devtools-shared/src/backend/fiber/renderer",
+      "repro": "repros/bugs/devtools-empty-root-filters.ts"
+    },
+    {
+      "title": "The errors of a component are gone after its boundary suspended",
+      "module": "react-devtools-shared/src/backend/fiber/renderer",
+      "repro": "repros/bugs/devtools-suspense-loses-errors.ts"
+    },
+    {
+      "title": "A hidden Activity isn't dimmed after the Activity around it becomes visible",
+      "module": "react-devtools-shared/src/backend/fiber/renderer",
+      "repro": "repros/bugs/devtools-nested-hidden-activity.ts"
+    },
+    {
+      "title": "The owners tree is wrong while a part of the Components tab is collapsed",
+      "module": "react-devtools-shared/src/devtools/store",
+      "repro": "repros/bugs/devtools-owners-list-collapsed.ts"
+    },
+    {
+      "title": "Editing a state after useTransition, useSyncExternalStore or useActionState changes the wrong Hook",
+      "module": "react-devtools-shared/src/backend/fiber/renderer",
+      "repro": "repros/bugs/devtools-edit-wrong-hook.ts"
+    },
+    {
+      "title": "Fields of a class instance with names such as type and size are missing",
+      "module": "react-devtools-shared/src/hydration",
+      "repro": "repros/bugs/devtools-class-instance-fields.ts"
+    },
+    {
+      "title": "Renaming a prop to its own name deletes it",
+      "module": "react-devtools-shared/src/backend/utils/index",
+      "repro": "repros/bugs/devtools-rename-same-name.ts"
+    },
+    {
+      "title": "A hydrated root stays empty after an edit fixes an error",
+      "module": "react-refresh/src/ReactFreshRuntime",
+      "repro": "repros/bugs/devtools-refresh-hydrated-root.ts"
+    },
+    {
+      "title": "Collapsing a component inside a collapsed one hides the last rows of the tree",
+      "module": "react-devtools-shared/src/devtools/store",
+      "repro": "repros/bugs/devtools-collapse-hidden.ts"
+    },
+    {
+      "title": "Replacing a boundary from a Server Component breaks the Components tab when a filter hides Suspense",
+      "module": "react-devtools-shared/src/backend/fiber/renderer",
+      "repro": "repros/bugs/devtools-server-component-reorder.ts"
+    },
+    {
+      "title": "A string in single quotes with a double quote inside is refused",
+      "module": "react-devtools-shared/src/devtools/utils",
+      "repro": "repros/bugs/devtools-edit-quotes.ts"
+    },
+    {
+      "title": "A console.error in an effect shifts the snapshots of the Profiler",
+      "module": "react-devtools-shared/src/backend/fiber/renderer",
+      "repro": "repros/bugs/devtools-profiler-effect-logs.ts"
+    },
+    {
+      "title": "The Babel plugin puts signatures where they never run for components in a switch",
+      "module": "react-refresh/src/ReactFreshBabelPlugin",
+      "repro": "repros/bugs/devtools-refresh-switch.ts"
+    },
+    {
+      "title": "Switching tabs quickly makes DevTools ask several times a second",
+      "module": "react-devtools-shared/src/inspectedElementCache",
+      "repro": "repros/bugs/devtools-polling-twice.ts"
+    },
+    {
+      "title": "console.log() prints \"undefined\" in the second render of Strict Mode",
+      "module": "react-devtools-shared/src/hook",
+      "repro": "repros/bugs/devtools-empty-log.ts"
+    },
+    {
+      "title": "A Hook gets the name of a variable in another component of the file",
+      "module": "react-devtools-shared/src/hooks/astUtils",
+      "repro": "repros/bugs/devtools-hook-name-elsewhere.ts"
+    },
+    {
+      "title": "A boundary that mounts after the selected step of the Suspense tab is not suspended",
+      "module": "react-devtools-shared/src/devtools/views/SuspenseTab/SuspenseTimeline",
+      "repro": "repros/bugs/devtools-suspense-new-step.ts"
+    },
+    {
+      "title": "The filter of the Suspense tab moves the timeline to its end",
+      "module": "react-devtools-shared/src/devtools/views/SuspenseTab/SuspenseTreeContext",
+      "repro": "repros/bugs/devtools-suspense-filter-jumps.ts"
+    },
+    {
+      "title": "The Components tab misses a commit in which a component calls use conditionally, while recording why components rendered",
+      "module": "react-devtools-shared/src/backend/fiber/shared/DevToolsFiberChangeDetection",
+      "repro": "repros/bugs/devtools-conditional-use.ts"
+    },
+    {
+      "title": "The filter for contexts doesn't hide consumers",
+      "module": "react-devtools-shared/src/backend/fiber/shared/DevToolsFiberInternalReactConstants",
+      "repro": "repros/bugs/devtools-consumer-filter.ts"
+    },
+    {
+      "title": "The filter for profilers hides nothing",
+      "module": "react-devtools-shared/src/backend/fiber/shared/DevToolsFiberInternalReactConstants",
+      "repro": "repros/bugs/devtools-profiler-filter.ts"
+    },
+    {
+      "title": "An error of a Server Component is listed with the CSS of its badge",
+      "module": "react-devtools-shared/src/backend/flight/renderer",
+      "repro": "repros/bugs/devtools-server-log-badge.ts"
+    },
+    {
+      "title": "A Server Component keeps its error count when the next response has a warning instead",
+      "module": "react-devtools-shared/src/backend/fiber/renderer",
+      "repro": "repros/bugs/devtools-server-log-counts.ts"
+    },
+    {
+      "title": "Source maps at an address without a host are looked for at the host of DevTools",
+      "module": "react-devtools-shared/src/hooks/parseHookNames/loadSourceAndMetadata",
+      "repro": "repros/bugs/devtools-hook-map-address.ts"
+    },
+    {
+      "title": "A Hook gets the name from another file when both sources have the same name, as with Vite",
+      "module": "react-devtools-shared/src/hooks/parseHookNames/parseSourceAndMetadata",
+      "repro": "repros/bugs/devtools-hook-names-same-file-name.ts"
+    },
+    {
+      "title": "DevTools throws and is gone when the user searches in the Profiler and then selects a root with fewer commits",
+      "module": "react-devtools-shared/src/devtools/views/Profiler/ProfilerContext",
+      "repro": "repros/bugs/devtools-profiler-search-root.ts"
+    },
+    {
+      "title": "The number of a search result in the Profiler belongs to another component",
+      "module": "react-devtools-shared/src/devtools/views/Profiler/ProfilerContext",
+      "repro": "repros/bugs/devtools-profiler-search-number.ts"
+    },
+    {
+      "title": "The Profiler shows a component of the old profile with the times of another one after an import",
+      "module": "react-devtools-shared/src/devtools/views/Profiler/ProfilerContext",
+      "repro": "repros/bugs/devtools-profiler-import-selection.ts"
+    },
+    {
+      "title": "DevTools forgets the GitHub issue of an error after three seconds",
+      "module": "react-devtools-shared/src/devtools/views/ErrorBoundary/cache",
+      "repro": "repros/bugs/devtools-github-issue.ts"
+    },
+    {
+      "title": "Renaming an attribute in a list of styles keeps the old one",
+      "module": "react-devtools-shared/src/backend/NativeStyleEditor/setupNativeStyleEditor",
+      "repro": "repros/bugs/devtools-rename-style.ts"
+    },
+    {
+      "title": "Hooks keep their old names in DevTools after an edit",
+      "module": "react-devtools-shared/src/devtools/views/Components/InspectedElementContext",
+      "repro": "repros/bugs/devtools-refresh-hook-names.ts"
+    },
+    {
+      "title": "A consumer whose default value is 0, false or an empty string shows no context",
+      "module": "react-devtools-shared/src/backend/fiber/renderer",
+      "repro": "repros/bugs/devtools-falsy-context.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "The Babel plugin gives memo(() => …) the name _c",
+      "module": "react-refresh/src/ReactFreshBabelPlugin",
+      "repro": "repros/undecided/devtools-refresh-name.ts"
+    },
+    {
+      "title": "The Hook map of an extended source map names Hooks after a declaration without a name wrongly",
+      "module": "react-devtools-shared/src/hooks/generateHookMap",
+      "repro": "repros/undecided/devtools-hook-map.ts"
+    },
+    {
+      "title": "An object that the user expands while DevTools polls a component that changed stays closed",
+      "module": "react-devtools-shared/src/inspectedElementCache",
+      "repro": "repros/undecided/devtools-expand-while-polling.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "A constant that a .cfg replaces with a definition is refused when a .tla.ts refines the spec",
+      "repro": "repros/gaps/devtools-cfg-substitution.tla.ts",
+      "workaround": "Constants that a .cfg can write: numbers, strings and sets."
+    },
+    {
+      "title": "error.stack stops the check: tla-ts can't tell the location that Node gives a file",
+      "repro": "repros/gaps/devtools-error-stack.tla.ts",
+      "workaround": "src/devtools-inspect-hooks.ts checks the inspection of Hooks in plain Node. Refresh throws a string."
+    },
+    {
+      "title": "An async step that writes only what other modules own is left out without a word, so a broken invariant passes",
+      "repro": "repros/gaps/devtools-async-step.tla.ts",
+      "workaround": "The step writes a variable of its own module too."
+    },
+    {
+      "title": "process.env.NAME is undefined also for a process that the module declares or imports",
+      "repro": "repros/gaps/devtools-process-env.tla.ts",
+      "workaround": "process.env[\"NAME\"], or leaving the case out."
+    },
+    {
+      "title": "tla tlapm proves a false leads-to for a bound that mentions a variable, the same cause as concurrency-ptl-unsound. With a constant bound the statement is true, and only tlapm can't prove it",
+      "repro": "repros/gaps/devtools_leads_to.tla",
+      "workaround": "`NEW c`, with `[](c \\in S)` in the antecedent, as in LoadingProofs.tla."
+    }
+  ]
+}
