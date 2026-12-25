@@ -1,0 +1,814 @@
+{
+  "modules": {
+    "compiler/babel-plugin-react-compiler/src/Babel/BabelPlugin": {
+      "specs": ["Lint", "Entry"],
+      "shown": "The plugin compiles the program once, with the options that it gets.",
+      "notShown": "The timing marks. host/babel-transform.js runs the visitor in place of @babel/core."
+    },
+    "compiler/babel-plugin-react-compiler/src/CompilerError": {
+      "specs": ["Lint", "Validation", "ValidationPairs"],
+      "shown": "A mistake is reported with its category, its place and its suggestion. In Node the components notice 4 of 30 random changes to this module.",
+      "notShown": "The printed code frame, which host/babel-code-frame.js leaves out."
+    },
+    "compiler/babel-plugin-react-compiler/src/Entrypoint/Gating": {
+      "specs": ["Gating"],
+      "shown": "For 12 modules with the gate on or off, each function renders what it does without the compiler, and uses its cache only when the gate is open. In Node the components notice 9 of 16 random changes to this module.",
+      "notShown": "repros/bugs/compiler-gating-hoisted-call.ts. Lost exports (issue 37265 of react/react), and more arguments or `this` in the wrapper (37439)."
+    },
+    "compiler/babel-plugin-react-compiler/src/Entrypoint/Imports": {
+      "specs": ["Gating", "Entry"],
+      "shown": "The names that the compiler imports are new, it imports each once and from the right React, and other imports stay. In Node the components notice 21 of 30 random changes to this module.",
+      "notShown": "React 17 and 18 at run time."
+    },
+    "compiler/babel-plugin-react-compiler/src/Entrypoint/Options": {
+      "specs": ["Entry", "Gating"],
+      "shown": "The modes, the opt-out directives, the target and the gating of the specs are read as written. In Node the components notice 12 of 16 random changes to this module.",
+      "notShown": "A wrong option. host/zod.js stands in for zod; `specs/compiler/fuzz.ts` compares both for 24 sets of options in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Entrypoint/Pipeline": {
+      "specs": [
+        "Entry",
+        "Modes",
+        "Control",
+        "Values",
+        "Paths",
+        "Hooks",
+        "Functions",
+        "Validation",
+        "ValidationPairs"
+      ],
+      "shown": "The passes run for each component of the specs, and the options turn on what they name. In Node the components notice 16 of 30 random changes to this module.",
+      "notShown": "The options that no spec sets, and the log of each pass. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Entrypoint/Program": {
+      "specs": ["Entry", "Gating"],
+      "shown": "For 13 modules the compiler changes the functions that the mode, the directives and the comments ask for, and says why it leaves the others. In Node the components notice 23 of 30 random changes to this module.",
+      "notShown": "Other sources than text, `noEmit` (pull request 38107 of react/react), and names such as `.mts` (38487)."
+    },
+    "compiler/babel-plugin-react-compiler/src/Entrypoint/Reanimated": {
+      "specs": ["Lint"],
+      "shown": "With the plugin of Reanimated in the config the compiler turns its support on.",
+      "notShown": "That the package is installed, which it asks Node for."
+    },
+    "compiler/babel-plugin-react-compiler/src/Entrypoint/Suppression": {
+      "specs": ["Entry"],
+      "shown": "A disabled rule or a Flow suppression stops the functions that it covers, and no other. In Node the components notice 19 of 29 random changes to this module.",
+      "notShown": "`eslint-disable-line` and oxlint (issues 37260 and 37982 of react/react)."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/AssertConsistentIdentifiers": {
+      "specs": ["Control", "Values", "Paths", "Hooks", "Functions"],
+      "shown": "It holds after the passes for each component of the specs, so none stops at it. In Node the components notice 2 of 6 random changes to this module.",
+      "notShown": "A graph that the check must refuse: no pass makes one for the components. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/AssertTerminalBlocksExist": {
+      "specs": ["Control", "Values", "Paths", "Hooks", "Functions"],
+      "shown": "It holds after the passes for each component of the specs, so none stops at it.",
+      "notShown": "A graph that the check must refuse: no pass makes one for the components. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/AssertValidBlockNesting": {
+      "specs": ["Control", "Values", "Paths", "Hooks", "Functions"],
+      "shown": "It holds after the passes for each component of the specs, so none stops at it. In Node the components notice 19 of 20 random changes to this module.",
+      "notShown": "A graph that the check must refuse: no pass makes one for the components. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/AssertValidMutableRanges": {
+      "specs": ["Control", "Values", "Paths", "Hooks", "Functions"],
+      "shown": "It holds after the passes for each component of the specs, so none stops at it. In Node the components notice 4 of 9 random changes to this module.",
+      "notShown": "A graph that the check must refuse: no pass makes one for the components. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/BuildHIR": {
+      "specs": ["Control", "Values", "Paths", "Hooks"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 19 of 30 random changes to this module.",
+      "notShown": "Classes, generators, spread arguments, tagged templates and `var`, and repros/bugs/compiler-chained-assignment-tail.ts. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/BuildReactiveScopeTerminalsHIR": {
+      "specs": ["Control", "Values"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 20 of 26 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/CollectHoistablePropertyLoads": {
+      "specs": ["Paths"],
+      "shown": "A compiled component throws for a missing part exactly when the component does, for reads in branches, loops, try blocks and called functions. In Node the components notice 16 of 30 random changes to this module.",
+      "notShown": "repros/undecided/compiler-state-initializer-read.ts. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/CollectOptionalChainDependencies": {
+      "specs": ["Paths"],
+      "shown": "A compiled component with optional calls and reads sees each part that changes, and throws only when it did before. In Node the components notice 14 of 30 random changes to this module.",
+      "notShown": "repros/bugs/compiler-unused-optional-read.ts. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/ComputeUnconditionalBlocks": {
+      "specs": ["DominatorPaths"],
+      "shown": "The blocks on every path from the entry to a return, for 216 graphs. In Node the components notice 4 of 5 random changes to this module.",
+      "notShown": "Larger graphs."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/DefaultModuleTypeProvider": {
+      "specs": ["Lint"],
+      "shown": "The lint rule reports a component that uses a library whose functions can't be memoized.",
+      "notShown": "Each function of the list."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/DeriveMinimalDependenciesHIR": {
+      "specs": ["Dependencies", "Paths"],
+      "shown": "The dependencies that it derives never throw where the component does not, and one of them changes when a read of the scope changes, for pairs of 11 reads and 6 known objects. In Node the components notice 18 of 30 random changes to this module.",
+      "notShown": "Renders in which the component itself throws, and which objects are known: that is CollectHoistablePropertyLoads."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/Dominator": {
+      "specs": ["Dominator", "DominatorPaths"],
+      "shown": "The dominators and post dominators of 216 graphs of four blocks are the blocks on every path, and a run has passed the dominators of its block. In Node the components notice 18 of 30 random changes to this module.",
+      "notShown": "The post dominators with throws as an exit, which no pass asks for, and debug."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/Environment": {
+      "specs": ["Control", "Values", "Paths", "Hooks", "Functions", "Modes", "Entry"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. The options that the specs set do what they say. In Node the components notice 10 of 30 random changes to this module.",
+      "notShown": "The other options, custom hooks and module types with a wrong shape, Flow types, and the reset of the cache when a file changes, which NODE_ENV turns on. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/FindContextIdentifiers": {
+      "specs": ["Control"],
+      "shown": "A variable that a closure assigns keeps its last value. In Node the components notice 12 of 28 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/Globals": {
+      "specs": ["Shapes", "Values", "Hooks"],
+      "shown": "For 10 functions of Object, Array and Math the real call changes, keeps and gives no more than the table says, and has the type that it says. In Node the components notice 1 of 16 random changes to this module.",
+      "notShown": "The other globals. repros/bugs/compiler-array-of-item.ts and compiler-array-from-callback.ts: the calls avoid them."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/HIR": {
+      "specs": ["Control", "Values", "Paths", "Hooks", "Functions"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 10 of 30 random changes to this module.",
+      "notShown": "The printing of a type, and the checks that throw for a wrong id. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/HIRBuilder": {
+      "specs": ["SSA", "Passes"],
+      "shown": "The order, the ids and the predecessors of blocks keep what a function does when constant branches go away. In Node the components notice 14 of 30 random changes to this module.",
+      "notShown": "The builder class, try blocks (see repros/bugs/compiler-try-without-throw.ts), do and for loops."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/MergeConsecutiveBlocks": {
+      "specs": ["Passes"],
+      "shown": "The function does the same after constant propagation merged its blocks, for 108 functions. In Node the components notice 14 of 24 random changes to this module.",
+      "notShown": "Functions in functions."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/MergeOverlappingReactiveScopesHIR": {
+      "specs": ["Scopes"],
+      "shown": "Three scopes of five instructions are nested or apart after it, keep their instructions, and an instruction changes a value of the innermost scope only. It merges nothing without a reason. In Node the components notice 17 of 30 random changes to this module.",
+      "notShown": "Scopes over several blocks, and whether the ranges that it gets have every mutation: repros/bugs/compiler-maybe-shared-array.ts and compiler-nested-branch-alias.ts show that they may not."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/ObjectShape": {
+      "specs": ["Shapes", "Values", "Hooks"],
+      "shown": "For each method of an array, a Set and a Map the real call changes, keeps and gives no more than the table says, and has the type that it says. In Node the components notice 12 of 18 random changes to this module.",
+      "notShown": "That `at`, `find`, `pop` and `get` give a part, which the open issue 38704 of react/react is about. The table names `symmetricalDifference`, which no Set has. The shapes of hooks, refs and WeakMap."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/PropagateScopeDependenciesHIR": {
+      "specs": ["Paths", "Values"],
+      "shown": "A result changes when a part that it reads changes, also below optional reads. In Node the components notice 23 of 30 random changes to this module.",
+      "notShown": "repros/bugs/compiler-unused-captured-read.ts, compiler-compound-assignment-captured.ts and compiler-loop-continue-stale.ts. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/PruneUnusedLabelsHIR": {
+      "specs": ["Control", "Values", "Paths", "Hooks", "Functions"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 10 of 21 random changes to this module.",
+      "notShown": "No property is about this module alone. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/ScopeDependencyUtils": {
+      "specs": ["DependencyReads"],
+      "shown": "For each dependency of up to three parts, optional or not, the instructions that it builds read what JavaScript reads, and throw when it does.",
+      "notShown": "Paths of more than three parts."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/SourceLocation": {
+      "specs": ["Helpers"],
+      "shown": "A place keeps the offsets and the place of Babel, and two are the same when that is. In Node the components notice 4 of 8 random changes to this module.",
+      "notShown": "Nothing that we know of."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/TypeSchema": {
+      "specs": ["Lint"],
+      "shown": "It takes the types of the default provider.",
+      "notShown": "A wrong type. host/zod.js stands in for zod; `specs/compiler/fuzz.ts` compares both for 24 sets of options in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/Types": {
+      "specs": ["Helpers", "Hooks"],
+      "shown": "Of 11 types each equals itself only, and a copy is equal, but that a variable gets a new one. In Node the components notice 8 of 29 random changes to this module.",
+      "notShown": "Two phis are never equal, whatever they have: `phiTypeEquals` always returns false."
+    },
+    "compiler/babel-plugin-react-compiler/src/HIR/visitors": {
+      "specs": ["Control", "Values"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 21 of 30 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Inference/AliasingEffects": {
+      "specs": ["Control", "Values", "Paths", "Hooks"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 4 of 6 random changes to this module.",
+      "notShown": "No property is about this module alone. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Inference/AnalyseFunctions": {
+      "specs": ["Functions", "Values"],
+      "shown": "What a function captures and changes reaches the component that calls it, or hands it to another function. In Node the components notice 8 of 14 random changes to this module.",
+      "notShown": "repros/bugs/compiler-maybe-shared-in-function.ts. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Inference/ControlDominators": {
+      "specs": ["Values"],
+      "shown": "A value that depends on a prop through a branch only changes with it. In Node the components notice 10 of 20 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Inference/DropManualMemoization": {
+      "specs": ["Hooks"],
+      "shown": "useMemo and useCallback become memo blocks that keep their result for the same props. In Node the components notice 19 of 30 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Inference/InferMutationAliasingEffects": {
+      "specs": ["Kinds", "Values", "Functions"],
+      "shown": "What a variable may be after two branches is the join of both, in any order, and a change of a frozen value is told as one: proved for any values, and the InferenceState of the source follows it for each four calls. A closure that changes a value, a push and a method call are seen as changes. In Node the components notice 15 of 30 random changes to this module.",
+      "notShown": "repros/bugs/compiler-maybe-shared-array.ts, compiler-maybe-shared-inside.ts, compiler-maybe-shared-in-function.ts, compiler-shown-other-array.ts, compiler-array-of-item.ts, compiler-array-from-callback.ts and compiler-part-from-function.ts: the components avoid them, and Kinds leaves out a change of what may be shown. An element shown in one branch and changed in the other, a part that is read from such a value, and the result of a hook.  More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Inference/InferMutationAliasingRanges": {
+      "specs": ["Aliasing", "Ranges", "Values"],
+      "shown": "A search along assignments, aliases and captures reaches each variable through which a change is seen (proved for any graph), and in 1728 programs of effects the range of each value covers each change that reaches it. In Node the components notice 23 of 30 random changes to this module.",
+      "notShown": "repros/bugs/compiler-nested-branch-alias.ts, compiler-part-or-whole.ts, compiler-part-from-function.ts and compiler-loop-later-alias.ts: the programs leave them out. The refinement from the pass to the proof is a check of programs, not a proof. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Inference/InferReactivePlaces": {
+      "specs": ["Control"],
+      "shown": "A value that depends on a prop through a branch or a call changes with it. In Node the components notice 15 of 30 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Inference/InlineImmediatelyInvokedFunctionExpressions": {
+      "specs": ["Control", "Functions"],
+      "shown": "A function that is called at once, with a return in a branch, gives the same value. In Node the components notice 20 of 30 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Optimization/ConstantPropagation": {
+      "specs": ["Functions", "SSA", "Passes", "Folds"],
+      "shown": "The function does the same after it, a version taken for a constant has that value, and 16 operators fold as in JavaScript. In Node the components notice 8 of 30 random changes to this module.",
+      "notShown": "Template literals, property loads, globals, updates and functions in functions."
+    },
+    "compiler/babel-plugin-react-compiler/src/Optimization/DeadCodeElimination": {
+      "specs": ["Passes"],
+      "shown": "The function does the same after it, for versions and for the variables of the printed code. In Node the components notice 19 of 30 random changes to this module.",
+      "notShown": "Destructuring, hooks in server output and context variables."
+    },
+    "compiler/babel-plugin-react-compiler/src/Optimization/OptimizeForSSR": {
+      "specs": ["Modes"],
+      "shown": "With `ssr` output a component renders the same first result, without effects, handlers and refs. In Node the components notice 20 of 24 random changes to this module.",
+      "notShown": "A state whose setter is read, and handlers that render calls (issues 37865 and 37951 of react/react)."
+    },
+    "compiler/babel-plugin-react-compiler/src/Optimization/OptimizePropsMethodCalls": {
+      "specs": ["Control", "Values", "Paths", "Hooks"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 2 of 2 random changes to this module.",
+      "notShown": "No property is about this module alone. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Optimization/OutlineFunctions": {
+      "specs": ["Values"],
+      "shown": "A function that reads a variable of the component stays in it. In Node the components notice 5 of 8 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Optimization/OutlineJsx": {
+      "specs": ["Modes"],
+      "shown": "With the option, elements of a callback move to a component of their own and render the same. In Node the components notice 22 of 30 random changes to this module.",
+      "notShown": "Other elements than the four of the spec."
+    },
+    "compiler/babel-plugin-react-compiler/src/Optimization/PruneMaybeThrows": {
+      "specs": ["Paths"],
+      "shown": "A read in a try block that may throw still reaches the catch. In Node the components notice 2 of 21 random changes to this module.",
+      "notShown": "repros/bugs/compiler-try-without-throw.ts and repros/undecided/compiler-try-invariant.ts. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/AlignMethodCallScopes": {
+      "specs": ["Control", "Values"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 14 of 22 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/AlignObjectMethodScopes": {
+      "specs": ["Values"],
+      "shown": "An object with a method renders the same. In Node the components notice 13 of 18 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/AlignReactiveScopesToBlockScopesHIR": {
+      "specs": ["Control", "Values"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 18 of 30 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/AssertScopeInstructionsWithinScope": {
+      "specs": ["Control", "Values", "Paths", "Hooks", "Functions"],
+      "shown": "It holds after the passes for each component of the specs, so none stops at it. In Node the components notice 3 of 6 random changes to this module.",
+      "notShown": "A graph that the check must refuse: no pass makes one for the components. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/AssertWellFormedBreakTargets": {
+      "specs": ["Control", "Values", "Paths", "Hooks", "Functions"],
+      "shown": "It holds after the passes for each component of the specs, so none stops at it. In Node the components notice 4 of 7 random changes to this module.",
+      "notShown": "A graph that the check must refuse: no pass makes one for the components. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/BuildReactiveFunction": {
+      "specs": ["Control"],
+      "shown": "Loops with `continue` and `break`, and a switch that falls through, render the same. In Node the components notice 19 of 30 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/CodegenReactiveFunction": {
+      "specs": ["Paths", "Control", "Values"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. Both branches of an `if` are printed. In Node the components notice 10 of 30 random changes to this module.",
+      "notShown": "repros/bugs/compiler-assignment-as-argument.ts and compiler-increment-after-read.ts. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/CollectReactiveIdentifiers": {
+      "specs": ["Control", "Values", "Paths", "Hooks"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 3 of 7 random changes to this module.",
+      "notShown": "No property is about this module alone. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/CollectReferencedGlobals": {
+      "specs": ["Functions"],
+      "shown": "A name that the compiler makes never hides a global that the component reads. In Node the components notice 4 of 10 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/ExtractScopeDeclarationsFromDestructuring": {
+      "specs": ["Values"],
+      "shown": "Names of one pattern that come from two scopes render the same. In Node the components notice 16 of 24 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/FlattenReactiveLoopsHIR": {
+      "specs": ["Hooks", "Control"],
+      "shown": "A value that a loop makes in each pass is not kept from the pass before. In Node the components notice 5 of 5 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/FlattenScopesWithHooksOrUseHIR": {
+      "specs": ["Hooks"],
+      "shown": "Compiled components call the same hooks in the same order with the same results. In Node the components notice 7 of 12 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/InferReactiveScopeVariables": {
+      "specs": ["Control", "Hooks"],
+      "shown": "Values that change together share a scope, and results stay the same for the same props. In Node the components notice 15 of 30 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/MemoizeFbtAndMacroOperandsInSameScope": {
+      "specs": ["Control", "Values", "Paths", "Hooks"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 6 of 23 random changes to this module.",
+      "notShown": "No property is about this module alone. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/MergeReactiveScopesThatInvalidateTogether": {
+      "specs": ["Control"],
+      "shown": "Scopes with other dependencies stay apart. In Node the components notice 24 of 30 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/PromoteUsedTemporaries": {
+      "specs": ["Control", "Values"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 12 of 30 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/PropagateEarlyReturns": {
+      "specs": ["Control"],
+      "shown": "A return in a scope gives the same result, and keeps it for the same props. In Node the components notice 20 of 25 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/PruneAlwaysInvalidatingScopes": {
+      "specs": ["Control", "Functions"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 11 of 19 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/PruneHoistedContexts": {
+      "specs": ["Control"],
+      "shown": "A closure sees the variable that it assigns. In Node the components notice 9 of 23 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/PruneNonEscapingScopes": {
+      "specs": ["Values"],
+      "shown": "An array that only the component sees gets no slot in the cache. In Node the components notice 23 of 30 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/PruneNonReactiveDependencies": {
+      "specs": ["Values"],
+      "shown": "A scope keeps the dependencies that change. In Node the components notice 7 of 17 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/PruneTemporaryLValues": {
+      "specs": ["Control", "Values"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 7 of 7 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/PruneUnusedLabels": {
+      "specs": ["Control"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 14 of 20 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/PruneUnusedScopes": {
+      "specs": ["Control"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 6 of 14 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/RenameVariables": {
+      "specs": ["Control", "Values", "Paths", "Hooks"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 24 of 28 random changes to this module.",
+      "notShown": "repros/bugs/compiler-loop-counter-t0.ts. No property is about this module alone. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/StabilizeBlockIds": {
+      "specs": ["Control", "Values", "Paths", "Hooks"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 5 of 12 random changes to this module.",
+      "notShown": "No property is about this module alone. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/visitors": {
+      "specs": ["Control", "Values", "Paths", "Hooks"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 15 of 30 random changes to this module.",
+      "notShown": "No property is about this module alone. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/SSA/EliminateRedundantPhi": {
+      "specs": ["SSA", "Passes", "Functions"],
+      "shown": "Reads keep their value, and each phi that is left has two different versions. In Node the components notice 18 of 27 random changes to this module.",
+      "notShown": "Functions in functions."
+    },
+    "compiler/babel-plugin-react-compiler/src/SSA/EnterSSA": {
+      "specs": ["SSA", "Passes"],
+      "shown": "Each read has the version that reaches it, each version has one assignment, and the function does the same, for 108 functions with branches, loops and loops in loops. In Node the components notice 27 of 30 random changes to this module.",
+      "notShown": "Functions in functions, context variables and hoisting. The functions come from specs/compiler/hir.ts and not from the parser."
+    },
+    "compiler/babel-plugin-react-compiler/src/SSA/RewriteInstructionKindsBasedOnReassignment": {
+      "specs": ["Control", "Values", "Paths", "Hooks"],
+      "shown": "The components of the specs render the same as without the compiler, for each two props after each other, and leave earlier results alone. In Node the components notice 6 of 13 random changes to this module.",
+      "notShown": "No property is about this module alone. More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Transform/NameAnonymousFunctions": {
+      "specs": ["Modes"],
+      "shown": "With the option, functions get names that say where they are, and render the same. In Node the components notice 18 of 30 random changes to this module.",
+      "notShown": "Nothing that we know of."
+    },
+    "compiler/babel-plugin-react-compiler/src/TypeInference/InferTypes": {
+      "specs": ["Hooks"],
+      "shown": "Hooks, refs and state are known by their types. In Node the components notice 15 of 30 random changes to this module.",
+      "notShown": "More than 46 small components, and whether a value is memoized at all. `node specs/compiler/fuzz.ts <seed> <seconds>` renders 98 components, 1815 of a grammar and random ones in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Utils/ComponentDeclaration": {
+      "specs": ["Lint"],
+      "shown": "A component or hook with the syntax of Flow is known as one by its mark.",
+      "notShown": "Nothing that we know of."
+    },
+    "compiler/babel-plugin-react-compiler/src/Utils/DisjointSet": {
+      "specs": ["DisjointSet"],
+      "shown": "Every two unions, and four unions of pairs, make a partition: find, canonicalize and buildSets agree, and two items share a set only when unions join them. In Node the components notice 13 of 23 random changes to this module.",
+      "notShown": "map, forEach, and the order of the sets."
+    },
+    "compiler/babel-plugin-react-compiler/src/Utils/HookDeclaration": {
+      "specs": ["Lint"],
+      "shown": "A component or hook with the syntax of Flow is known as one by its mark.",
+      "notShown": "Nothing that we know of."
+    },
+    "compiler/babel-plugin-react-compiler/src/Utils/Keyword": {
+      "specs": ["Helpers"],
+      "shown": "A word is reserved when Babel takes no variable with that name in strict code.",
+      "notShown": "`await` and `yield`, which its comment leaves out."
+    },
+    "compiler/babel-plugin-react-compiler/src/Utils/Result": {
+      "specs": ["Helpers"],
+      "shown": "Each method runs the function for its own case only.",
+      "notShown": "expect and expectErr."
+    },
+    "compiler/babel-plugin-react-compiler/src/Utils/Stack": {
+      "specs": ["Helpers"],
+      "shown": "A stack of three has what was pushed and not popped, and leaves the old stack alone. In Node the components notice 2 of 6 random changes to this module.",
+      "notShown": "Longer stacks."
+    },
+    "compiler/babel-plugin-react-compiler/src/Utils/utils": {
+      "specs": ["Helpers"],
+      "shown": "The functions on sets agree with bits, for all sets of three items. In Node the components notice 21 of 25 random changes to this module.",
+      "notShown": "The two functions that fill a map, and hasNode."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateContextVariableLValues": {
+      "specs": ["Control"],
+      "shown": "It takes each component of the specs, also those whose closures assign a variable. In Node the components notice 6 of 20 random changes to this module.",
+      "notShown": "That it reports a variable that some instructions take for one of a closure and others not."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateExhaustiveDependencies": {
+      "specs": ["ValidationPairs"],
+      "shown": "It reports a dependency of useMemo that is missing or that nothing reads, for 2 values and 4 lists, and not the same component done right. A copy without this module is caught. In Node the components notice 15 of 30 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateHooksUsage": {
+      "specs": ["Validation"],
+      "shown": "It reports a hook in a branch, a handler or an effect, and not the same component done right. A copy without this module is caught. In Node the components notice 12 of 30 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateLocalsNotReassignedAfterRender": {
+      "specs": ["Validation"],
+      "shown": "It reports a local that a handler or an effect assigns, and not the same component done right. A copy without this module is caught. In Node the components notice 11 of 27 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateNoCapitalizedCalls": {
+      "specs": ["ValidationPairs"],
+      "shown": "It reports a call of a function with a capital, and not the same component done right. A copy without this module is caught. In Node the components notice 6 of 9 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateNoDerivedComputationsInEffects": {
+      "specs": ["ValidationPairs"],
+      "shown": "It reports an effect that only sets a state from props, and not the same component done right. A copy without this module is caught. In Node the components notice 24 of 30 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateNoDerivedComputationsInEffects_exp": {
+      "specs": ["ValidationPairs"],
+      "shown": "It reports a state that an effect only derives, with the option of the lint rule, and not the same component done right. A copy without this module is caught. In Node the components notice 13 of 30 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateNoFreezingKnownMutableFunctions": {
+      "specs": ["ValidationPairs"],
+      "shown": "It reports a function that changes a local Map as a prop, and not the same component done right. A copy without this module is caught. In Node the components notice 4 of 7 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateNoJSXInTryStatement": {
+      "specs": ["ValidationPairs"],
+      "shown": "It reports an element in a try, and not the same component done right. A copy without this module is caught. In Node the components notice 7 of 7 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateNoRefAccessInRender": {
+      "specs": ["Validation"],
+      "shown": "It reports a ref that a render reads or writes, also through a function that it calls, and not the same component done right. A copy without this module is caught. In Node the components notice 13 of 30 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateNoSetStateInEffects": {
+      "specs": ["Validation"],
+      "shown": "It reports an effect that sets a state at once, and not the same component done right. A copy without this module is caught. In Node the components notice 5 of 30 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateNoSetStateInRender": {
+      "specs": ["Validation"],
+      "shown": "It reports a state that each render sets, and not the same component done right. A copy without this module is caught. In Node the components notice 3 of 6 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidatePreservedManualMemoization": {
+      "specs": ["ValidationPairs"],
+      "shown": "It reports a useMemo that the compiler can't keep, and not the same component done right. A copy without this module is caught. In Node the components notice 14 of 30 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateStaticComponents": {
+      "specs": ["ValidationPairs"],
+      "shown": "It reports a component that a render makes, and not the same component done right. A copy without this module is caught. In Node the components notice 6 of 8 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateUseMemo": {
+      "specs": ["ValidationPairs"],
+      "shown": "It reports a useMemo with a parameter, a promise or no value, and not the same component done right. A copy without this module is caught. In Node the components notice 17 of 27 random changes to this module.",
+      "notShown": "Other forms of the same mistake, the message and its place. `specs/compiler/fuzz.ts` checks 129 components in Node."
+    },
+    "compiler/eslint-plugin-react-compiler/src/rules/ReactCompilerRule": {
+      "specs": ["Lint"],
+      "shown": "The older plugin reports the same mistakes as eslint-plugin-react-hooks.",
+      "notShown": "Its other rules."
+    },
+    "compiler/eslint-plugin-react-compiler/src/shared/RunReactCompiler": {
+      "specs": ["Lint"],
+      "shown": "The rules of one file share a run, and a changed text starts another.",
+      "notShown": "The cache of more than ten files."
+    },
+    "compiler/make-read-only-util/src/makeReadOnly": {
+      "specs": ["ReadOnly"],
+      "shown": "It reports each write at once, and each property deleted, replaced or added at the next call, and nothing else. Reads give the last value.",
+      "notShown": "Accessors, refs and frozen objects, which it skips."
+    },
+    "compiler/react-compiler-runtime/src/index": {
+      "specs": ["HookGuard", "Runtime"],
+      "shown": "With the dispatcher of React before 19, a hook works only where the compiler saw a hook, and the dispatcher comes back at the end. $reset empties the cache, and $structuralCheck reports the path of each difference up to two levels.",
+      "notShown": "The guards with React 19, whose internals have another shape (https://github.com/react/react/issues/38188), useRenderCounter, and c without the one of React."
+    },
+    "eslint-plugin-react-hooks/src/code-path-analysis/assert": {
+      "specs": ["RulesOfHooks"],
+      "shown": "The paths that RulesOfHooks counts fit the ways through 4608 functions, with try, finally, labels and each kind of loop.",
+      "notShown": "Optional chains, default parameters, and nested loops. A return through `finally` shares a segment with a throw: repros/bugs/compiler-hook-after-finally.ts."
+    },
+    "eslint-plugin-react-hooks/src/code-path-analysis/code-path": {
+      "specs": ["RulesOfHooks"],
+      "shown": "The paths that RulesOfHooks counts fit the ways through 4608 functions, with try, finally, labels and each kind of loop.",
+      "notShown": "Optional chains, default parameters, and nested loops. A return through `finally` shares a segment with a throw: repros/bugs/compiler-hook-after-finally.ts."
+    },
+    "eslint-plugin-react-hooks/src/code-path-analysis/code-path-analyzer": {
+      "specs": ["RulesOfHooks"],
+      "shown": "The paths that RulesOfHooks counts fit the ways through 4608 functions, with try, finally, labels and each kind of loop.",
+      "notShown": "Optional chains, default parameters, and nested loops. A return through `finally` shares a segment with a throw: repros/bugs/compiler-hook-after-finally.ts."
+    },
+    "eslint-plugin-react-hooks/src/code-path-analysis/code-path-segment": {
+      "specs": ["RulesOfHooks"],
+      "shown": "The paths that RulesOfHooks counts fit the ways through 4608 functions, with try, finally, labels and each kind of loop.",
+      "notShown": "Optional chains, default parameters, and nested loops. A return through `finally` shares a segment with a throw: repros/bugs/compiler-hook-after-finally.ts."
+    },
+    "eslint-plugin-react-hooks/src/code-path-analysis/code-path-state": {
+      "specs": ["RulesOfHooks"],
+      "shown": "The paths that RulesOfHooks counts fit the ways through 4608 functions, with try, finally, labels and each kind of loop.",
+      "notShown": "Optional chains, default parameters, and nested loops. A return through `finally` shares a segment with a throw: repros/bugs/compiler-hook-after-finally.ts."
+    },
+    "eslint-plugin-react-hooks/src/code-path-analysis/fork-context": {
+      "specs": ["RulesOfHooks"],
+      "shown": "The paths that RulesOfHooks counts fit the ways through 4608 functions, with try, finally, labels and each kind of loop.",
+      "notShown": "Optional chains, default parameters, and nested loops. A return through `finally` shares a segment with a throw: repros/bugs/compiler-hook-after-finally.ts."
+    },
+    "eslint-plugin-react-hooks/src/code-path-analysis/id-generator": {
+      "specs": ["RulesOfHooks"],
+      "shown": "The paths that RulesOfHooks counts fit the ways through 4608 functions, with try, finally, labels and each kind of loop.",
+      "notShown": "Optional chains, default parameters, and nested loops. A return through `finally` shares a segment with a throw: repros/bugs/compiler-hook-after-finally.ts."
+    },
+    "eslint-plugin-react-hooks/src/rules/ExhaustiveDeps": {
+      "specs": ["ExhaustiveDeps"],
+      "shown": "For 26 callbacks and lists of up to two dependencies it reports each list with which the callback would be stale, and takes the list that it suggests.",
+      "notShown": "Effects, functions of the component that are not memoized, options and the text of messages. The scopes come from host/eslint-scope.js, which gives the same as eslint-scope 8 for 32 functions."
+    },
+    "eslint-plugin-react-hooks/src/rules/RulesOfHooks": {
+      "specs": ["RulesOfHooks"],
+      "shown": "For 4608 components with a branch, a loop, a switch, a label, a try or a conditional expression, it reports a hook when a render that ends does not call it exactly once. It is stricter for a hook in a do loop or after a try.",
+      "notShown": "Hooks after a return in try with finally, and after a for loop whose pass always leaves: repros/bugs/compiler-hook-after-finally.ts and compiler-hook-after-one-pass.ts. Optional chains, names, callbacks, classes, use and useEffectEvent. ESLint itself does not run: the check visits the tree."
+    },
+    "eslint-plugin-react-hooks/src/shared/ReactCompiler": {
+      "specs": ["Lint"],
+      "shown": "Each rule reports the mistakes of its own category, once and at their place, and none that a comment allows.",
+      "notShown": "That a file with only memo or forwardRef components is skipped (issue 35910 of react/react)."
+    },
+    "eslint-plugin-react-hooks/src/shared/RunReactCompiler": {
+      "specs": ["Lint"],
+      "shown": "The rules of one file share a run, and a changed text or option starts another.",
+      "notShown": "The cache of more than ten files: `LRUCache.get` overwrites an entry (pull request 38437 of react/react), which only costs time."
+    },
+    "eslint-plugin-react-hooks/src/shared/Utils": {
+      "specs": ["Lint"],
+      "shown": "The pattern for more effect hooks comes from the settings when it is a string, and only then.",
+      "notShown": "Nothing that we know of."
+    }
+  },
+  "blocked": {
+    "compiler/babel-plugin-react-compiler-rust/src/*": "Calls the Rust port, a native module. tla-ts runs JavaScript only.",
+    "compiler/babel-plugin-react-compiler/src/Babel/RunReactCompilerBabelPlugin": "Hands a text to @babel/core, for tests and tools. Lint and Entry run the plugin that it calls.",
+    "compiler/babel-plugin-react-compiler/src/Entrypoint/index": "Only exports other modules, without behavior of its own.",
+    "compiler/babel-plugin-react-compiler/src/Flood/FlowTypes": "Types only.",
+    "compiler/babel-plugin-react-compiler/src/Flood/TypeErrors": "Runs only when `flowTypeProvider` gives types that Flow itself computes.",
+    "compiler/babel-plugin-react-compiler/src/Flood/TypeUtils": "Runs only when `flowTypeProvider` gives types that Flow itself computes.",
+    "compiler/babel-plugin-react-compiler/src/Flood/Types": "Runs only when `flowTypeProvider` gives types that Flow itself computes.",
+    "compiler/babel-plugin-react-compiler/src/HIR/DebugPrintHIR": "Prints the program for people who debug the compiler. No pass reads it but in messages.",
+    "compiler/babel-plugin-react-compiler/src/HIR/DebugPrintReactiveFunction": "Prints the program for people who debug the compiler. No pass reads it but in messages.",
+    "compiler/babel-plugin-react-compiler/src/HIR/PrintHIR": "Prints the program for people who debug the compiler. No pass reads it but in messages.",
+    "compiler/babel-plugin-react-compiler/src/HIR/index": "Only exports other modules, without behavior of its own.",
+    "compiler/babel-plugin-react-compiler/src/Inference/index": "Only exports other modules, without behavior of its own.",
+    "compiler/babel-plugin-react-compiler/src/Optimization/index": "Only exports other modules, without behavior of its own.",
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/PrintReactiveFunction": "Prints the program for people who debug the compiler. No pass reads it but in messages.",
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/PruneAllReactiveScopes": "Nothing calls it.",
+    "compiler/babel-plugin-react-compiler/src/ReactiveScopes/index": "Only exports other modules, without behavior of its own.",
+    "compiler/babel-plugin-react-compiler/src/SSA/index": "Only exports other modules, without behavior of its own.",
+    "compiler/babel-plugin-react-compiler/src/Transform/index": "Only exports other modules, without behavior of its own.",
+    "compiler/babel-plugin-react-compiler/src/TypeInference/index": "Only exports other modules, without behavior of its own.",
+    "compiler/babel-plugin-react-compiler/src/Utils/RuntimeDiagnosticConstants": "One enum of numbers, without behavior.",
+    "compiler/babel-plugin-react-compiler/src/Utils/TestUtils": "Reads the options in a comment of a test.",
+    "compiler/babel-plugin-react-compiler/src/Utils/todo": "Nothing imports it.",
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateNoImpureFunctionsInRender": "Nothing imports it. InferMutationAliasingEffects reads its option, and Validation checks that.",
+    "compiler/babel-plugin-react-compiler/src/Validation/ValidateSourceLocations": "Its comment says that it is only for unit tests.",
+    "compiler/babel-plugin-react-compiler/src/Validation/index": "Only exports other modules, without behavior of its own.",
+    "compiler/babel-plugin-react-compiler/src/index": "Only exports other modules, without behavior of its own.",
+    "compiler/eslint-plugin-react-compiler/src/index": "Only lists the rules.",
+    "compiler/react-compiler-healthcheck/src/*": "A command that reads the files of a project.",
+    "compiler/react-compiler-healthcheck/src/checks/*": "A command that reads the files of a project.",
+    "compiler/react-mcp-server/src/compiler/index": "A server around the npm registry, Algolia and a browser. No logic of its own to check.",
+    "compiler/react-mcp-server/src/index": "A server around the npm registry, Algolia and a browser. No logic of its own to check.",
+    "compiler/react-mcp-server/src/tools/*": "A server around the npm registry, Algolia and a browser. No logic of its own to check.",
+    "compiler/react-mcp-server/src/types/algolia": "A server around the npm registry, Algolia and a browser. No logic of its own to check.",
+    "compiler/react-mcp-server/src/utils/*": "A server around the npm registry, Algolia and a browser. No logic of its own to check.",
+    "compiler/snap/src/*": "The test runner of the compiler: it reads files and starts workers.",
+    "compiler/snap/src/sprout/*": "The test runner of the compiler: it reads files and starts workers.",
+    "eslint-plugin-react-hooks/src/index": "Only lists the rules."
+  },
+  "bugs": [
+    {
+      "title": "`count += value` on a captured variable of a memoized function throws a ReferenceError",
+      "module": "compiler/babel-plugin-react-compiler/src/HIR/PropagateScopeDependenciesHIR",
+      "repro": "repros/bugs/compiler-compound-assignment-captured.ts"
+    },
+    {
+      "title": "An optional read whose result is not used throws a ReferenceError",
+      "module": "compiler/babel-plugin-react-compiler/src/HIR/CollectOptionalChainDependencies",
+      "repro": "repros/bugs/compiler-unused-optional-read.ts"
+    },
+    {
+      "title": "A loop variable named `t0` next to destructured props makes an endless loop",
+      "module": "compiler/babel-plugin-react-compiler/src/ReactiveScopes/RenameVariables",
+      "repro": "repros/bugs/compiler-loop-counter-t0.ts"
+    },
+    {
+      "title": "A push into an array that may be a prop runs in each render on the memoized array",
+      "module": "compiler/babel-plugin-react-compiler/src/Inference/InferMutationAliasingEffects",
+      "repro": "repros/bugs/compiler-maybe-shared-array.ts"
+    },
+    {
+      "title": "A change through a variable that nested branches assigned is not seen, so a memoized array is changed in each render",
+      "module": "compiler/babel-plugin-react-compiler/src/Inference/InferMutationAliasingRanges",
+      "repro": "repros/bugs/compiler-nested-branch-alias.ts"
+    },
+    {
+      "title": "An assignment in a branch of a loop keeps a stale value when only the value before the loop changes",
+      "module": "compiler/babel-plugin-react-compiler/src/HIR/PropagateScopeDependenciesHIR",
+      "repro": "repros/bugs/compiler-loop-continue-stale.ts"
+    },
+    {
+      "title": "Everything after a `try` that cannot throw is dropped when its `catch` has a branch",
+      "module": "compiler/babel-plugin-react-compiler/src/Optimization/PruneMaybeThrows",
+      "repro": "repros/bugs/compiler-try-without-throw.ts"
+    },
+    {
+      "title": "An assignment as an argument throws a ReferenceError",
+      "module": "compiler/babel-plugin-react-compiler/src/ReactiveScopes/CodegenReactiveFunction",
+      "repro": "repros/bugs/compiler-assignment-as-argument.ts"
+    },
+    {
+      "title": "`tail.next = tail = item` loses the first value of `tail`",
+      "module": "compiler/babel-plugin-react-compiler/src/HIR/BuildHIR",
+      "repro": "repros/bugs/compiler-chained-assignment-tail.ts"
+    },
+    {
+      "title": "A prop read before `next++` in the same element gets the value after it",
+      "module": "compiler/babel-plugin-react-compiler/src/ReactiveScopes/CodegenReactiveFunction",
+      "repro": "repros/bugs/compiler-increment-after-read.ts"
+    },
+    {
+      "title": "A value that a loop aliases after it changes keeps an old memoized copy",
+      "module": "compiler/babel-plugin-react-compiler/src/Inference/InferMutationAliasingRanges",
+      "repro": "repros/bugs/compiler-loop-later-alias.ts"
+    },
+    {
+      "title": "A change of a value that may be a part or the whole is not seen",
+      "module": "compiler/babel-plugin-react-compiler/src/Inference/InferMutationAliasingRanges",
+      "repro": "repros/bugs/compiler-part-or-whole.ts"
+    },
+    {
+      "title": "An unused read of a captured variable after an early return throws a ReferenceError",
+      "module": "compiler/babel-plugin-react-compiler/src/HIR/PropagateScopeDependenciesHIR",
+      "repro": "repros/bugs/compiler-unused-captured-read.ts"
+    },
+    {
+      "title": "rules-of-hooks misses a hook after a return in `try` with `finally`",
+      "module": "eslint-plugin-react-hooks/src/rules/RulesOfHooks",
+      "repro": "repros/bugs/compiler-hook-after-finally.ts"
+    },
+    {
+      "title": "rules-of-hooks misses a hook after a `for` loop whose first pass always leaves",
+      "module": "eslint-plugin-react-hooks/src/rules/RulesOfHooks",
+      "repro": "repros/bugs/compiler-hook-after-one-pass.ts"
+    },
+    {
+      "title": "A change inside of a value that may be a prop is lost, so a memoized array grows in each render",
+      "module": "compiler/babel-plugin-react-compiler/src/Inference/InferMutationAliasingEffects",
+      "repro": "repros/bugs/compiler-maybe-shared-inside.ts"
+    },
+    {
+      "title": "A function that changes an array that may be a prop counts as one that changes nothing",
+      "module": "compiler/babel-plugin-react-compiler/src/Inference/InferMutationAliasingEffects",
+      "repro": "repros/bugs/compiler-maybe-shared-in-function.ts"
+    },
+    {
+      "title": "Showing one of two arrays drops a later change of the other",
+      "module": "compiler/babel-plugin-react-compiler/src/Inference/InferMutationAliasingEffects",
+      "repro": "repros/bugs/compiler-shown-other-array.ts"
+    },
+    {
+      "title": "A gated component that a function above it reads throws as the module loads",
+      "module": "compiler/babel-plugin-react-compiler/src/Entrypoint/Gating",
+      "repro": "repros/bugs/compiler-gating-hoisted-call.ts"
+    },
+    {
+      "title": "A change of an item of `Array.of` is not seen",
+      "module": "compiler/babel-plugin-react-compiler/src/HIR/Globals",
+      "repro": "repros/bugs/compiler-array-of-item.ts"
+    },
+    {
+      "title": "A change that the function of `Array.from` makes is not seen",
+      "module": "compiler/babel-plugin-react-compiler/src/HIR/Globals",
+      "repro": "repros/bugs/compiler-array-from-callback.ts"
+    },
+    {
+      "title": "A change of a part that a local function returns is not seen",
+      "module": "compiler/babel-plugin-react-compiler/src/Inference/InferMutationAliasingRanges",
+      "repro": "repros/bugs/compiler-part-from-function.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "`query.page++` joins strings when the value is a string",
+      "module": "compiler/babel-plugin-react-compiler/src/HIR/BuildHIR",
+      "repro": "repros/undecided/compiler-increment-property-string.ts"
+    },
+    {
+      "title": "The compiler reads what the initializer of `useState` reads in each render",
+      "module": "compiler/babel-plugin-react-compiler/src/HIR/CollectHoistablePropertyLoads",
+      "repro": "repros/undecided/compiler-state-initializer-read.ts"
+    },
+    {
+      "title": "A valid `try` stops at an internal invariant",
+      "module": "compiler/babel-plugin-react-compiler/src/Optimization/PruneMaybeThrows",
+      "repro": "repros/undecided/compiler-try-invariant.ts"
+    },
+    {
+      "title": "Two returns under constant conditions stop at an internal invariant",
+      "module": "compiler/babel-plugin-react-compiler/src/SSA/EliminateRedundantPhi",
+      "repro": "repros/undecided/compiler-phi-invariant.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "Strings of a .cfg constant stop a refinement with an error about a character",
+      "repro": "repros/gaps/compiler-cfg-string.tla.ts",
+      "workaround": "Numbers in the .cfg, and a map from the names in the check."
+    },
+    {
+      "title": "A function that is called by a computed name only cannot run",
+      "repro": "repros/gaps/compiler-computed-method.tla.ts",
+      "workaround": "Call it by its name."
+    },
+    {
+      "title": "`localeCompare` with a word that is not in the text of the program stops the check",
+      "repro": "repros/gaps/compiler-locale-compare.tla.ts",
+      "workaround": "A `localeCompare` of the spec, for small letters."
+    },
+    {
+      "title": "A constant that the .cfg gives by a definition of the module is not found when a check refines the module",
+      "repro": "repros/gaps/compiler-cfg-definition.tla.ts",
+      "workaround": "A BOOLEAN constant that the module reads."
+    }
+  ]
+}
