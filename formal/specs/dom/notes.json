@@ -1,0 +1,566 @@
+{
+  "modules": {
+    "react-dom-bindings/src/client/CSSPropertyOperations": {
+      "specs": ["Props"],
+      "shown": "After an update the inline style equals that of a fresh render, for styles that gain, lose and change properties.",
+      "notShown": "Shorthands next to their longhands, custom properties, and how a browser reads the values: the style of the model keeps what it is given."
+    },
+    "react-dom-bindings/src/client/CSSShorthandProperty": {
+      "specs": ["DevTexts"],
+      "shown": "In development an update of `style` is told of whenever it leaves another style than a fresh render, for all pairs of 27 styles of `border`, `borderColor` and `borderTopColor`.",
+      "notShown": "The rest of the table. Next to Chromium 159, WebKit 27.2 and Firefox 159 it lacks only new properties, such as `animationRange` and `textBox`, and longhands that are new in old ones."
+    },
+    "react-dom-bindings/src/client/DOMPropertyOperations": {
+      "specs": ["Props"],
+      "shown": "Attributes of elements and properties of custom elements are after an update those of a fresh render.",
+      "notShown": "A class, id, title or lang that a custom element loses, which becomes the text \"undefined\": a bug."
+    },
+    "react-dom-bindings/src/client/ReactDOMComponent": {
+      "specs": [
+        "Props",
+        "Markup",
+        "Namespace",
+        "HydratedAttributes",
+        "DevHydratedAttributes",
+        "DevControls"
+      ],
+      "shown": "For 9 tags and all pairs of 12 prop sets, an update gives the element of a fresh render, and the same props change nothing. Hydration of 17 trees takes the nodes of the server, and wrong markup ends as the tree of the client. For all pairs of 16 sets of attributes, those of the server stay in hydration, a later render writes what it changes, and development tells of a difference exactly when there is one, with a diff of the attributes that differ and their two values.",
+      "notShown": "A class, id, title or lang that a custom element loses, which is a bug. `defaultValue` of custom elements, for which development tells of a difference that is none (known: #38940). A text next to an attribute that differs, which the diff marks too, is a bug. The diff of a tree: the area of the commit has it."
+    },
+    "react-dom-bindings/src/client/ReactDOMComponentTree": {
+      "specs": ["Dispatch", "Hydration", "Hoistables"],
+      "shown": "Events find the component of each node, of portals, of text, and of server markup before its hydration.",
+      "notShown": "The markers of handles from `createEventHandle`, which is off in the canary."
+    },
+    "react-dom-bindings/src/client/ReactDOMContainer": {
+      "specs": ["Root"],
+      "shown": "A container takes one root after the other.",
+      "notShown": "The error for something that is no container."
+    },
+    "react-dom-bindings/src/client/ReactDOMInput": {
+      "specs": ["Controlled", "ControlledRuns", "Uncontrolled", "Radio", "RadioGroups", "Props"],
+      "shown": "Text fields and checkboxes show the state after every edit, answer and update, a default shows until the first edit and after a reset, and one button of a radio group is checked at most. A text field does so with four transitions that wait at once, and a group when any of its three buttons come or go together.",
+      "notShown": "`type=\"number\"` and dates, whose text a browser may change while the user types. Fields of a form that an action resets, which is a bug. With more than two transitions in a run React finishes its work after each event: all its moments with four would take hours, and what one leaves behind shows with two."
+    },
+    "react-dom-bindings/src/client/ReactDOMOption": {
+      "specs": ["Selects"],
+      "shown": "Options keep their values while they come, go and move.",
+      "notShown": "Options with other children than text, which only warn."
+    },
+    "react-dom-bindings/src/client/ReactDOMSelect": {
+      "specs": ["Controlled", "Uncontrolled", "Selects"],
+      "shown": "With one value or many, a controlled select shows after every update what a fresh one shows, and refuses a choice of the user that the state does not take.",
+      "notShown": "`defaultValue` when `multiple` changes, disabled options, and the reset by a form action, which is a bug."
+    },
+    "react-dom-bindings/src/client/ReactDOMSelection": {
+      "specs": ["Offsets"],
+      "shown": "The offsets of a selection in editable content lead back to its two points.",
+      "notShown": "Selections that end inside nodes React does not have, and iframes."
+    },
+    "react-dom-bindings/src/client/ReactDOMSrcObject": {
+      "specs": ["Values"],
+      "shown": "The URL of an object is revoked once, when the element has begun to load it or failed.",
+      "notShown": "Where React calls it: `srcObject` is off in the canary."
+    },
+    "react-dom-bindings/src/client/ReactDOMTextarea": {
+      "specs": ["Controlled", "Uncontrolled"],
+      "shown": "The same as a text input: state or default show after every edit, update and reset.",
+      "notShown": "Children as a default, which are deprecated."
+    },
+    "react-dom-bindings/src/client/ReactDOMUpdatePriority": {
+      "specs": ["Values", "Names"],
+      "shown": "A priority holds as long as its call, also when it throws, and wins over that of the event.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/client/ReactFiberConfigDOM": {
+      "specs": [
+        "ViewTransition",
+        "ViewTransitionRuns",
+        "ViewTransitionEvents",
+        "ViewTransitionClasses",
+        "ViewTransitionWait",
+        "Stylesheets",
+        "Hoistables",
+        "Singleton",
+        "Preloads",
+        "Markup",
+        "DocumentMarkup",
+        "Hydration",
+        "Focus",
+        "FragmentRef",
+        "FragmentFocus",
+        "FragmentPlace",
+        "FragmentDispatch",
+        "Namespace",
+        "Props"
+      ],
+      "shown": "A transition shows its content when the files of its stylesheets have come. The stylesheets stay in groups of their precedence and never go or double, scripts, styles and preloads come once for any number of components and calls, and a title or meta goes with its component. The document keeps its <html>, <head> and <body> and what other scripts put there. Transitions of <ViewTransition> run one after the other, an urgent update waits for none, each boundary has the callback that react.dev names for it and its end, and no name or style is left, in runs of up to four transitions. Each element has the class for the kind of change and the types in both pictures of the browser. A boundary animates when it is in the window on one side of the change, and a pair on both. After the page has changed the animation begins when new fonts and the images in the window have loaded, or after 500 ms, and layout effects run then. Hydration of a document takes each tag of its <head> once, also next to one of an extension, and finds its nodes behind the markers of Suspense and Activity. The listeners and observers of a fragment ref follow its children, also when an <Activity> hides them, and `focus`, `focusLast` and `blur` find the right node in all lists of up to 2 of 7 kinds of children. `getClientRects`, `compareDocumentPosition` and `scrollIntoView` tell where the children are, or for none where they would be, and `dispatchEvent` calls the listeners and parents that an element in its place would.",
+      "notShown": "The styles for an inline element with a block in it, which stay after a view transition (known: #38452). Names that move from one boundary to another, boundaries that enter inside of a <Suspense> without effects, and those with an <Activity> in them: three bugs. Children of a fragment ref that come or move while they are hidden (known: #38841). An empty fragment ref next to its own parent (known: #37821), after an update (known: #37610), with a listener that goes during the event (known: #37600), and two bugs: a text in an element that scrolls, and a node outside of the document. `scrollIntoView(false)` without children or siblings, and a pair whose new side is outside of the window: undecided. `share=\"none\"`, for which one side still enters, is a bug. Boundaries that are partly in the window, scroll in two directions, clip or have a transform, since the layout of the model is a list of lines. A pending navigation, for which the model has no Navigation API with view transitions, and the wait for the bytes of many images, which goes by a guess of the bandwidth. New fonts in Chromium and Firefox, for which React does not wait, are a bug, and the 800 ms that React waits for any image before the page changes are undecided. Gestures, which only the experimental build has. Resources in a shadow root, `clearContainerSparingly`, and the markers of streaming boundaries that still wait. A stylesheet of `preinit`, which is not awaited, is a bug."
+    },
+    "react-dom-bindings/src/client/ReactInputSelection": {
+      "specs": ["Focus", "Offsets"],
+      "shown": "The focused field keeps the focus when its parent moves in a commit, and no focus event tells the app.",
+      "notShown": "The place of the caret: the model of the DOM keeps it with the field, as browsers do."
+    },
+    "react-dom-bindings/src/client/ToStringValue": {
+      "specs": ["Names", "Props", "DevTexts"],
+      "shown": "What a field makes of each kind of value. In development a value that throws is told with the name of the prop.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/client/escapeSelectorAttributeValueInsideDoubleQuotes": {
+      "specs": ["Names", "Preloads"],
+      "shown": "A selector with the escaped value finds that value and no other.",
+      "notShown": "The parser of selectors of a browser: the model has its own."
+    },
+    "react-dom-bindings/src/client/estimateBandwidth": {
+      "specs": ["Values"],
+      "shown": "Resources at one rate give that rate, two at the same time the sum, and dynamic or cached ones do not count.",
+      "notShown": "Rates that change, and resources that overlap in a chain."
+    },
+    "react-dom-bindings/src/client/getActiveElement": {
+      "specs": ["Focus", "SelectEvent"],
+      "shown": "The focused element of the document.",
+      "notShown": "Documents that throw, and iframes."
+    },
+    "react-dom-bindings/src/client/getNodeForCharacterOffset": {
+      "specs": ["Offsets"],
+      "shown": "Leads from an offset to the place in the text it came from.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/client/inputValueTracking": {
+      "specs": ["Controlled", "Uncontrolled", "Radio"],
+      "shown": "`onChange` is called once for each edit and never for a value that React sets.",
+      "notShown": "The same edit again after a reset of the form, for which `onChange` is not called: a bug."
+    },
+    "react-dom-bindings/src/client/setTextContent": {
+      "specs": ["Props", "Markup"],
+      "shown": "Text children replace each other and other children.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/client/validateDOMNesting": {
+      "specs": ["DevNesting"],
+      "shown": "In development an element in a place where the HTML parser would move or drop it is told, and no other: for 23 elements in 27 places against the parser of jsdom, for 16 in 19 places in and around <select>, SVG and tables, and for 18 in 6 places of a whole document, both against Chromium 159, WebKit 27.2 and Firefox 159.",
+      "notShown": "<caption>, <col> and <colgroup> outside of a table, <li>, <dd> and <dt> in a <p>, and <option>, <optgroup>, <hr>, <select> and <input> deeper in a <select>, which have no warning: bugs. HTML in an <svg> (known: #11013). <rt> and <rp> outside of <ruby>, and <td>, <tr> and a second <a> in an <svg>, which React tells of though the parser keeps them: no page needs these. <math>, which the parser treats as SVG."
+    },
+    "react-dom-bindings/src/events/CurrentReplayingEvent": {
+      "specs": ["Hydration"],
+      "shown": "An `onMouseEnter` that comes after hydration counts as a replay.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/events/DOMEventProperties": {
+      "specs": ["Dispatch", "Names"],
+      "shown": "The events of the specs have their React names, and the priorities of the discrete ones render at once.",
+      "notShown": "The rest of the table."
+    },
+    "react-dom-bindings/src/events/DOMPluginEventSystem": {
+      "specs": ["Dispatch", "EnterLeave", "Root"],
+      "shown": "Through portals and nested roots each handler is called once, first the capturing ones from the root to the target, then the others back, and none after `stopPropagation`. Enter and leave stay nested. A container listens once, whatever roots it has had.",
+      "notShown": "Handlers that throw, passive listeners, `createEventHandle`, comments as containers, and `onChange` in nested roots."
+    },
+    "react-dom-bindings/src/events/EventListener": {
+      "specs": ["Dispatch", "Root"],
+      "shown": "React adds each listener once.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/events/EventRegistry": {
+      "specs": ["Dispatch"],
+      "shown": "The handlers of the specs reach their native events.",
+      "notShown": "The check for names that are registered twice, which only the development build has."
+    },
+    "react-dom-bindings/src/events/EventSystemFlags": {
+      "specs": ["Dispatch"],
+      "shown": "Capture, bubble and events that do not bubble are told apart.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/events/FallbackCompositionState": {
+      "specs": ["Values"],
+      "shown": "It finds the text that a composition put in, and none for a letter that it removed.",
+      "notShown": "Compositions that replace a selection."
+    },
+    "react-dom-bindings/src/events/ReactDOMControlledComponent": {
+      "specs": ["Controlled", "Radio"],
+      "shown": "After an event a field shows the state again, whether the state took the edit, will take it in a transition, or ignores it.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/events/ReactDOMEventListener": {
+      "specs": ["Batching", "Hydration", "Names", "Dispatch"],
+      "shown": "What a click changes is on the screen when it is over, and what a move of the mouse changes comes later. A click hydrates its boundary first if it can, and is told as lost if it cannot. The priority of a discrete event is that of its lane.",
+      "notShown": "The priorities that the scheduler gives to `message` events."
+    },
+    "react-dom-bindings/src/events/ReactDOMEventReplaying": {
+      "specs": ["Hydration"],
+      "shown": "When the boundary under the pointer is hydrated, its `onMouseEnter` is called once.",
+      "notShown": "Focus, drag and captured pointers, form actions before hydration, which the area of Fizz has, explicit hydration targets, and a pointer that moves from a dehydrated boundary to a hydrated one, which is a bug."
+    },
+    "react-dom-bindings/src/events/ReactDOMUpdateBatching": {
+      "specs": ["Batching", "Controlled"],
+      "shown": "The updates of an event come in one commit, whichever handlers make them, and before a field is restored.",
+      "notShown": "Events inside of events."
+    },
+    "react-dom-bindings/src/events/SyntheticEvent": {
+      "specs": ["Dispatch", "BeforeInput", "SelectEvent"],
+      "shown": "`target`, `currentTarget`, `data`, `stopPropagation` and `preventDefault`.",
+      "notShown": "The other fields of each kind of event."
+    },
+    "react-dom-bindings/src/events/getEventCharCode": {
+      "specs": ["Names"],
+      "shown": "Enter from any browser, and no other control character.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/events/getEventTarget": {
+      "specs": ["Values"],
+      "shown": "The element of a text or of an SVG `use`.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/events/getListener": {
+      "specs": ["Dispatch", "Values"],
+      "shown": "The handler of the last render, and none for the clicks of a disabled button.",
+      "notShown": "The error for a handler that is no function."
+    },
+    "react-dom-bindings/src/events/isTextInputElement": {
+      "specs": ["Names", "SelectEvent"],
+      "shown": "The fields with text.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/events/plugins/BeforeInputEventPlugin": {
+      "specs": ["BeforeInput"],
+      "shown": "With `textInput`, as in Chrome and Safari, `onBeforeInput` tells each text of a key, a composition or a paste once, and compositions begin and end.",
+      "notShown": "The paths for Firefox and old browsers, which a module picks when it loads. A space without `keypress` after one with it, as a virtual keyboard may send, is dropped."
+    },
+    "react-dom-bindings/src/events/plugins/ChangeEventPlugin": {
+      "specs": ["Controlled", "Uncontrolled", "Radio", "Dispatch"],
+      "shown": "`onChange` is called once for each edit of a text field, checkbox, radio button and select.",
+      "notShown": "Old versions of IE, `type=\"file\"`, and custom elements."
+    },
+    "react-dom-bindings/src/events/plugins/EnterLeaveEventPlugin": {
+      "specs": ["EnterLeave", "Hydration"],
+      "shown": "Whatever the pointer does over a tree with a portal and two roots, the elements that were entered and not left are those around the pointer, once each.",
+      "notShown": "A root inside of another, where `onMouseLeave` is called twice: a bug."
+    },
+    "react-dom-bindings/src/events/plugins/FormActionEventPlugin": {
+      "specs": ["FormAction", "FormActionRuns"],
+      "shown": "A submit calls the action of the form or that of its button once, with the fields as they were, unless `onSubmit` prevents it. With four submissions that end in any order, the form is pending and keeps its fields until the last one.",
+      "notShown": "URLs as actions, the submit event of `requestFormReset`, and `formAction` with a form of another root. With more than two actions in a run React finishes its work after each event: all its moments with three had more than 7,600 states without an end, and the count of running actions, which is all that a third one adds, is in the longer runs."
+    },
+    "react-dom-bindings/src/events/plugins/SelectEventPlugin": {
+      "specs": ["SelectEvent"],
+      "shown": "`onSelect` tells each new selection of a text field once, after a key or when the mouse goes up.",
+      "notShown": "`selectionchange` at the field, which is lost: a bug. Editable content, and a mouse that goes up outside of the window."
+    },
+    "react-dom-bindings/src/events/plugins/SimpleEventPlugin": {
+      "specs": ["Dispatch"],
+      "shown": "Clicks, focus and scrolls reach their handlers.",
+      "notShown": "The class of the event object for each type."
+    },
+    "react-dom-bindings/src/shared/ReactControlledValuePropTypes": {
+      "specs": ["DevControls"],
+      "shown": "In development a value without a handler is told once, unless the field is read-only.",
+      "notShown": "A handler that goes away after the first render, for which there is no warning."
+    },
+    "react-dom-bindings/src/shared/ReactDOMFormActions": {
+      "specs": ["FormAction", "FormActionRuns"],
+      "shown": "`useFormStatus` is pending from the submit until the last action ends, with its data.",
+      "notShown": "The `method` of the button."
+    },
+    "react-dom-bindings/src/shared/ReactDOMInvalidARIAHook": {
+      "specs": ["DevProps", "DevTexts"],
+      "shown": "In development unknown and misspelled ARIA attributes are told once, and right ones never. Of up to three on one element each has its name in the warning.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/shared/ReactDOMNullInputValuePropHook": {
+      "specs": ["DevControls", "DevTexts"],
+      "shown": "In development `value={null}` is told once, with an empty array as the advice for `multiple`.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/shared/ReactDOMResourceValidation": {
+      "specs": ["DevTexts"],
+      "shown": "In development a stylesheet with `precedence` and a handler is told of, with the names of the props that keep React from hoisting it.",
+      "notShown": "The words for wrong arguments of `preload` and the like: ReactDOMFloat and Fizz have copies of their own of these functions, which only make texts."
+    },
+    "react-dom-bindings/src/shared/ReactDOMUnknownPropertyHook": {
+      "specs": ["DevProps", "DevTexts"],
+      "shown": "In development 20 kinds of misuse of a prop are told once, on the first render and on an update, and 21 right props never. Of up to three on one element each has its name in a warning.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/shared/crossOriginStrings": {
+      "specs": ["Names", "Preloads"],
+      "shown": "Each input gives a value of the attribute, and a font always has one.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/shared/getAttributeAlias": {
+      "specs": ["Names", "Props"],
+      "shown": "An alias has the letters of its name, and other names stay.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/shared/hyphenateStyleName": {
+      "specs": ["Names"],
+      "shown": "Names of style properties come back from their hyphens.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/shared/isAttributeNameSafe": {
+      "specs": ["Names"],
+      "shown": "Only names that HTML can write as an attribute pass.",
+      "notShown": "Names with letters outside the pool."
+    },
+    "react-dom-bindings/src/shared/isCustomElement": {
+      "specs": ["Names", "Props"],
+      "shown": "Names with a dash, but for those of SVG and MathML.",
+      "notShown": "-"
+    },
+    "react-dom-bindings/src/shared/isUnitlessNumber": {
+      "specs": ["Values"],
+      "shown": "Numbers get pixels, but for `lineHeight`, `opacity`, `zIndex` and 0.",
+      "notShown": "The rest of the table."
+    },
+    "react-dom-bindings/src/shared/possibleStandardNames": {
+      "specs": ["DevProps"],
+      "shown": "The right name for `class`, `tabindex` and `accept-charset`.",
+      "notShown": "The rest of the table."
+    },
+    "react-dom-bindings/src/shared/sanitizeURL": {
+      "specs": ["Names"],
+      "shown": "URLs of the pool that run a script are blocked, in any case and with spaces and control characters in them, and others stay.",
+      "notShown": "URLs outside the pool."
+    },
+    "react-dom-bindings/src/shared/validAriaProperties": {
+      "specs": ["DevProps"],
+      "shown": "`aria-label` and `aria-hidden` are right, `aria-foo` is not.",
+      "notShown": "The rest of the table."
+    },
+    "react-dom-bindings/src/shared/warnValidStyle": {
+      "specs": ["DevProps"],
+      "shown": "In development hyphens, wrong prefixes, semicolons, NaN and Infinity are told once.",
+      "notShown": "A style whose `toString` throws: the search for a semicolon throws first, so the error does not name the property."
+    },
+    "react-dom/src/ReactDOMSharedInternals": {
+      "specs": ["Values", "Preloads"],
+      "shown": "Holds the priority and the functions for resources.",
+      "notShown": "-"
+    },
+    "react-dom/src/client/ReactDOMClient": {
+      "specs": ["Root", "Markup"],
+      "shown": "`createRoot` and `hydrateRoot`.",
+      "notShown": "The hook for the DevTools."
+    },
+    "react-dom/src/client/ReactDOMDefaultTransitionIndicator": {
+      "specs": ["Indicator"],
+      "shown": "With a model of the Navigation API: the browser shows that something goes on as long as the transition does, no navigation of the app is ended by it, and nothing is left when it ends.",
+      "notShown": "A handler of the app that takes the navigation of React, and the Navigation API of a browser. Only the experimental build uses it."
+    },
+    "react-dom/src/client/ReactDOMRoot": {
+      "specs": ["Root", "Markup", "Hydration"],
+      "shown": "After any order of `render`, `unmount` and new roots the container shows the last call, `unmount` works at once, and an unmounted root refuses a render.",
+      "notShown": "The options for errors, `identifierPrefix`, `formState`, and `unstable_scheduleHydration`."
+    },
+    "react-dom/src/shared/ReactDOM": {
+      "specs": ["Root", "Namespace", "Preloads"],
+      "shown": "`flushSync`, `createPortal` and the functions for resources.",
+      "notShown": "`unstable_batchedUpdates`."
+    },
+    "react-dom/src/shared/ReactDOMFloat": {
+      "specs": ["Preloads", "Hoistables"],
+      "shown": "In any order, each function puts its tag into the head once, and no preload for what is there already.",
+      "notShown": "`integrity`, `nonce`, `fetchPriority` and `media`. A preconnect without CORS after one with it, which is dropped: a bug."
+    },
+    "react-dom/src/shared/ReactDOMFlushSync": {
+      "specs": ["Root", "Batching"],
+      "shown": "What it renders is in the DOM when it returns.",
+      "notShown": "The warning for a call during a render."
+    }
+  },
+  "blocked": {
+    "react-dom-bindings/src/client/DOMAccessibilityRoles": "It guesses roles for the test selectors, which no public package has.",
+    "react-dom-bindings/src/client/DOMNamespaces": "Two constants. The spec `Namespace` shows how they are used.",
+    "react-dom-bindings/src/client/HTMLNodeType": "A table of constants.",
+    "react-dom-bindings/src/client/ReactDOMEventHandle": "`createEventHandle` is off in the canary and in the experimental build.",
+    "react-dom-bindings/src/client/ReactDOMEventHandleTypes": "Types only.",
+    "react-dom-bindings/src/events/DOMEventNames": "Types only. Its four names with vendor prefixes come from getVendorPrefixedEventName.",
+    "react-dom-bindings/src/events/PluginModuleType": "Types only.",
+    "react-dom-bindings/src/events/ReactSyntheticEventType": "Types only.",
+    "react-dom-bindings/src/events/TopLevelEventTypes": "Types only.",
+    "react-dom-bindings/src/events/checkPassiveEvents": "It asks the browser once, when it loads, whether it has passive listeners.",
+    "react-dom-bindings/src/events/forks/EventListener-www": "The build for Facebook, which the packages on npm do not have.",
+    "react-dom-bindings/src/events/getVendorPrefixedEventName": "It asks the browser once, when it loads, for the prefix of its animation events.",
+    "react-dom-bindings/src/events/isEventSupported": "It asks the browser once, when it loads, whether it has an event.",
+    "react-dom-bindings/src/events/plugins/ScrollEndEventPlugin": "The polyfill of `onScrollEnd` is off in the canary.",
+    "react-dom/src/ReactDOMFB": "The build for Facebook, which the packages on npm do not have.",
+    "react-dom/src/ReactDOMFB.modern": "The build for Facebook, which the packages on npm do not have.",
+    "react-dom/src/ReactDOMReactServer": "It exports the functions for resources again, for the server. The areas of Flight and Fizz use them.",
+    "react-dom/src/ReactDOMSharedInternalsFB": "The build for Facebook, which the packages on npm do not have.",
+    "react-dom/src/ReactDOMTestingFB": "The build for Facebook, which the packages on npm do not have.",
+    "react-dom/src/ReactDOMTestingFB.modern": "The build for Facebook, which the packages on npm do not have.",
+    "react-dom/src/client/ReactDOMClientFB": "The build for Facebook, which the packages on npm do not have.",
+    "react-dom/src/client/ReactDOMRootFB": "The build for Facebook, which the packages on npm do not have.",
+    "react-dom/src/shared/ReactDOMBrowser": "It exports ReactDOM again.",
+    "react-dom/src/shared/ReactDOMTypes": "Types only.",
+    "react-dom/src/shared/ensureCorrectIsomorphicReactVersion": "One comparison of two constants when the package loads.",
+    "react-dom/src/test-utils/FizzTestUtils": "A helper of the tests of React.",
+    "react-dom/src/test-utils/ReactTestUtils": "It exports `act` again."
+  },
+  "bugs": [
+    {
+      "title": "A form action resets controlled selects and checkboxes to their first value (known: #30580, #31695)",
+      "module": "react-dom-bindings/src/client/ReactFiberConfigDOM",
+      "repro": "repros/bugs/dom-form-action-resets-controlled.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "`onSelect` misses `selectionchange` when the browser fires it at the field (known: #25643)",
+      "module": "react-dom-bindings/src/events/plugins/SelectEventPlugin",
+      "repro": "repros/bugs/dom-onselect-ignores-selectionchange-of-inputs.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "After a form reset, `onChange` is not called for the same edit again (known: #19078)",
+      "module": "react-dom-bindings/src/client/inputValueTracking",
+      "repro": "repros/bugs/dom-form-reset-loses-onchange.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "With a root inside of another, `onMouseLeave` is called twice (known: #7135)",
+      "module": "react-dom-bindings/src/events/plugins/EnterLeaveEventPlugin",
+      "repro": "repros/bugs/dom-nested-root-leaves-twice.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "A class that a custom element loses becomes the text \"undefined\"",
+      "module": "react-dom-bindings/src/client/DOMPropertyOperations",
+      "repro": "repros/bugs/dom-custom-element-removed-class.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "`onMouseEnter` is not called when the pointer comes from a boundary that is not hydrated",
+      "module": "react-dom-bindings/src/events/plugins/EnterLeaveEventPlugin",
+      "repro": "repros/bugs/dom-mouse-enter-lost-after-dehydrated.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "Content does not wait for a stylesheet that `preinit` has begun to load",
+      "module": "react-dom-bindings/src/client/ReactFiberConfigDOM",
+      "repro": "repros/bugs/dom-preinit-stylesheet-not-awaited.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "`preconnect` does nothing after one with `crossOrigin` for the same server",
+      "module": "react-dom-bindings/src/client/ReactFiberConfigDOM",
+      "repro": "repros/bugs/dom-preconnect-lost-after-cors.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "Development does not tell of <caption>, <col> or <colgroup> outside of a <table>, which the parser drops",
+      "module": "react-dom-bindings/src/client/validateDOMNesting",
+      "repro": "repros/bugs/dom-caption-outside-table-no-warning.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "Development does not tell of <li>, <dd>, <dt> or <search> in a <p>, which the parser moves out",
+      "module": "react-dom-bindings/src/client/validateDOMNesting",
+      "repro": "repros/bugs/dom-item-in-paragraph-no-warning.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "In production the name of a <ViewTransition> that enters inside of <Suspense> or <Activity> stays on the page",
+      "module": "react-reconciler/src/ReactFiberCommitWork",
+      "repro": "repros/bugs/dom-view-transition-name-stays-in-suspense.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "When a name moves out of a <ViewTransition> that changes too, two elements have it, and the browser does not animate",
+      "module": "react-reconciler/src/ReactFiberCommitViewTransitions",
+      "repro": "repros/bugs/dom-view-transition-name-twice.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "The name of a <ViewTransition> stays on what an <Activity> in it hides",
+      "module": "react-reconciler/src/ReactFiberCommitViewTransitions",
+      "repro": "repros/bugs/dom-view-transition-name-stays-after-activity.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "In Chromium and Firefox a <ViewTransition> does not wait for new fonts",
+      "module": "react-dom-bindings/src/client/ReactFiberConfigDOM",
+      "repro": "repros/bugs/dom-view-transition-font-not-awaited.ts",
+      "browsers": ["Chromium 159", "Firefox 159"]
+    },
+    {
+      "title": "With `share=\"none\"` the <ViewTransition> that comes still animates as an enter, and the one that goes does not",
+      "module": "react-reconciler/src/ReactFiberCommitViewTransitions",
+      "repro": "repros/bugs/dom-view-transition-share-none-enters.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "`scrollIntoView` of a fragment ref with a text does not scroll the element around it, only the window",
+      "module": "react-dom-bindings/src/client/ReactFiberConfigDOM",
+      "repro": "repros/bugs/dom-fragment-scrolls-text-in-window-only.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "In WebKit `compareDocumentPosition` of a fragment ref says for some nodes outside of the document that they are in it",
+      "module": "react-dom-bindings/src/client/ReactFiberConfigDOM",
+      "repro": "repros/bugs/dom-fragment-position-of-detached-node.ts",
+      "browsers": ["WebKit 27.2"]
+    },
+    {
+      "title": "Development no longer tells of an <option> in an <option>, or of a <select> or <input> deeper in a <select>, which the parser moves",
+      "module": "react-dom-bindings/src/client/validateDOMNesting",
+      "repro": "repros/bugs/dom-nested-option-no-warning.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "The diff of a failed hydration marks a text as added that is the same on the server",
+      "module": "react-reconciler/src/ReactFiberHydrationDiffs",
+      "repro": "repros/bugs/dom-hydration-diff-marks-same-text.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    }
+  ],
+  "undecided": [
+    {
+      "title": "`onChange` in a nested root does not reach the outer root, where `onClick` does",
+      "module": "react-dom-bindings/src/events/plugins/ChangeEventPlugin",
+      "repro": "repros/undecided/dom-onchange-skips-the-outer-root.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "Hydration keeps elements of the server where the client has only the same text",
+      "module": "react-dom-bindings/src/client/ReactDOMComponent",
+      "repro": "repros/undecided/dom-hydration-keeps-elements-in-text.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "`referrerPolicy` and `fetchPriority` in an <svg> work from the server but not from the client",
+      "module": "react-dom-bindings/src/client/ReactDOMComponent",
+      "repro": "repros/undecided/dom-svg-attribute-case.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "`scrollIntoView(false)` of a fragment ref without children or siblings does not scroll the parent, while `scrollIntoView()` does",
+      "module": "react-dom-bindings/src/client/ReactFiberConfigDOM",
+      "repro": "repros/undecided/dom-fragment-scroll-to-bottom-ignores-parent.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "A <ViewTransition> pair whose new side is outside of the viewport calls `onShare`, where react.dev promises a regular exit",
+      "module": "react-reconciler/src/ReactFiberCommitViewTransitions",
+      "repro": "repros/undecided/dom-view-transition-share-outside-viewport.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    },
+    {
+      "title": "An image below the window holds a <ViewTransition> up for 800 ms, and one in it for 1,300 ms, where react.dev says 500 ms for visible ones",
+      "module": "react-dom-bindings/src/client/ReactFiberConfigDOM",
+      "repro": "repros/undecided/dom-view-transition-waits-for-images-longer.ts",
+      "browsers": ["Chromium 159", "WebKit 27.2", "Firefox 159"]
+    }
+  ],
+  "gaps": [
+    {
+      "title": "When a check fails, tla-ts writes the state with every path through an array of linked objects, and runs out of memory before it names the property",
+      "repro": "repros/gaps/dom-violation-with-graph.tla.ts",
+      "workaround": "Keep the nodes in an instance of a class (`Nodes` in `src/dom.ts`), which tla-ts does not write."
+    },
+    {
+      "title": "A constant of a spec with a name that tla-ts uses itself, such as `Slots`, stops the check of the refinement: \"Multiply-defined symbol\"",
+      "repro": "repros/gaps/dom-constant-name.tla.ts",
+      "workaround": "Give the constant another name."
+    }
+  ]
+}
