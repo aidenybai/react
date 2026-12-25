@@ -1,0 +1,141 @@
+{
+  "modules": {
+    "react-reconciler/src/ReactChildFiber": {
+      "specs": ["ChildPairs", "Placement", "ChildShapes", "OptimisticKeys"],
+      "shown": "Which child keeps its state, and that the page has the children in order: for every list of two slots of seven kinds into every other, for all 19 shapes of a single child into each other (fragments, arrays, iterables, async iterables, lazy, promises, context, portals, bigint), and for optimistic keys. The moves are proved to give the right order for lists of any length, and the code refines that model for lists of at most three.",
+      "notShown": "Lists of three or more slots of mixed kinds, duplicate keys and their warnings, and a list with optimistic keys that becomes a single element: this one takes the first optimistic item, even before a later item with the same real key."
+    },
+    "react-reconciler/src/ReactFiberBeginWork": {
+      "specs": ["ChildLanes", "ContextPropagation", "SuspenseReveal", "RevealOrder", "Activity"],
+      "shown": "A bailout never skips work that is left below it, for updates of any priority in a tree. Memo, function, class, Suspense, SuspenseList, Activity, provider and portal components show the state of the last update once React is idle.",
+      "notShown": "Hydration, which the commit area checks, and the branches behind flags that are off in the published builds."
+    },
+    "react-reconciler/src/ReactFiberCompleteWork": {
+      "specs": ["ChildLanes", "RevealOrder", "Unwind"],
+      "shown": "`childLanes` and flags bubble to the root, a SuspenseList reveals its rows in the order that it is asked for with each `tail`, and host nodes get the namespace of their place.",
+      "notShown": "Rows of a SuspenseList that are added or removed while others wait, and rows without a Suspense boundary of their own. Resources and singletons."
+    },
+    "react-reconciler/src/ReactFiberUnwindWork": {
+      "specs": ["Unwind", "ErrorBoundaries"],
+      "shown": "However a render ends, by an error, a suspended component or a more urgent update, all stacks are back where they were.",
+      "notShown": "Unwinding of a dehydrated boundary and of the cache provider."
+    },
+    "react-reconciler/src/ReactFiberThrow": {
+      "specs": ["ErrorBoundaries", "ErrorReports", "SuspenseReveal", "Prewarm"],
+      "shown": "An error in any of 14 places goes to the nearest boundary that can show its fallback, or empties the root, and is reported once. What is outside of the boundary keeps its state. Data that arrives always gets its boundary to render again. The siblings of what suspends render too, so that all data is asked for without waiting.",
+      "notShown": "`componentDidCatch` without `getDerivedStateFromError`, and errors while hydrating."
+    },
+    "react-reconciler/src/ReactFiberClassComponent": {
+      "specs": ["Lifecycles", "ErrorBoundaries"],
+      "shown": "The order of the methods of a class, and that the previous and the current props and state that each one gets are those of the page, with updates of two priorities and an Activity around it.",
+      "notShown": "The legacy methods with `UNSAFE_`, `forceUpdate`, `replaceState`, `contextType` and `defaultProps`. `componentDidMount` on a reveal while a transition is half rendered: repros/bugs/tree-did-mount-uncommitted-state.ts."
+    },
+    "react-reconciler/src/ReactFiberNewContext": {
+      "specs": ["ContextPropagation", "Unwind"],
+      "shown": "On the page, each reader of a context has the value of the nearest provider, although lazy propagation marks only some readers. Proved for any tree, and the code refines it through memo, Suspense and Activity with nested providers.",
+      "notShown": "More than one context, and `useContext` in a class."
+    },
+    "react-reconciler/src/ReactFiberTreeContext": {
+      "specs": ["TreeIds", "TreeIdsOverflow"],
+      "shown": "Two components never have the same position id. Proved for any depth and any length of the lists, and the code gives the ids of the model, also when they overflow 32 bits.",
+      "notShown": "That server and client agree on where lists are, which the Fizz area checks."
+    },
+    "react-reconciler/src/ReactFiberStack": {
+      "specs": ["FiberStack", "Unwind"],
+      "shown": "A pop restores all cursors to what they were before the matching push. Proved for any depth.",
+      "notShown": ""
+    },
+    "react-reconciler/src/ReactFiberSuspenseContext": {
+      "specs": ["SuspenseReveal", "RevealOrder", "Unwind"],
+      "shown": "A transition doesn't replace content on the page with a fallback, an urgent update does, and no handler or shell boundary is left on the stack after a render.",
+      "notShown": "`unstable_avoidThisFallback`, which is off in the published builds."
+    },
+    "react-reconciler/src/ReactFiberSuspenseComponent": {
+      "specs": ["FiberLaws", "RevealOrder"],
+      "shown": "`findFirstSuspended` finds the first boundary of a row that shows its fallback, for all trees of four fibers of six kinds.",
+      "notShown": "Dehydrated boundaries."
+    },
+    "react-reconciler/src/ReactFiberOffscreenComponent": {
+      "specs": ["Activity"],
+      "shown": "The bits of the visibility follow the effects: hidden content keeps its state and nodes, has no effect on, and is up to date when it is shown.",
+      "notShown": "`unstable-defer-without-hiding`."
+    },
+    "react-reconciler/src/ReactFiberHiddenContext": {
+      "specs": ["FiberLaws", "Activity"],
+      "shown": "A hidden tree adds the lanes that it skipped to the render, and its pop takes just these away.",
+      "notShown": ""
+    },
+    "react-reconciler/src/ReactFiberHostContext": {
+      "specs": ["Unwind"],
+      "shown": "Each new host node has the namespace of its place, also after errors, fallbacks and interruptions around `foreignObject`.",
+      "notShown": "The transition status of a form, which the DOM area checks."
+    },
+    "react-reconciler/src/ReactFiberHotReloading": {
+      "specs": ["HotReloading"],
+      "shown": "An edit shows at once in function, memo, forwardRef, lazy and class components, also under a bailout. State stays unless the hooks changed or it is a class.",
+      "notShown": "An edit after an error boundary failed, and `scheduleRoot`."
+    },
+    "react-reconciler/src/ReactFiber": {
+      "specs": ["ChildLanes", "ChildShapes"],
+      "shown": "Both fibers of a pair keep the lanes of the work that is left, and each type of element gets the fiber that renders it.",
+      "notShown": "The messages for types that are not valid."
+    },
+    "react-reconciler/src/ReactCapturedValue": {
+      "specs": ["ErrorReports"],
+      "shown": "An error that a boundary throws again keeps the component stack of the component that threw it first.",
+      "notShown": ""
+    },
+    "react-reconciler/src/ReactFiberErrorLogger": {
+      "specs": ["ErrorReports"],
+      "shown": "The callback of the root for the kind of the error gets it once, with its stack and boundary. The browser gets it by default, and also an error of the callback itself.",
+      "notShown": "The text of the messages in development."
+    },
+    "react-reconciler/src/ReactFiberComponentStack": {
+      "specs": ["FiberLaws", "ErrorReports"],
+      "shown": "The stack names each parent once, from the inside, and tells the fallback of a boundary from its content.",
+      "notShown": "The frames of function and class components, which come from the engine, and owner stacks."
+    },
+    "react-reconciler/src/ReactPortal": {
+      "specs": ["ChildShapes"],
+      "shown": "A portal shows its children in its own container only, and a change of the container mounts them again.",
+      "notShown": ""
+    },
+    "react-reconciler/src/ReactCurrentFiber": {
+      "specs": ["CurrentFiber"],
+      "shown": "The fiber that a warning in development names is the one whose code runs, also after a nested call or an error in it.",
+      "notShown": "The console tasks of a fiber."
+    }
+  },
+  "blocked": {
+    "react-reconciler/src/ReactTypeOfMode": "Constants only.",
+    "react-reconciler/src/ReactWorkTags": "Constants only.",
+    "react-reconciler/src/ReactFiberScope": "`enableScopeAPI` is off in every published build.",
+    "react-reconciler/src/ReactFiberTracingMarkerComponent": "`enableTransitionTracing` is off in every published build.",
+    "react-reconciler/src/ReactFiberLegacyContext": "`disableLegacyContext` is on in every published build, so its functions do nothing."
+  },
+  "bugs": [
+    {
+      "title": "useDeferredValue in an update that suspends without a Suspense boundary renders without end once a transition is pending, until the data arrives",
+      "module": "react-reconciler/src/ReactFiberBeginWork",
+      "repro": "repros/bugs/tree-deferred-value-endless-render.ts"
+    },
+    {
+      "title": "componentDidMount sees props and state of a transition that has not committed when a Suspense boundary or an Activity shows its content again",
+      "module": "react-reconciler/src/ReactFiberClassComponent",
+      "repro": "repros/bugs/tree-did-mount-uncommitted-state.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "A SuspenseList that catches a new row without a boundary of its own never removes a row that the same update removed",
+      "module": "react-reconciler/src/ReactFiberUnwindWork",
+      "repro": "repros/undecided/tree-suspense-list-keeps-removed-row.ts"
+    },
+    {
+      "title": "Fast Refresh doesn't render the children of a failed error boundary again if it is in a hidden Activity, and the fallback stays once it is visible",
+      "module": "react-reconciler/src/ReactFiberHotReloading",
+      "repro": "repros/undecided/tree-refresh-failed-boundary-in-hidden-activity.ts"
+    }
+  ],
+  "gaps": []
+}
