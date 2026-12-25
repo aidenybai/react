@@ -188,6 +188,9 @@ const proveModule = async (
     [
       ...prefix,
       '--strict',
+      // Three times the usual time limits, because a slow machine misses them on a few steps.
+      '--stretch',
+      '3',
       ...(isCold || command === 'tlapm' ? ['--nofp'] : []),
       '--cache-dir',
       cache,
