@@ -1,0 +1,414 @@
+{
+  "modules": {
+    "react-cache/src/LRU": {
+      "specs": ["Lru"],
+      "shown": "Entries are in the order of their last use, linked both ways, and each is in the list or deleted once. A clean-up leaves no more than the limit and deletes the oldest only.",
+      "notShown": "An add over the limit starts no clean-up; the next access does."
+    },
+    "react-cache/src/ReactCacheOld": {
+      "specs": ["Resource"],
+      "shown": "A resource loads each key once, suspends with the same promise, and gives the value or the error of the first settlement. It works in a render only.",
+      "notShown": "A thenable that settles in the call of then, which throws a ReferenceError. The package is not published any more."
+    },
+    "react-is/src/ReactIs": {
+      "specs": ["Types"],
+      "shown": "Each kind of element is of that kind and of no other, and what React can render is a valid type.",
+      "notShown": "Activity, which is no valid type: react/react#38384, repros/undecided/isomorphic-experimental-entry.ts."
+    },
+    "react/src/ReactAct": {
+      "specs": ["Act"],
+      "shown": "Tasks run in the order in which they came, once, and never before the outermost scope ends. An awaited scope ends when the queue is empty, and after it renderers use the scheduler again.",
+      "notShown": "A callback that throws or rejects, which leaves the queue installed (see the bug), scopes that overlap, legacy mode, aggregated errors, and the warning for a missing await."
+    },
+    "react/src/ReactBaseClasses": {
+      "specs": ["Hooks"],
+      "shown": "setState takes objects, functions and nothing, and passes them to the updater. Before the mount it does nothing and warns once.",
+      "notShown": "The warnings of isMounted and replaceState."
+    },
+    "react/src/ReactCacheClient": {
+      "specs": ["Server"],
+      "shown": "The cache of the renderer goes first, then the one of the async context, then the one of the page. Hooks are off in a cached function and back after it, also after an error.",
+      "notShown": "The caches themselves, which are in the reconciler. The stable channel has a plain wrapper."
+    },
+    "react/src/ReactCacheServer": {
+      "specs": ["Cache", "Server"],
+      "shown": "Each list of arguments has one entry, whatever prefixes it shares, and the function runs once for it. Results and errors stay, a thrown thenable leaves when it settles. Without a dispatcher the function just runs.",
+      "notShown": "Garbage collection of the weak keys. 7 lists and 2 runs in the check, no bound in the proof."
+    },
+    "react/src/ReactChildren": {
+      "specs": ["Children"],
+      "shown": "map, forEach, count, toArray and only visit each leaf once and in order, through lists, iterables, promises and lazy nodes. Keys are unique, stay with a keyed child that moves, and do not depend on neighbouring lists.",
+      "notShown": "Keys that start with a dot and come back from map (see the bug). Trees of depth 3 with 4 leaves. Portals and optimistic keys."
+    },
+    "react/src/ReactCompilerRuntime": {
+      "specs": ["Hooks"],
+      "shown": "Each hook passes its arguments to the renderer that renders now and gives back its result. Outside of a render it throws with one message.",
+      "notShown": "What the hooks do, which the reconciler specs check."
+    },
+    "react/src/ReactContext": {
+      "specs": ["Types"],
+      "shown": "The objects have what a renderer reads, wrappers have the names that the docs give, and wrong arguments get one warning.",
+      "notShown": "Whether renderers use them right, which the reconciler specs check."
+    },
+    "react/src/ReactCreateRef": {
+      "specs": ["Types"],
+      "shown": "The objects have what a renderer reads, wrappers have the names that the docs give, and wrong arguments get one warning.",
+      "notShown": "Whether renderers use them right, which the reconciler specs check."
+    },
+    "react/src/ReactForwardRef": {
+      "specs": ["Types"],
+      "shown": "The objects have what a renderer reads, wrappers have the names that the docs give, and wrong arguments get one warning.",
+      "notShown": "Whether renderers use them right, which the reconciler specs check."
+    },
+    "react/src/ReactHooks": {
+      "specs": ["Hooks"],
+      "shown": "Each hook passes its arguments to the renderer that renders now and gives back its result. Outside of a render it throws with one message.",
+      "notShown": "What the hooks do, which the reconciler specs check."
+    },
+    "react/src/ReactLazy": {
+      "specs": ["Lazy"],
+      "shown": "The module loads once, a settled state is final, and each render gets the component, the error or the promise. A load that throws is tried again.",
+      "notShown": "ioInfo and the messages of development builds."
+    },
+    "react/src/ReactLedgers": {
+      "specs": ["Server"],
+      "shown": "Entries are normalized so that a total does not depend on the order of the writes, bad entries throw with and without a renderer, and a total has no value on the server.",
+      "notShown": "The totals themselves, which are in react-server."
+    },
+    "react/src/ReactMemo": {
+      "specs": ["Types"],
+      "shown": "The objects have what a renderer reads, wrappers have the names that the docs give, and wrong arguments get one warning.",
+      "notShown": "Whether renderers use them right, which the reconciler specs check."
+    },
+    "react/src/ReactNoopUpdateQueue": {
+      "specs": ["Hooks"],
+      "shown": "setState takes objects, functions and nothing, and passes them to the updater. Before the mount it does nothing and warns once.",
+      "notShown": "The warnings of isMounted and replaceState."
+    },
+    "react/src/ReactOwnerStack": {
+      "specs": ["Hooks"],
+      "shown": "Each hook passes its arguments to the renderer that renders now and gives back its result. Outside of a render it throws with one message.",
+      "notShown": "What the hooks do, which the reconciler specs check."
+    },
+    "react/src/ReactSharedInternalsClient": {
+      "specs": ["Hooks"],
+      "shown": "Each hook passes its arguments to the renderer that renders now and gives back its result. Outside of a render it throws with one message.",
+      "notShown": "What the hooks do, which the reconciler specs check."
+    },
+    "react/src/ReactSharedInternalsServer": {
+      "specs": ["Taint", "Cache", "Server"],
+      "shown": "The registries of taint and the dispatcher that the specs use.",
+      "notShown": ""
+    },
+    "react/src/ReactStartTransition": {
+      "specs": ["Transition"],
+      "shown": "The outer transition is back after a scope however it ends, the renderer gets every type once with the outermost scope, and errors, now or later, are reported.",
+      "notShown": "startGestureTransition, transition tracing, and the warning for many updates. Programs of 5 steps in the check, no bound in the proof."
+    },
+    "react/src/ReactTaint": {
+      "specs": ["Taint"],
+      "shown": "A value stays tainted while an owner lives or a request that saw one is open, and no longer. Views of the same bytes are the same value.",
+      "notShown": "taintObjectReference, and messages: the last one wins. The garbage collector and the requests are models."
+    },
+    "react/src/ReactTaintRegistry": {
+      "specs": ["Taint"],
+      "shown": "A value stays tainted while an owner lives or a request that saw one is open, and no longer. Views of the same bytes are the same value.",
+      "notShown": "taintObjectReference, and messages: the last one wins. The garbage collector and the requests are models."
+    },
+    "react/src/ReactTransitionType": {
+      "specs": ["Transition"],
+      "shown": "The outer transition is back after a scope however it ends, the renderer gets every type once with the outermost scope, and errors, now or later, are reported.",
+      "notShown": "startGestureTransition, transition tracing, and the warning for many updates. Programs of 5 steps in the check, no bound in the proof."
+    },
+    "react/src/jsx/ReactJSX": {
+      "specs": ["Elements", "ElementsDev"],
+      "shown": "jsx, createElement and cloneElement agree on keys, refs, children and default props, for both builds, and do not change their arguments. Development builds freeze elements.",
+      "notShown": "Owner stacks and most warnings of development builds. jsxs and jsxDEV share jsxDEVImpl and are not called on their own."
+    },
+    "react/src/jsx/ReactJSXElement": {
+      "specs": ["Elements", "ElementsDev"],
+      "shown": "jsx, createElement and cloneElement agree on keys, refs, children and default props, for both builds, and do not change their arguments. Development builds freeze elements.",
+      "notShown": "Owner stacks and most warnings of development builds. jsxs and jsxDEV share jsxDEVImpl and are not called on their own."
+    },
+    "scheduler/src/SchedulerFeatureFlags": {
+      "specs": ["Scheduler", "Frames"],
+      "shown": "The timeouts and the frame of the stable channel.",
+      "notShown": "The values of the experimental channel."
+    },
+    "scheduler/src/SchedulerMinHeap": {
+      "specs": ["Heap", "Scheduler"],
+      "shown": "The first node is the least, push and pop keep the others, for heaps of any size.",
+      "notShown": "Nodes whose order changes while they are in the heap: the scheduler never does that."
+    },
+    "scheduler/src/SchedulerPriorities": {
+      "specs": ["Scheduler", "Frames"],
+      "shown": "The five levels map to the timeouts that the scheduler promises.",
+      "notShown": ""
+    },
+    "scheduler/src/forks/Scheduler": {
+      "specs": ["Scheduler", "SchedulerTimers", "SchedulerCalls", "Frames"],
+      "shown": "Each task runs once, by expiration time and then by age, and hears whether it is late. Cancelled tasks never run, an error or a continuation keeps the rest, delayed tasks wait, and there is always a message or a timer while work is left, so every task runs. The proof has no bound on tasks or time. A task yields after a frame or a request to paint, and priorities nest.",
+      "notShown": "The checks have up to 3 tasks and one cancellation. An alarm that comes too early is allowed. enableAlwaysYieldScheduler of the experimental channel, setImmediate against MessageChannel, and profiling."
+    },
+    "scheduler/src/forks/SchedulerMock": {
+      "specs": ["Mock", "Frames"],
+      "shown": "Tasks run once, in the order of the real scheduler, with the right priority and lateness. flushAll leaves no ready task, flushExpired runs only late tasks and all of them, and flushNumberOfYields stops after the first log.",
+      "notShown": "A delayed task after another delayed one was cancelled, which can be lost (see the bug), and reset. 2 tasks and one that they add."
+    },
+    "scheduler/src/forks/SchedulerNative": {
+      "specs": ["SchedulerNative", "Frames"],
+      "shown": "Each function and priority is the one of the host, or the one of Scheduler.js without a host. The rest throws.",
+      "notShown": ""
+    },
+    "scheduler/src/forks/SchedulerPostTask": {
+      "specs": ["PostTask"],
+      "shown": "Tasks run once with their priority, not before their delay, not after they were cancelled, also as continuations with and without scheduler.yield. Errors reach the browser as uncaught ones, and every task ends.",
+      "notShown": "The order between tasks, which is up to the browser: the host of the check is a model of the API. 2 tasks."
+    },
+    "shared/CheckStringCoercion": {
+      "specs": ["Values"],
+      "shown": "A value that can not be a string gives one message with its type, and the error. A description is a string and never an error. A throttle is a finite number from 0.",
+      "notShown": "The messages about throttles, which only the experimental channel has."
+    },
+    "shared/ConsolePatchingDev": {
+      "specs": ["Stacks"],
+      "shown": "An owner stack has the frames of the app and no others, owners follow each other, and the prepareStackTrace and the console of the app come back.",
+      "notShown": "Stacks of a real engine."
+    },
+    "shared/DefaultPrepareStackTraceV8": {
+      "specs": ["Stacks"],
+      "shown": "An owner stack has the frames of the app and no others, owners follow each other, and the prepareStackTrace and the console of the app come back.",
+      "notShown": "Stacks of a real engine."
+    },
+    "shared/ReactCacheNode": {
+      "specs": ["Cache", "Server"],
+      "shown": "Each list of arguments has one entry, whatever prefixes it shares, and the function runs once for it. Results and errors stay, a thrown thenable leaves when it settles. Without a dispatcher the function just runs.",
+      "notShown": "Garbage collection of the weak keys. 7 lists and 2 runs in the check, no bound in the proof."
+    },
+    "shared/ReactComponentInfoStack": {
+      "specs": ["Stacks"],
+      "shown": "An owner stack has the frames of the app and no others, owners follow each other, and the prepareStackTrace and the console of the app come back.",
+      "notShown": "Stacks of a real engine."
+    },
+    "shared/ReactFeatureFlags": {
+      "specs": ["Elements", "Types", "Values"],
+      "shown": "All specs run through them.",
+      "notShown": "They have no behaviour of their own."
+    },
+    "shared/ReactIODescription": {
+      "specs": ["Values"],
+      "shown": "A value that can not be a string gives one message with its type, and the error. A description is a string and never an error. A throttle is a finite number from 0.",
+      "notShown": "The messages about throttles, which only the experimental channel has."
+    },
+    "shared/ReactInstanceMap": {
+      "specs": ["Types"],
+      "shown": "The objects have what a renderer reads, wrappers have the names that the docs give, and wrong arguments get one warning.",
+      "notShown": "Whether renderers use them right, which the reconciler specs check."
+    },
+    "shared/ReactOwnerStackFrames": {
+      "specs": ["Stacks"],
+      "shown": "An owner stack has the frames of the app and no others, owners follow each other, and the prepareStackTrace and the console of the app come back.",
+      "notShown": "Stacks of a real engine."
+    },
+    "shared/ReactOwnerStackReset": {
+      "specs": ["Hooks"],
+      "shown": "The count starts again after more than a second, and not before.",
+      "notShown": "A clock that goes back."
+    },
+    "shared/ReactPerformanceTrackProperties": {
+      "specs": ["Describe"],
+      "shown": "The marks are under the value that the message names. A changed field makes a line, equal ones make none, and wide objects are cut after 100 fields.",
+      "notShown": "Values with getters that throw (react/react#36867) and lists of entries that contain themselves (see the bug). JSX children in messages."
+    },
+    "shared/ReactSerializationErrors": {
+      "specs": ["Describe"],
+      "shown": "The marks are under the value that the message names. A changed field makes a line, equal ones make none, and wide objects are cut after 100 fields.",
+      "notShown": "Values with getters that throw (react/react#36867) and lists of entries that contain themselves (see the bug). JSX children in messages."
+    },
+    "shared/ReactSharedInternals": {
+      "specs": ["Elements", "Types", "Values"],
+      "shown": "All specs run through them.",
+      "notShown": "They have no behaviour of their own."
+    },
+    "shared/ReactSuspenseThrottle": {
+      "specs": ["Values"],
+      "shown": "A value that can not be a string gives one message with its type, and the error. A description is a string and never an error. A throttle is a finite number from 0.",
+      "notShown": "The messages about throttles, which only the experimental channel has."
+    },
+    "shared/ReactSymbols": {
+      "specs": ["Elements", "Types", "Values"],
+      "shown": "All specs run through them.",
+      "notShown": "They have no behaviour of their own."
+    },
+    "shared/assign": {
+      "specs": ["Elements", "Types", "Values"],
+      "shown": "All specs run through them.",
+      "notShown": "They have no behaviour of their own."
+    },
+    "shared/binaryToComparableString": {
+      "specs": ["Taint"],
+      "shown": "A value stays tainted while an owner lives or a request that saw one is open, and no longer. Views of the same bytes are the same value.",
+      "notShown": "taintObjectReference, and messages: the last one wins. The garbage collector and the requests are models."
+    },
+    "shared/enqueueTask": {
+      "specs": ["Act"],
+      "shown": "Each callback runs in a task of its own.",
+      "notShown": "setImmediate of Node, which the module looks up at run time."
+    },
+    "shared/formatProdErrorMessage": {
+      "specs": ["Values"],
+      "shown": "The address has the code and the arguments, encoded.",
+      "notShown": "An argument with half of a surrogate pair, for which encodeURIComponent throws a URIError."
+    },
+    "shared/getComponentNameFromType": {
+      "specs": ["Types"],
+      "shown": "The objects have what a renderer reads, wrappers have the names that the docs give, and wrong arguments get one warning.",
+      "notShown": "Whether renderers use them right, which the reconciler specs check."
+    },
+    "shared/getPrototypeOf": {
+      "specs": ["Elements", "Types", "Values"],
+      "shown": "All specs run through them.",
+      "notShown": "They have no behaviour of their own."
+    },
+    "shared/hasOwnProperty": {
+      "specs": ["Elements", "Types", "Values"],
+      "shown": "All specs run through them.",
+      "notShown": "They have no behaviour of their own."
+    },
+    "shared/isArray": {
+      "specs": ["Elements", "Types", "Values"],
+      "shown": "All specs run through them.",
+      "notShown": "They have no behaviour of their own."
+    },
+    "shared/noop": {
+      "specs": ["Elements", "Types", "Values"],
+      "shown": "All specs run through them.",
+      "notShown": "They have no behaviour of their own."
+    },
+    "shared/normalizeConsoleFormat": {
+      "specs": ["Values"],
+      "shown": "The new format takes exactly the arguments that there are, prints what the old one printed, and text can follow it.",
+      "notShown": "Specifiers that only some consoles have, such as %j of Node: see the undecided list."
+    },
+    "shared/objectIs": {
+      "specs": ["Values"],
+      "shown": "Two objects are equal when they have the same own names with the same values by Object.is, in both directions.",
+      "notShown": "The polyfill of Object.is."
+    },
+    "shared/reportGlobalError": {
+      "specs": ["Transition"],
+      "shown": "An error goes to reportError.",
+      "notShown": "The polyfills for hosts without reportError."
+    },
+    "shared/shallowEqual": {
+      "specs": ["Values"],
+      "shown": "Two objects are equal when they have the same own names with the same values by Object.is, in both directions.",
+      "notShown": "The polyfill of Object.is."
+    },
+    "use-subscription/src/useSubscription": {
+      "specs": ["Hooks"],
+      "shown": "They pass subscribe and getSnapshot to the hook of React.",
+      "notShown": "The choice of the shim in React 17."
+    },
+    "use-sync-external-store/src/useSyncExternalStoreShim": {
+      "specs": ["Hooks"],
+      "shown": "They pass subscribe and getSnapshot to the hook of React.",
+      "notShown": "The choice of the shim in React 17."
+    },
+    "use-sync-external-store/src/useSyncExternalStoreShimClient": {
+      "specs": ["StoreShim"],
+      "shown": "With synchronous updates the screen shows the store after each event, also when an effect writes while React commits, or the store or getSnapshot changes. It subscribes once and cleans up.",
+      "notShown": "Concurrent updates, which the shim says it does not support. 3 events."
+    },
+    "use-sync-external-store/src/useSyncExternalStoreShimServer": {
+      "specs": ["StoreShim"],
+      "shown": "With synchronous updates the screen shows the store after each event, also when an effect writes while React commits, or the store or getSnapshot changes. It subscribes once and cleans up.",
+      "notShown": "Concurrent updates, which the shim says it does not support. 3 events."
+    },
+    "use-sync-external-store/src/useSyncExternalStoreWithSelector": {
+      "specs": ["StoreSelector"],
+      "shown": "Two components never show different states of the store, also when rendering yields. An equal selection keeps its identity, also with a new selector, and the screen ends up with the last state.",
+      "notShown": "getServerSnapshot and hydration, and a selector that throws. 2 writes and 2 renders."
+    }
+  },
+  "blocked": {
+    "react/src/BadMapPolyfill": "Tests for polyfills of Map that no supported browser needs, and only in development.",
+    "react/src/ReactClient": "Only exports other modules.",
+    "react/src/ReactServer": "Only exports other modules.",
+    "react/src/ReactServer.experimental": "Only exports other modules.",
+    "react/src/ReactServer.experimental.development": "Only exports other modules.",
+    "react/src/ReactServer.fb": "A fork for Facebook's builds.",
+    "react/src/jsx/ReactJSXServer": "Only exports other modules.",
+    "scheduler/src/SchedulerProfiling": "enableProfiling is false in every build but those for Facebook, so nothing calls it.",
+    "scheduler/src/forks/SchedulerFeatureFlags.native-fb": "A fork for Facebook's builds.",
+    "scheduler/src/forks/SchedulerFeatureFlags.www": "A fork for Facebook's builds.",
+    "scheduler/src/forks/SchedulerFeatureFlags.www-dynamic": "A fork for Facebook's builds.",
+    "shared/DefaultPrepareStackTrace": "Exports a value of another module, or undefined.",
+    "shared/ExecutionEnvironment": "One constant.",
+    "shared/ReactComponentStackFrame": "Reads the stack traces that an engine writes, and tla-ts has no such stacks.",
+    "shared/ReactDOMFragmentRefShared": "Needs compareDocumentPosition of a real DOM. The area of React DOM covers fragment refs.",
+    "shared/ReactDOMSharedInternals": "Exports a value of another module, or undefined.",
+    "shared/ReactElementType": "Only types, and one version in ReactFlightTee.",
+    "shared/ReactFlightPropertyAccess": "One constant.",
+    "shared/ReactFlightTee": "Only types, and one version in ReactFlightTee.",
+    "shared/ReactRecoverable": "One constant.",
+    "shared/ReactTypes": "Only types, and one version in ReactFlightTee.",
+    "shared/ReactVersion": "One constant.",
+    "use-sync-external-store/src/forks/isServerEnvironment.native": "One constant.",
+    "use-sync-external-store/src/forks/useSyncExternalStore.forward-to-built-in": "A fork for Facebook's builds.",
+    "use-sync-external-store/src/forks/useSyncExternalStore.forward-to-shim": "A fork for Facebook's builds.",
+    "use-sync-external-store/src/isServerEnvironment": "One constant.",
+    "use-sync-external-store/src/useSyncExternalStore": "Only exports other modules."
+  },
+  "bugs": [
+    {
+      "title": "unstable_mock loses the timer of a delayed task when an earlier one was cancelled",
+      "module": "scheduler/src/forks/SchedulerMock",
+      "repro": "repros/bugs/isomorphic-scheduler-mock-lost-timeout.ts"
+    },
+    {
+      "title": "Children.map gives two elements the same key when one has a key from toArray",
+      "module": "react/src/ReactChildren",
+      "repro": "repros/bugs/isomorphic-children-key-collision.ts"
+    },
+    {
+      "title": "An update in development throws out of the commit when a prop is a list of entries that contains itself",
+      "module": "shared/ReactPerformanceTrackProperties",
+      "repro": "repros/bugs/isomorphic-cyclic-entries.ts"
+    },
+    {
+      "title": "act leaves its queue installed when its callback throws (react/react#38031)",
+      "module": "react/src/ReactAct",
+      "repro": "repros/bugs/isomorphic-act-queue-after-throw.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "The experimental react-server entry exports a startTransition that always throws, and isValidElementType(Activity) is false (react/react#38384)",
+      "module": "react/src/ReactServer.experimental",
+      "repro": "repros/undecided/isomorphic-experimental-entry.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "A refined state that holds a string of one letter fails with \"Attempted to apply function\", as the lookup in the table of characters misses it.",
+      "repro": "repros/gaps/isomorphic-one-letter.tla.ts",
+      "workaround": "Constants of two letters or more."
+    },
+    {
+      "title": "The .cfg of a refined spec can't replace a constant by an operator of the spec: \"undefined identifier\".",
+      "repro": "repros/gaps/isomorphic-negative-constant.tla.ts",
+      "workaround": "Constants whose values a .cfg can write."
+    },
+    {
+      "title": "A check can't import two files with the same path in their packages, so not two builds of React either: \"both hash to the module key\".",
+      "repro": "repros/gaps/isomorphic-same-path.tla.ts",
+      "workaround": "A check for each build, with laws from a shared file."
+    },
+    {
+      "title": "`@fair` is lost when all the state is in an object of a class, so a progress property fails with a stop that is not fair.",
+      "repro": "repros/gaps/isomorphic-fair-tag.tla.ts",
+      "workaround": "A variable in the check that nothing uses."
+    }
+  ]
+}
