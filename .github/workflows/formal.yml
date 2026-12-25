@@ -1,0 +1,76 @@
+name: (Shared) Formal checks
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/formal.yml
+      - compiler/packages/**
+      - formal/**
+      - packages/**
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  areas:
+    name: List areas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.list.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: list
+        working-directory: formal/specs
+        # The checks of `devtools` and `fizz` take the longest, so each has two jobs.
+        run: |
+          jobs="$(printf '%s\n' */ | jq -Rnc '[
+            inputs | rtrimstr("/") as $area
+            | (if $area == "devtools" or $area == "fizz" then 2 else 1 end) as $count
+            | range(1; $count + 1) | {area: $area, part: "\(.)/\($count)"}
+          ]')"
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Formal (${{ matrix.area }} ${{ matrix.part }})
+    needs: areas
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 180 || 45 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.areas.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Install dependencies
+        working-directory: formal
+        run: npm ci --ignore-scripts
+      - name: Check
+        working-directory: formal
+        # `reference` runs `prove` and `model` too. It isn't optional: `tla tlapm` accepts a false theorem,
+        # see formal/repros/gaps/devtools_leads_to.tla.
+        env:
+          AREA: ${{ matrix.area }}
+          PART: ${{ matrix.part }}
+          MODES: ${{ github.event_name == 'workflow_dispatch' && 'prove model code mutants reference' || 'code reference' }}
+        run: |
+          environment="$(bash scripts/setup.sh)"
+          eval "$environment"
+          node src/source.ts
+          read -ra modes <<< "$MODES"
+          node src/run.ts "${modes[@]}" "specs/$AREA/" "--part=$PART"

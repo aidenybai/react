@@ -1,0 +1,63 @@
+{
+  "name": "react-formal",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "description": "TLA+ proofs and exhaustive model checks of React, run with tla-ts",
+  "scripts": {
+    "prepare-source": "node src/source.ts",
+    "formal": "node src/run.ts",
+    "coverage": "node src/coverage.ts",
+    "check": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@babel/code-frame": "7.29.20",
+    "@babel/generator": "7.29.21",
+    "@babel/parser": "7.29.21",
+    "@babel/traverse": "7.29.20",
+    "@babel/types": "7.29.20",
+    "@jridgewell/sourcemap-codec": "1.5.5",
+    "babel-plugin-react-compiler": "0.0.0-experimental-a1856f3-20260507",
+    "compare-versions": "5.0.3",
+    "error-stack-parser": "2.1.4",
+    "escape-string-regexp": "1.0.5",
+    "invariant": "2.2.4",
+    "jsc-safe-url": "0.2.4",
+    "json5": "2.2.3",
+    "lru-cache": "4.1.5",
+    "pretty-format": "24.9.0",
+    "rbush": "4.0.1",
+    "react": "19.3.0-canary-0572957b-20261221",
+    "react-art": "19.3.0-canary-0572957b-20261221",
+    "react-devtools-inline": "8.0.1",
+    "react-dom": "19.3.0-canary-0572957b-20261221",
+    "react-dom-experimental": "npm:react-dom@0.0.0-experimental-0572957b-20261221",
+    "react-experimental": "npm:react@0.0.0-experimental-0572957b-20261221",
+    "react-refresh": "0.19.0-canary-0572957b-20261221",
+    "react-server-dom-webpack": "19.3.0-canary-0572957b-20261221",
+    "semver": "7.8.5",
+    "source-map-js": "1.2.2",
+    "tla": "0.0.25",
+    "zod": "4.6.7",
+    "zod-validation-error": "5.0.1"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.21",
+    "@babel/preset-flow": "7.29.17",
+    "@babel/preset-react": "7.29.17",
+    "@babel/preset-typescript": "7.29.17",
+    "@types/babel__core": "7.20.5",
+    "@types/node": "26.6.12",
+    "es-module-lexer": "3.0.6",
+    "flow-remove-types": "2.353.0",
+    "jsdom": "31.3.0",
+    "prettier": "2.8.8",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "react-dom-experimental": {
+      "react": "$react"
+    }
+  }
+}
