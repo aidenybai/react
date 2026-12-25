@@ -1,0 +1,354 @@
+{
+  "modules": {
+    "react-art/src/ReactART": {
+      "specs": ["ArtSurface", "ArtProps"],
+      "shown": "With updates, Suspense, a hidden Activity and renders that yield, the shapes are the ones of the last update, in order. The size follows the props, and nothing is left after unmount.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. art is a model in host/ArtMode.js. Its transforms are tested against those of the package art. Surface runs without the renderer around it, which calls its lifecycle methods. A ViewTransition in a Surface, which freezes it (see the bug)."
+    },
+    "react-art/src/ReactFiberConfigART": {
+      "specs": ["ArtSurface", "ArtProps"],
+      "shown": "Shapes move, hide, show and leave with their events, and a click calls the current handler once. The place of a shape is the product of its position, rotation, scale and transform, and its fill is the color, gradient or pattern of the last props.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. Fonts and strokes. Rotations other than quarters of a turn."
+    },
+    "react-native-renderer/src/ReactFabric": {
+      "specs": [
+        "FabricPersistence",
+        "FabricNodes",
+        "FabricEvents",
+        "FabricFragments",
+        "FabricCalls"
+      ],
+      "shown": "With updates, Suspense, a hidden Activity and renders that yield, the native side has the tree that a mutation would have left, and refs have the views that are there. An error in a render or an effect reaches the nearest boundary or onUncaughtError, and the native side gets the tree with the fallback.",
+      "notShown": "The native side is a model in host/FabricNative.js. Portals, which React Native does not support: their content goes to a surface undefined (undecided). DevTools."
+    },
+    "react-native-renderer/src/ReactFabricComponentTree": {
+      "specs": ["FabricEvents", "FabricCalls"],
+      "shown": "The handle of a view or a text leads to the node of the last commit, and a view leads to its handle.",
+      "notShown": "A text never has a view of its own, so an event has none for its target."
+    },
+    "react-native-renderer/src/ReactFabricEventEmitter": {
+      "specs": ["FabricEvents"],
+      "shown": "An event reaches the listeners for its type, those for all events and the view, or null after the view has gone.",
+      "notShown": "The plugins that call the handlers in the props, which are not in the model. An event between the removal and its passive effects."
+    },
+    "react-native-renderer/src/ReactFabricFlushSync": {
+      "specs": ["FabricEvents", "FabricCalls"],
+      "shown": "The update is on the screen and in the refs before it returns. In a layout or passive effect it waits until the commit is over, and is not lost.",
+      "notShown": "A call during a render, which React does not support. The warning in development."
+    },
+    "react-native-renderer/src/ReactFiberConfigFabric": {
+      "specs": ["FabricPersistence", "FabricNodes", "FabricFragments", "FabricEvents"],
+      "shown": "A commit clones the changed views and their parents, never touches a committed view, and shares the rest. Its calls to the native side refine a proved model, in which a tree that a native thread may read never changes. Fragments and views know each other.",
+      "notShown": "Raw text directly in a hidden boundary, for which React throws \"Not yet implemented\". View configs with nested attributes, the methods of the native views, and the flag enableStableFabricTextIdentity, which is off here."
+    },
+    "react-native-renderer/src/ReactGenericBatching": {
+      "specs": ["FabricEvents", "FabricCalls"],
+      "shown": "An event runs its listeners once. Up to three updates in it are rendered together after it, also in nested batches.",
+      "notShown": "discreteUpdates of this module, which nothing imports."
+    },
+    "react-native-renderer/src/ReactNativePublicCompat": {
+      "specs": ["FabricEvents", "FabricCalls"],
+      "shown": "findNodeHandle gives the tag of the committed view, of a ref, null or a number. A class component stands for its first view. A command or an accessibility event goes to the node of the last commit, and nowhere once the view has gone.",
+      "notShown": "isChildPublicInstance and the warnings, which exist in development builds only."
+    },
+    "react-noop-renderer/src/ReactFiberConfigNoop": {
+      "specs": ["NoopMutation", "NoopPersistence"],
+      "shown": "The reconciler works with it in both modes.",
+      "notShown": "It is a list of re-exports, and no spec looks at the list itself."
+    },
+    "react-noop-renderer/src/ReactNoop": {
+      "specs": ["NoopMutation", "NoopViewTransitions", "NoopSuspendedCommits"],
+      "shown": "The renderer that mutates its nodes ends with the tree of the last update. A transition waits for the things in a <ViewTransition>, and an urgent update shows the fallback until they load.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. Things outside a <ViewTransition>, for which no commit waits in these builds."
+    },
+    "react-noop-renderer/src/ReactNoopPersistent": {
+      "specs": ["NoopPersistence"],
+      "shown": "The renderer that clones its nodes ends with the tree of the last update.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. Suspended commits. In these builds they need a <ViewTransition>, and startViewTransition of this renderer always throws that it does not support mutation."
+    },
+    "react-noop-renderer/src/createReactNoop": {
+      "specs": ["NoopMutation", "NoopPersistence", "NoopViewTransitions"],
+      "shown": "Both renderers end with the same output, and show the output of one update at each point. A commit with a view transition does at once what any other does. A gesture is refused with \"Not yet implemented\", after which the app works on.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. act, which works in development builds only and is React's own (the area isomorphic checks it), and legacy roots, which throw \"Unsupported Legacy Mode API\". startViewTransition and startGestureTransition lack the first argument that React passes, so without the host of this check a view transition freezes the root (undecided). startGestureTransition itself never runs, since the renderer throws before it. The helpers that print."
+    },
+    "react-reconciler/src/ReactFiberApplyGesture": {
+      "specs": ["Gestures"],
+      "shown": "The clone that a gesture shows is the tree of the other state, the real nodes stay as they are, and the clone goes away. The insertion effects are those of the screen and the clone. This refines a proved model, for two gestures one after the other that end near the start, near the end or with an update of the app.",
+      "notShown": "Changed texts and a deleted last child, which are wrong (see the bug), a ViewTransition in a visible Activity (react/react#38810), an update between the clone and the picture (see the bug), and what the browser does with the timeline. The API is in the experimental channel only."
+    },
+    "react-reconciler/src/ReactFiberCommitEffects": {
+      "specs": [
+        "Effects",
+        "Refs",
+        "EffectErrors",
+        "StrictEffects",
+        "ProfilerTimer",
+        "Deletions",
+        "PortalEffects"
+      ],
+      "shown": "Each effect that ran is cleaned up once with the values it closed over, a ref cleanup replaces the call with null, a Profiler hears of each commit of its tree once, and componentDidUpdate gets what getSnapshotBeforeUpdate returned right before the commit.",
+      "notShown": "The callbacks of setState, which the render phase area owns."
+    },
+    "react-reconciler/src/ReactFiberCommitHostEffects": {
+      "specs": [
+        "Placement",
+        "PlacementModel",
+        "FabricPersistence",
+        "FabricNodes",
+        "FragmentInstances",
+        "ViewTransitions",
+        "Deletions"
+      ],
+      "shown": "A placed or moved node goes in front of the next sibling that stays, no node moves that could stay, and the list ends in the order of its keys. A deletion takes the nodes out, also those in a portal.",
+      "notShown": "The proof is for one list of three keys in front of a node that stays. Boundaries that are not hydrated yet and move (see the bug), and React singletons and resources, which React DOM has."
+    },
+    "react-reconciler/src/ReactFiberCommitViewTransitions": {
+      "specs": ["ViewTransitions", "ViewTransitionLists", "Gestures"],
+      "shown": "A boundary hears of enter, exit, share or update as documented, once per transition. Names are unique while the browser takes its pictures, and none stays on a node after the transition. This refines a proved model, in which the browser takes a picture of the old tree and of the new one, and an urgent update interrupts it. In a list each boundary that comes, goes, changes or gets another place hears of it, and of nested ones only the outermost enters and exits.",
+      "notShown": "The browser is a host that runs the callbacks one at a time. It measures the index and the number of children of a node instead of pixels, so a resize that reaches a parent through styles is not in the model. When two boundaries change their order, one that ends where it was may hear of an update."
+    },
+    "react-reconciler/src/ReactFiberCommitWork": {
+      "specs": [
+        "Effects",
+        "Refs",
+        "Placement",
+        "PlacementModel",
+        "SuspendedCommits",
+        "EffectErrors",
+        "StrictEffects",
+        "ViewTransitions",
+        "Deletions",
+        "PortalEffects"
+      ],
+      "shown": "The insertion, layout and passive effects of a parent and a child run in the documented order, and each that ran is cleaned up once and before the next one, with Activity that hides and shows, deletion and renders that yield. Refs are attached and detached once. An error in an effect or a cleanup reaches the nearest boundary and stops no other cleanup. On 169 ways from one tree to another and back, with classes, portals, state that a layout effect sets and hidden parts, the screen is that of a new app and each component mounts and unmounts once. A component in a portal keeps its ref, its effects and its container through every four changes in a row, and its errors reach the boundary around the portal.",
+      "notShown": "The retry caches as such, only what they lead to. Transition tracing, whose flag is off in all builds here."
+    },
+    "react-reconciler/src/ReactFiberDevToolsHook": {
+      "specs": ["DevToolsHook"],
+      "shown": "The hook hears of each scheduled update, commit, end of the passive effects and unmounted fiber once. A hook that throws changes nothing for the app.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. The marks of the scheduling profiler, which are on in profiling builds only."
+    },
+    "react-reconciler/src/ReactFiberDuplicateViewTransitions": {
+      "specs": ["DevWarnings"],
+      "shown": "React warns once when two mounted boundaries have the same name.",
+      "notShown": "A boundary that changes its name, after which the warning can be false (see the bug)."
+    },
+    "react-reconciler/src/ReactFiberFlags": {
+      "specs": ["CommitLaws"],
+      "shown": "Each flag has its own bit, apart from the documented aliases, and only the static ones are in the static mask.",
+      "notShown": "That no fiber uses both meanings of an alias."
+    },
+    "react-reconciler/src/ReactFiberFragmentInstance": {
+      "specs": ["FragmentInstances", "FabricFragments"],
+      "shown": "A fragment ref has exactly the host nodes under it that are in no other host node of it, and its listeners stay on those after each commit. This refines a proved model.",
+      "notShown": "Hidden boundaries, positions and reads during a render, where the bugs are. Whether siblings are looked for across a portal."
+    },
+    "react-reconciler/src/ReactFiberHydrationContext": {
+      "specs": ["Hydration", "Dehydrated", "ShellHydration", "HydrationDiffs", "HydrationErrors"],
+      "shown": "Each of 34 server trees hydrates against each of 34 client trees, ends equal to a client render, keeps the nodes when they match and recovers with an error when they do not. A nested Suspense boundary that still streams hydrates once, before or after an update, or is rendered on the client.",
+      "notShown": "Hydration, ShellHydration and HydrationDiffs have an oracle in the spec instead of a TLA+ model. An Activity over other server content and reordered dehydrated boundaries, where the bugs are. Portals while the tree hydrates, form state, singletons and resources, which React DOM has."
+    },
+    "react-reconciler/src/ReactFiberHydrationDiffs": {
+      "specs": ["HydrationDiffs"],
+      "shown": "For each pair of 19 server and client trees the message has a diff exactly when they differ, and a line with + or - names something of that side.",
+      "notShown": "The indentation, how long values are cut, props of several kinds and components in the diff. The host describes only one prop."
+    },
+    "react-reconciler/src/ReactFiberMutationTracking": {
+      "specs": ["CommitLaws", "ViewTransitions"],
+      "shown": "A nested boundary has its own answer to whether something changed and keeps the one around it.",
+      "notShown": "The context of the root, whose flag is off in all builds here."
+    },
+    "react-reconciler/src/ReactFiberShellHydration": {
+      "specs": ["ShellHydration", "ShellHydrationParts"],
+      "shown": "The HTML of the server stays on the screen while the shell suspends, with or without updates, until the client has a whole tree, also when two components suspend, next to each other or nested, and load in either order.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. How often React reports an early update: when the render starts again it does so once more, or to another root (see the bug)."
+    },
+    "react-reconciler/src/ReactFiberTreeReflection": {
+      "specs": ["TreeReflection"],
+      "shown": "For each small tree and an update to each other one, also during the render, the fiber on the screen, the first host node, what contains what, the order and the neighbors are those of the host tree.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. Trees that are deeper than the listed ones."
+    },
+    "react-reconciler/src/ReactFiberUnwindWork": {
+      "specs": ["HydrationErrors"],
+      "shown": "A component that throws or suspends while a dehydrated Suspense or Activity boundary hydrates costs the HTML of the innermost boundary at most. The contexts, the ids and the error boundaries work afterwards as in a client render, also in a root that hydrates next.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. Only the part for boundaries that are not hydrated; the area tree has the rest."
+    },
+    "react-reconciler/src/ReactFiberViewTransitionComponent": {
+      "specs": ["TransitionNames"],
+      "shown": "A boundary gives its node the name of the prop, or one of its own that it keeps and nobody else has. The class follows the props and the types of the transition as documented, for 432 combinations.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. The prefix of the root in the names, and the props share, exit and parentEnter, which take the same way. No docs say what \"auto\" next to other matches of an object means."
+    },
+    "react-reconciler/src/ReactProfilerTimer": {
+      "specs": ["ProfilerTimer", "ProfilerTimes"],
+      "shown": "The actual, base and effect durations that two nested Profilers report are the times of the components that ran, and nothing is counted twice or lost. After an error or while a component suspends, baseDuration is the time of what is on the screen and actualDuration that of the attempt that was committed.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. The time of attempts that React throws away, which no report has. The marks for the performance panel."
+    },
+    "react-reconciler/src/ReactStrictModeWarnings": {
+      "specs": ["DevWarnings"],
+      "shown": "An unsafe lifecycle in Strict Mode is reported once for a component, and one outside is not.",
+      "notShown": "The text of the messages and legacy context."
+    },
+    "react-reconciler/src/ReactTestSelectors": {
+      "specs": ["TestSelectors"],
+      "shown": "On 276 pairs of trees and selectors findAllNodes gives the first elements at or below each match, and findBoundingRects merges two rects into the fewest that cover the same points.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. Focus, the visibility observer and the descriptions of failures. Four cases that look wrong are undecided. The API is experimental."
+    },
+    "react-reconciler/src/clz32": {
+      "specs": ["CommitLaws"],
+      "shown": "It is 31 minus the index of the highest bit, and 32 for zero.",
+      "notShown": "Numbers other than a highest bit with none, all or the lowest bit below it."
+    },
+    "react-reconciler/src/forks/ReactFiberConfig.custom": {
+      "specs": ["Effects", "Placement", "PlacementModel", "Hydration"],
+      "shown": "The reconciler runs against a host config that a caller gives, with mutation, hydration and view transitions.",
+      "notShown": "It is a list of re-exports, and no spec looks at the list itself."
+    },
+    "react-reconciler/src/getComponentNameFromFiber": {
+      "specs": ["CommitLaws"],
+      "shown": "A fiber has the name that the type of its element has.",
+      "notShown": "Portals, roots, dehydrated fragments and memo, whose inner fiber has the name."
+    },
+    "react-suspense-test-utils/src/ReactSuspenseTestUtils": {
+      "specs": ["WaitForSuspense", "WaitForSuspenseTwice"],
+      "shown": "waitForSuspense calls the function again after each thenable, with one cache, until it has a value or an error, and puts the dispatcher back. Two calls at once, also one inside the other, keep their caches apart.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. cacheSignal, which it always answers with null."
+    },
+    "react-test-renderer/src/ReactFiberConfigTestHost": {
+      "specs": ["TestRenderer"],
+      "shown": "Nodes move, hide, show and leave as in a renderer that has a screen.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. Clones for gestures."
+    },
+    "react-test-renderer/src/ReactTestRenderer": {
+      "specs": ["TestRenderer", "TestRendererApi"],
+      "shown": "toJSON is the visible tree and root finds the instances of the last update, also when a render yields. Refs get what createNodeMock returns, a class keeps its instance, the searches throw unless they find one, and nothing is left after unmount.",
+      "notShown": "No TLA+ model stands behind it, so it is checked against an oracle in the spec only. act, which works in development builds only and which the area isomorphic checks, and legacy roots, which only the test environment of React Native has."
+    }
+  },
+  "blocked": {
+    "jest-react/src/JestReact": "Matchers for Jest in React's own tests, which need Jest and its log of the scheduler. The package is private.",
+    "react-art/src/ReactARTInternals": "Gives art the parts of its own package.",
+    "react-native-renderer/src/ReactFiberConfigFabricWithViewTransition": "Passes view transitions to native functions, behind a flag that is off in open source builds. No model of the native side is there to check it against.",
+    "react-native-renderer/src/ReactNativeFeatureFlags": "Constants, which the native shell can replace.",
+    "react-native-renderer/src/ReactNativeFiberInspector": "Data for the element inspector of React Native, in development only. It needs the measurements of a native view, which the model of the native side does not have.",
+    "react-native-renderer/src/ReactNativeTypes": "Types only.",
+    "react-noop-renderer/src/ReactFiberConfigNoopHydration": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-noop-renderer/src/ReactFiberConfigNoopNoMutation": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-noop-renderer/src/ReactFiberConfigNoopNoPersistence": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-noop-renderer/src/ReactFiberConfigNoopResources": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-noop-renderer/src/ReactFiberConfigNoopScopes": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-noop-renderer/src/ReactFiberConfigNoopSingletons": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-noop-renderer/src/ReactFiberConfigNoopTestSelectors": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-noop-renderer/src/ReactNoopFlightClient": "A host config for React's own tests of the server or Flight, which the areas fizz and flight check with other hosts.",
+    "react-noop-renderer/src/ReactNoopFlightServer": "A host config for React's own tests of the server or Flight, which the areas fizz and flight check with other hosts.",
+    "react-noop-renderer/src/ReactNoopServer": "A host config for React's own tests of the server or Flight, which the areas fizz and flight check with other hosts.",
+    "react-reconciler/src/ReactFiberConfig": "Throws until a bundler replaces it with a host config.",
+    "react-reconciler/src/ReactFiberConfigWithNoHydration": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-reconciler/src/ReactFiberConfigWithNoMicrotasks": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-reconciler/src/ReactFiberConfigWithNoMutation": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-reconciler/src/ReactFiberConfigWithNoPersistence": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-reconciler/src/ReactFiberConfigWithNoResources": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-reconciler/src/ReactFiberConfigWithNoScopes": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-reconciler/src/ReactFiberConfigWithNoSingletons": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-reconciler/src/ReactFiberConfigWithNoTestSelectors": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-reconciler/src/ReactFiberConfigWithNoViewTransition": "Throws for each function, for a renderer without the feature. It has no behaviour of its own.",
+    "react-reconciler/src/ReactFiberPerformanceTrack": "Writes entries for the performance panel of a browser. No docs or tests say what they have to be, so there is no promise to check. Specs that run development builds run it, without looking at what it writes.",
+    "react-reconciler/src/ReactReconcilerConstants": "Re-exports constants.",
+    "react-reconciler/src/forks/ReactFiberConfig.art": "Re-exports the host config of a renderer.",
+    "react-reconciler/src/forks/ReactFiberConfig.dom": "Re-exports the host config of a renderer.",
+    "react-reconciler/src/forks/ReactFiberConfig.fabric": "Re-exports the host config of a renderer.",
+    "react-reconciler/src/forks/ReactFiberConfig.markup": "Re-exports the host config of a renderer.",
+    "react-reconciler/src/forks/ReactFiberConfig.noop": "Re-exports the host config of a renderer.",
+    "react-reconciler/src/forks/ReactFiberConfig.test": "Re-exports the host config of a renderer."
+  },
+  "bugs": [
+    {
+      "title": "Moved children with a boundary that is not hydrated keep the order of the server in the DOM",
+      "module": "react-reconciler/src/ReactFiberCommitHostEffects",
+      "repro": "repros/bugs/commit-dehydrated-boundary-not-moved.ts"
+    },
+    {
+      "title": "An early update that suspends reports its hydration error to another root",
+      "module": "react-reconciler/src/ReactFiberHydrationContext",
+      "repro": "repros/bugs/commit-hydration-error-in-other-root.ts"
+    },
+    {
+      "title": "A <ViewTransition> inside a Surface of react-art freezes the root",
+      "module": "react-art/src/ReactFiberConfigART",
+      "repro": "repros/bugs/commit-art-view-transition-freezes.ts"
+    },
+    {
+      "title": "A gesture shows the old text and keeps a deleted last child (experimental)",
+      "module": "react-reconciler/src/ReactFiberApplyGesture",
+      "repro": "repros/bugs/commit-gesture-shows-old-content.ts"
+    },
+    {
+      "title": "An update of the app while the browser takes the picture of a gesture leaves the insertion effects of its target mounted for good (experimental)",
+      "module": "react-reconciler/src/ReactFiberApplyGesture",
+      "repro": "repros/bugs/commit-gesture-leaks-insertion-effects.ts"
+    },
+    {
+      "title": "An <Activity> over other server content does not recover (react/react#38490)",
+      "module": "react-reconciler/src/ReactFiberHydrationContext",
+      "repro": "repros/bugs/commit-activity-hydration-mismatch.ts"
+    },
+    {
+      "title": "compareDocumentPosition of a fragment ref changes with every other update (react/react#37610)",
+      "module": "react-reconciler/src/ReactFiberFragmentInstance",
+      "repro": "repros/bugs/commit-fragment-position-flips.ts"
+    },
+    {
+      "title": "A fragment ref reads the children of an unfinished render (react/react#38252)",
+      "module": "react-reconciler/src/ReactFiberFragmentInstance",
+      "repro": "repros/bugs/commit-fragment-reads-unfinished-render.ts"
+    },
+    {
+      "title": "A child that is added in a hidden Activity gets the listeners of a fragment ref (react/react#38841)",
+      "module": "react-reconciler/src/ReactFiberCommitHostEffects",
+      "repro": "repros/bugs/commit-fragment-listens-in-hidden-activity.ts"
+    },
+    {
+      "title": "The ref of a <ViewTransition> in a hidden Activity is detached twice (react/react#38572)",
+      "module": "react-reconciler/src/ReactFiberCommitWork",
+      "repro": "repros/bugs/commit-view-transition-ref-detached-twice.ts"
+    },
+    {
+      "title": "A false warning about a duplicate name after a <ViewTransition> is renamed (react/react#37866)",
+      "module": "react-reconciler/src/ReactFiberDuplicateViewTransitions",
+      "repro": "repros/bugs/commit-view-transition-name-warning.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "Four results of the experimental test selectors that look wrong",
+      "module": "react-reconciler/src/ReactTestSelectors",
+      "repro": "repros/undecided/commit-test-selectors.ts"
+    },
+    {
+      "title": "A view transition in the noop renderer throws and freezes the root, since startViewTransition lacks the first argument that React passes",
+      "module": "react-noop-renderer/src/createReactNoop",
+      "repro": "repros/undecided/commit-noop-view-transition.ts"
+    },
+    {
+      "title": "createPortal of the Fabric renderer completes a surface undefined, since the host config expects an object in place of the tag. React Native does not support portals",
+      "module": "react-native-renderer/src/ReactFabric",
+      "repro": "repros/undecided/commit-fabric-portal.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "Two packages without a name that have a module at the same path are one module for tla-ts",
+      "repro": "repros/gaps/commit-unnamed-packages.tla.ts",
+      "workaround": "Each package.json has a name, and a spec loads one build of React only."
+    },
+    {
+      "title": "A counterexample prints a shared object once for each way that leads to it, so it can grow without an end",
+      "repro": "repros/gaps/commit-shared-counterexample.tla.ts",
+      "workaround": "Fibers are in a private field of a class, which a counterexample leaves out."
+    },
+    {
+      "title": "A closure from a CommonJS function that uses `arguments` can not be in the state, as in the classes of art",
+      "repro": "repros/gaps/commit-arguments-in-closure.tla.ts",
+      "workaround": "host/ArtMode.js has the transforms of art without arguments, and src/commit-art.test.ts compares them."
+    }
+  ]
+}
