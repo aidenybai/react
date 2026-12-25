@@ -16,6 +16,9 @@ scripts/bench/remote-repo/
 # Compiler uses its own lint setup
 compiler/
 
+# The formal checks are type-checked with their own TypeScript config
+formal/
+
 packages/react-devtools-core/dist
 packages/react-devtools-extensions/chrome/build
 packages/react-devtools-extensions/firefox/build

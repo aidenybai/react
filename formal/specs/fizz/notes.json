@@ -1,0 +1,431 @@
+{
+  "modules": {
+    "react-dom-bindings/src/server/ReactDOMLegacyServerStreamConfig": {
+      "specs": ["Legacy"],
+      "shown": "The document is whole after one synchronous pass.",
+      "notShown": "`readAsDataURL` and typed arrays, which the legacy entry doesn't use."
+    },
+    "react-dom-bindings/src/server/ReactDOMServerExternalRuntime": {
+      "specs": ["ExternalRuntime", "RuntimeInHead", "RuntimeAtEnd"],
+      "shown": "With data that comes or fails in every order, observers and timers that run late, and a runtime that loads before `<body>`, in the document or after it, each boundary shows its content or is left to the client, no instruction is left in the document, and the server sends no inline script.",
+      "notShown": "One stylesheet, one form and two boundaries when the runtime loads before `<body>` or after the document. Not: view transitions and the throttle with this runtime."
+    },
+    "react-dom-bindings/src/server/ReactFizzConfigDOM": {
+      "specs": [
+        "Escape",
+        "Scripts",
+        "Headers",
+        "Preloads",
+        "Styles",
+        "FormState",
+        "Stream",
+        "Preamble",
+        "ExternalRuntime"
+      ],
+      "shown": "Laws over all strings of two to four pieces from an alphabet of markup: a parser gives back text, attributes, URLs, custom properties, `textarea`, `option` and `input` values, the code of bootstrap scripts, the rules of one style, the URL, nonce and integrity of scripts, digests in instructions, and the URLs and parameters of `Link` headers, which stay under their limit. Each resource that components ask for is in the head once, in the strongest form. A boundary waits for the stylesheets and rules that it needs, and each comes once. Forms post what `useActionState` needs.",
+      "notShown": "Not: a boundary that renders a stylesheet after its preload was written, URLs above U+00FF in headers and a nonce object with preloads (see the bugs); characters outside of the alphabet; prefixes other than plain words; the numbers and units of styles; SVG and MathML contexts; hoisted `title` and `meta`; `srcSet` in preloads; and import maps."
+    },
+    "react-dom-bindings/src/server/ReactFizzConfigDOMLegacy": {
+      "specs": ["Legacy", "Escape"],
+      "shown": "Marks between texts and around boundaries are what hydration needs, static markup has none of them, and both have the same text.",
+      "notShown": "The re-exports are covered with `ReactFizzConfigDOM`. Activity boundaries have no check."
+    },
+    "react-dom-bindings/src/server/escapeTextForBrowser": {
+      "specs": ["Escape"],
+      "shown": "A parser gives back every string of three pieces of markup, as text and in attributes.",
+      "notShown": "Bigints, and the checks of `__DEV__`."
+    },
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineClientRenderBoundary": {
+      "specs": ["StyledBoundary"],
+      "shown": "Loaded as it is, its function does what `StyledBoundary` says of the instructions.",
+      "notShown": "The string that is built from it is checked in `Instructions`."
+    },
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineCompleteBoundary": {
+      "specs": ["StyledBoundary"],
+      "shown": "Loaded as it is, its function does what `StyledBoundary` says of the instructions.",
+      "notShown": "The string that is built from it is checked in `Instructions`."
+    },
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineCompleteBoundaryUpgradeToViewTransitions": {
+      "specs": ["StyledBoundary", "ViewTransitions"],
+      "shown": "In a browser without view transitions, boundaries are revealed at once. In one that has them, each reveal is inside of one, and one runs at a time.",
+      "notShown": "What `ReactDOMFizzInstructionSetShared` leaves out."
+    },
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineCompleteBoundaryWithStyles": {
+      "specs": ["StyledBoundary"],
+      "shown": "Loaded as it is, its function does what `StyledBoundary` says of the instructions.",
+      "notShown": "The string that is built from it is checked in `StyledStrings`."
+    },
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineCompleteBoundaryWithThrottle": {
+      "specs": ["Throttle"],
+      "shown": "Loaded as it is, and as the string that ships, a boundary shows no sooner after the last fallback than the default, the page or its own setting says, also when it waits for a stylesheet.",
+      "notShown": "The times are the ones of a clock that the spec moves."
+    },
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineCompleteThrottledBoundaryWithStyles": {
+      "specs": ["Throttle"],
+      "shown": "Loaded as it is, and as the string that ships, a boundary shows no sooner after the last fallback than the default, the page or its own setting says, also when it waits for a stylesheet.",
+      "notShown": "The times are the ones of a clock that the spec moves."
+    },
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineShellTime": {
+      "specs": ["StyledBoundary"],
+      "shown": "Loaded as it is, its function does what `StyledBoundary` says of the instructions.",
+      "notShown": "The string that is built from it is checked in `Instructions`."
+    },
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInstructionSetExternalRuntime": {
+      "specs": ["ExternalRuntime", "RuntimeInHead", "RuntimeAtEnd"],
+      "shown": "With data that comes or fails in every order, observers and timers that run late, and a runtime that loads before `<body>`, in the document or after it, each boundary shows its content or is left to the client, no instruction is left in the document, and the server sends no inline script.",
+      "notShown": "One stylesheet, one form and two boundaries when the runtime loads before `<body>` or after the document. Not: view transitions and the throttle with this runtime."
+    },
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInstructionSetInlineCodeStrings": {
+      "specs": ["Instructions", "FormReplaying", "StyledStrings", "ViewTransitions", "Throttle"],
+      "shown": "The strings for `$RC`, `$RS`, `$RX`, `$RV` and for replaying forms do what their source does, for three boundaries in three orders of data, with one that fails, small or large. The strings for stylesheets refine `Styled.tla`, as their source does. The ones for view transitions and the throttle pass the same checks as their source.",
+      "notShown": "What `ReactDOMFizzInstructionSetShared` leaves out."
+    },
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInstructionSetShared": {
+      "specs": [
+        "Styled",
+        "Instructions",
+        "Stream",
+        "StreamResume",
+        "List",
+        "FormReplaying",
+        "StyledBoundary",
+        "ExternalRuntime",
+        "RuntimeInHead",
+        "RuntimeAtEnd",
+        "ViewTransitions",
+        "Throttle"
+      ],
+      "shown": "For two boundaries that share a stylesheet, while sheets load or fail, timers run, and React hydrates or deletes a boundary, in every order: nothing shows before its sheets have loaded, a failed sheet leaves the boundary to the client, sheets are in the document once and in order, and React hears of each boundary once. `Styled.tla` proves this for any number of boundaries and sheets. A browser with view transitions runs one at a time, with the names and classes that `<ViewTransition>` asks for, takes them away after it, and loses no boundary. A throttled boundary waits as long as its setting says after the last fallback. After the instructions run, the document is the one of a render in which nothing suspended, whether timers run after each script or at the end. Forms whose action is a function are kept to replay, in order, and no others.",
+      "notShown": "The DOM is the small one of `Browser.ts`. Hydration and deletion are stand-ins for what React does to the nodes. The view transitions of the browser are a stand-in with its order of steps, and no element has a name or class of its own (https://github.com/react/react/pull/37651 is about the class that is restored). Not: `media` and `<style>` elements in `$RR`, images and fonts that a transition waits for, and a segment whose placeholder has left the document (see the bugs)."
+    },
+    "react-dom/src/server/ReactDOMFizzServerBrowser": {
+      "specs": ["BrowserStream"],
+      "shown": "The promise gives the stream when the shell is there or its error, `allReady` comes later, a reader that reads or cancels at any point gets the document or its end, and each error is reported once.",
+      "notShown": "With the stream config for edge runtimes. `ReadableStream` is a small one that pulls when it is read. Not `resume`, `onHeaders`, or `signal`."
+    },
+    "react-dom/src/server/ReactDOMFizzServerBun": {
+      "specs": ["BunStream"],
+      "shown": "The promise gives the stream when the shell is there or its error, `allReady` comes later, a reader that reads or cancels at any point gets the document or its end, and each error is reported once.",
+      "notShown": "The direct stream of Bun is a small one after its docs: `pull` runs once, and it takes text. Not `onHeaders`, `signal`, or a reader that is slow."
+    },
+    "react-dom/src/server/ReactDOMFizzServerEdge": {
+      "specs": ["EdgeStream", "StaticStream"],
+      "shown": "The promise gives the stream when the shell is there or its error, `allReady` comes later, a reader that reads or cancels at any point gets the document or its end, and each error is reported once. `resume` goes on from a prerender.",
+      "notShown": "`ReadableStream` is a small one that pulls when it is read. Not `onHeaders`, and not `signal`."
+    },
+    "react-dom/src/server/ReactDOMFizzServerNode": {
+      "specs": ["NodeStream"],
+      "shown": "`renderToPipeableStream` with a destination that fills up, drains, closes or breaks at every point: no write after the end, no lost part, one destination only, and the reason of an early close in `onError`.",
+      "notShown": "The entries for web streams and for resuming, `signal`, and shells that fail."
+    },
+    "react-dom/src/server/ReactDOMFizzStaticBrowser": {
+      "specs": ["StaticBrowser"],
+      "shown": "The shell and the content come or fail, or a signal stops them, in every order: an error in the shell rejects the promise, an abort doesn't, the prelude is whole at the first read, and `postponed` has what is left.",
+      "notShown": "With the stream config for edge runtimes. `resumeAndPrerender` is only checked in `StaticStream`, whose entry has the same code. Not `onHeaders`."
+    },
+    "react-dom/src/server/ReactDOMFizzStaticEdge": {
+      "specs": ["StaticStream"],
+      "shown": "A signal stops `prerender` at any point. The prelude and what `resume` or `resumeAndPrerender` adds are the whole document, and `postponed` is `null` only if nothing is left.",
+      "notShown": "Not `onHeaders`, errors, or an abort of `resumeAndPrerender`."
+    },
+    "react-dom/src/server/ReactDOMFizzStaticNode": {
+      "specs": ["StaticNode"],
+      "shown": "A signal stops `prerenderToNodeStream` at any point. The prelude and what `resumeToPipeableStream` or `resumeAndPrerenderToNodeStream` adds are the whole document.",
+      "notShown": "`Readable` is the one of `host/fizzStream.js`, without a buffer limit. Not errors, `onHeaders`, and the variants of this entry for web streams."
+    },
+    "react-dom/src/server/ReactDOMLegacyServerBrowser": {
+      "specs": ["LegacyBrowser"],
+      "shown": "For five trees, among them ones that wait or throw, both functions give the HTML or the error of `ReactDOMLegacyServerNode`.",
+      "notShown": "The text of the reason of an abort, which is the only difference."
+    },
+    "react-dom/src/server/ReactDOMLegacyServerImpl": {
+      "specs": ["Legacy"],
+      "shown": "For two components that render, wait, fail or render another document: boundaries show their fallback, an error of the shell comes out, a shell that waits throws the documented error, and the next render is not affected.",
+      "notShown": "Options other than `identifierPrefix`."
+    },
+    "react-dom/src/server/ReactDOMLegacyServerNode": {
+      "specs": ["Legacy", "Escape"],
+      "shown": "See `ReactDOMLegacyServerImpl`.",
+      "notShown": "The text of the reason of an abort."
+    },
+    "react-markup/src/ReactFizzConfigMarkup": {
+      "specs": ["Markup", "MarkupClient"],
+      "shown": "The document has no marks of React, and its text is escaped.",
+      "notShown": "Suspense boundaries, which react-markup says it doesn't support (see `undecided`), and event handlers and refs, which throw."
+    },
+    "react-markup/src/ReactMarkupClient": {
+      "specs": ["MarkupClient"],
+      "shown": "For two parts whose data comes, fails or is aborted in any order, the promise gives the whole document or the first error, once.",
+      "notShown": "Suspense boundaries, which react-markup says it doesn't support (see `undecided`), and event handlers and refs, which throw."
+    },
+    "react-markup/src/ReactMarkupLegacyClientStreamConfig": {
+      "specs": ["Markup"],
+      "shown": "The rows of Flight come out in order.",
+      "notShown": "Binary rows, which throw."
+    },
+    "react-markup/src/ReactMarkupServer": {
+      "specs": ["Markup"],
+      "shown": "For two parts whose data comes, fails or is aborted in any order, the promise gives the whole document or the first error, once.",
+      "notShown": "Suspense boundaries, which react-markup says it doesn't support (see `undecided`), and event handlers and refs, which throw. Not components that the server can't render."
+    },
+    "react-server/src/ReactFizzAsyncDispatcher": {
+      "specs": ["Cache"],
+      "shown": "Two requests at once call a cached function once each for each argument, in the shell and in boundaries, and neither gets a value or an error of the other.",
+      "notShown": "Arguments that are objects, functions that suspend, and the owner stacks of `__DEV__`."
+    },
+    "react-server/src/ReactFizzClassComponent": {
+      "specs": ["Components"],
+      "shown": "The state of the first render after three updates in `UNSAFE_componentWillMount`, for state from a field, from none, or derived from props, and `contextType`. No method for the client runs.",
+      "notShown": "The warnings of `__DEV__`, and legacy context, which is off in every open source build."
+    },
+    "react-server/src/ReactFizzComponentStack": {
+      "specs": ["ComponentStack"],
+      "shown": "The `componentStack` in `onError` names the component that threw and both of its parents, for each pair of nine kinds, also after it waited.",
+      "notShown": "The errors of the spec have an empty stack, since tla-ts can't read real ones, so not the places in the code. `<Activity>` and `memo(forwardRef(...))` are left out (see `undecided`). Not the owner stacks of `__DEV__`."
+    },
+    "react-server/src/ReactFizzHooks": {
+      "specs": ["Hooks", "FormState"],
+      "shown": "A component that waits between its hooks gives the output of one that never waits: `use`, `useId`, updates of `useState` and `useReducer` while rendering, `useMemo`, `useRef`, `useSyncExternalStore`, `useTransition`, `useDeferredValue`, `useOptimistic`, `useActionState` and `useContext`. No effect runs. A posted form state goes back to the `useActionState` whose form was posted, for 8 hooks.",
+      "notShown": "The error after 25 updates while rendering, `useMemoCache`, `useEffectEvent`, `useCacheRefresh`, and hooks that are called in another order. The server actions are small stand-ins for the ones of a bundler."
+    },
+    "react-server/src/ReactFizzNewContext": {
+      "specs": ["Context"],
+      "shown": "For two contexts and four providers, in every order of push, pop and switch, each read gives what the task saw when it started. Proved in `Context.tla` for any number of both.",
+      "notShown": "The second value for a renderer that isn't the primary one is only in `Legacy`. Not the errors for stacks that don't match."
+    },
+    "react-server/src/ReactFizzServer": {
+      "specs": [
+        "Tree",
+        "Resume",
+        "ListStages",
+        "Stream",
+        "StreamAbort",
+        "StreamResume",
+        "Shell",
+        "Hooks",
+        "List",
+        "Styles",
+        "NodeStream",
+        "EdgeStream",
+        "StaticStream",
+        "ResumeErrors",
+        "Failures",
+        "ListNested",
+        "ListResume",
+        "Preamble",
+        "Cache",
+        "BrowserOnly",
+        "Defer",
+        "StackOverflow",
+        "Throttle"
+      ],
+      "shown": "For a shell, two boundaries in it and one inside of another, in every order of data, tasks, reads and a destination that takes one write at a time: the shell comes first, no boundary shows before its parent, each completes once, the callbacks run once and in order, and the document at the end is the one of a render in which nothing suspended. The same with data that fails or an abort at every point after the shell, with a prerender that stops at every point and a resume, with shells that fail or are aborted, and for the rows of a SuspenseList of three rows with each `revealOrder`. Data that fails and signals that abort at every point of a prerender, of a request that resumes it and of `resumeAndPrerender`: the callbacks come as documented and each render ends. A boundary and the two rows of a list in it, inside of Activity, that fail in every order. A SuspenseList in the first row of another. A `<head>` and `<body>` in boundaries that wait, fail or are aborted: the document has each once. `cache` in two requests at once shares nothing between them. A stack that overflows at a text, a row, a component or deep content goes on where it stopped, and a render that no stack is enough for ends. `defer` shows the fallback first. A component that only a browser can render leaves its boundary to the client. The order and the end of the document are proved for any tree in `Stream.tla` and, over a prerender and the request that resumes it, in `Resume.tla`. `ListStages.tla` and `ListNested.tla` prove the order of rows for a list in two stages and for lists in the first row of a list.",
+      "notShown": "Four parts at most. Without the cases of the bugs: a boundary with a part that is ready next to one that fails, an abort or a large part while a fallback waits, errors while the reader is slow, boundaries that failed around one that is postponed, and SuspenseLists that are nested later than the first row, `together` with a failed row, a slow reader or a prelude that has one ready row, or prerendered with large rows. When the shell fails, only its one component waits. The end tags of a resumed document come twice, since a prelude has to be a whole document on its own. That is fine: a parser puts what follows `</body>` into the body, and jsdom gives the tree of a render in one go for four pages, also when resumed twice. tla-ts has no small stack to run out of, so `StackOverflow` throws the error of an overflow itself. The proofs are about the models. The code refines them for the trees of the specs. Not: the blocking option of experimental builds, and anything in `__DEV__`. Progress is a safety property here: with all data there, an idle stream that is read has ended."
+    },
+    "react-server/src/ReactFizzThenable": {
+      "specs": ["Hooks"],
+      "shown": "A component that makes a new promise in each attempt goes on with the result of the first one, and three thenables in two components settle in every order.",
+      "notShown": "Thenables with a `status` of their own, rejected ones in a component (they are in `Shell` and `StreamAbort`), and the stacks of `__DEV__`."
+    },
+    "react-server/src/ReactFizzTreeContext": {
+      "specs": ["TreeId"],
+      "shown": "The ids equal those of `ReactFiberTreeContext`, for paths of up to 31 levels and lists of up to 1000 children, which overflow 30 bits. A component, its siblings and their children have different ids.",
+      "notShown": "Uniqueness is checked for the first 33 children, and two levels at a time."
+    },
+    "react-server/src/ReactFizzViewTransitionComponent": {
+      "specs": ["Components"],
+      "shown": "The class of a view transition is the one that the client picks, for each kind of `default` and event prop.",
+      "notShown": "The attributes in the HTML and the animation in the browser. https://github.com/react/react/issues/37652 is about the names that a reveal restores."
+    },
+    "react-server/src/ReactServerStreamConfigBrowser": {
+      "specs": ["Writer", "WriterBrowser"],
+      "shown": "Every byte comes out once and in order, each write is what `Writer.tla` allows, and nothing is left after `completeWriting`, for three chunks around the size of a view, with a character of two or four bytes. `Writer.tla` proves this for views and chunks of any size.",
+      "notShown": "Not `readAsDataURL`, the hash, `MessageChannel` as the scheduler, or typed arrays, which only Flight writes."
+    },
+    "react-server/src/ReactServerStreamConfigBun": {
+      "specs": ["BunStream"],
+      "shown": "The document of a render goes out as text, without empty chunks, and nothing is written after the end.",
+      "notShown": "`Bun` itself is not there: not the hash, `readAsDataURL`, binary chunks, and what `write` returns when the reader is slow."
+    },
+    "react-server/src/ReactServerStreamConfigEdge": {
+      "specs": ["Writer", "WriterEdge", "EdgeStream", "StaticStream"],
+      "shown": "Every byte comes out once and in order, each write is what `Writer.tla` allows, and nothing is left after `completeWriting`, for three chunks around the size of a view, with a character of two or four bytes. `Writer.tla` proves this for views and chunks of any size.",
+      "notShown": "Not `readAsDataURL`, the hash, or typed arrays, which only Flight writes."
+    },
+    "react-server/src/ReactServerStreamConfigNode": {
+      "specs": ["Writer", "WriterNode", "NodeStream"],
+      "shown": "Every byte comes out once and in order, each write is what `Writer.tla` allows, and nothing is left after `completeWriting`, for three chunks around the size of a view, with a character of two or four bytes. `Writer.tla` proves this for views and chunks of any size.",
+      "notShown": "`encodeInto` is the one of `host/util.js`. Not `readAsDataURL`, the hash, or a view whose buffer is detached."
+    }
+  },
+  "blocked": {
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineCompleteSegment": "It only puts a function of `ReactDOMFizzInstructionSetShared` on `window` or calls it. `Instructions` and `FormReplaying` check the function and the string.",
+    "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineFormReplaying": "It only puts a function of `ReactDOMFizzInstructionSetShared` on `window` or calls it. `Instructions` and `FormReplaying` check the function and the string.",
+    "react-dom/src/server/react-dom-server.browser": "It only exports other modules.",
+    "react-dom/src/server/react-dom-server.browser.stable": "It only exports other modules.",
+    "react-dom/src/server/react-dom-server.bun": "It only exports other modules.",
+    "react-dom/src/server/react-dom-server.bun.stable": "It only exports other modules.",
+    "react-dom/src/server/react-dom-server.edge": "It only exports other modules.",
+    "react-dom/src/server/react-dom-server.edge.stable": "It only exports other modules.",
+    "react-dom/src/server/react-dom-server.node": "It only exports other modules.",
+    "react-dom/src/server/react-dom-server.node.stable": "It only exports other modules.",
+    "react-markup/src/ReactMarkupClient.stable": "It only exports other modules.",
+    "react-markup/src/ReactMarkupServer.stable": "It only exports other modules.",
+    "react-server/src/ReactFizzCallUserSpace": "Only `__DEV__` uses it, for stacks and warnings.",
+    "react-server/src/ReactFizzConfig": "A fork point that throws until a build replaces it.",
+    "react-server/src/ReactFizzCurrentTask": "Only `__DEV__` uses it, for stacks and warnings.",
+    "react-server/src/ReactFizzLegacyContext": "`disableLegacyContext` is on in every open source build, so nothing calls it.",
+    "react-server/src/ReactServerStreamConfig": "A fork point that throws until a build replaces it.",
+    "react-server/src/ReactServerStreamConfigFB": "Only builds for Meta use it.",
+    "react-server/src/forks/ReactFizzConfig.custom": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactFizzConfig.dom": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactFizzConfig.dom-edge": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactFizzConfig.dom-fb": "Only builds for Meta use it.",
+    "react-server/src/forks/ReactFizzConfig.dom-legacy": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactFizzConfig.dom-node": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactFizzConfig.markup": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactFizzConfig.noop": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactServerStreamConfig.custom": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactServerStreamConfig.dom-browser": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactServerStreamConfig.dom-browser-fb": "Only builds for Meta use it.",
+    "react-server/src/forks/ReactServerStreamConfig.dom-bun": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactServerStreamConfig.dom-edge": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactServerStreamConfig.dom-fb": "Only builds for Meta use it.",
+    "react-server/src/forks/ReactServerStreamConfig.dom-legacy": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactServerStreamConfig.dom-node": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactServerStreamConfig.dom-node-fb": "Only builds for Meta use it.",
+    "react-server/src/forks/ReactServerStreamConfig.markup": "A fork that only exports other modules or globals.",
+    "react-server/src/forks/ReactServerStreamConfig.noop": "A fork that only exports other modules or globals."
+  },
+  "bugs": [
+    {
+      "title": "`abort` does nothing while only a fallback still suspends, so the response never ends",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-abort-suspended-fallback.ts"
+    },
+    {
+      "title": "A boundary is revealed without a stylesheet that an earlier boundary has asked for already",
+      "module": "react-dom-bindings/src/server/ReactFizzConfigDOM",
+      "repro": "repros/bugs/fizz-late-stylesheet.ts"
+    },
+    {
+      "title": "`onHeaders` never runs, and all early preloads are lost, if one URL has a character above U+00FF",
+      "module": "react-dom-bindings/src/server/ReactFizzConfigDOM",
+      "repro": "repros/bugs/fizz-headers-non-latin.ts"
+    },
+    {
+      "title": "Preloads of bootstrap scripts have `nonce=\"[object Object]\"` if `nonce` is an object",
+      "module": "react-dom-bindings/src/server/ReactFizzConfigDOM",
+      "repro": "repros/bugs/fizz-nonce-object-preload.ts"
+    },
+    {
+      "title": "`$RS` throws in the browser when a fallback completes after its boundary was revealed (known: issue 35056)",
+      "module": "react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInstructionSetShared",
+      "repro": "repros/bugs/fizz-complete-segment.ts"
+    },
+    {
+      "title": "An error in a boundary whose first part waits for a slow reader breaks the stream (known: issue 38322)",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-error-after-queued-segment.ts"
+    },
+    {
+      "title": "`resumeAndPrerender` and `resume` break the stream when a boundary fails after a part of it was ready (like issue 38322, without a slow reader)",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-resume-error.ts"
+    },
+    {
+      "title": "`resume` sends the content of a boundary whose parent failed in the prerender, and its script throws in the browser",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-resume-failed-boundary.ts"
+    },
+    {
+      "title": "SuspenseList: a nested list shows before the rows that come before it",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-list-nested-order.ts"
+    },
+    {
+      "title": "SuspenseList: the stream never ends if the row of a `together` list fails",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-list-together-error.ts"
+    },
+    {
+      "title": "SuspenseList: the stream never ends if the reader of a `together` list is slow",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-list-together-slow-reader.ts"
+    },
+    {
+      "title": "SuspenseList: `prerender` never resolves, not even after an abort, if a row has more than 500 bytes",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-list-prerender-hangs.ts"
+    },
+    {
+      "title": "SuspenseList: a resumed `forwards` or `backwards` list never ends if its rows are ready at the start",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-list-resume-hangs.ts"
+    },
+    {
+      "title": "SuspenseList: a resumed `backwards` list shows its rows in the opposite order",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-list-resume-backwards.ts"
+    },
+    {
+      "title": "SuspenseList: a prelude shows one row of a `together` list next to the fallback of another",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-list-together-prelude.ts"
+    },
+    {
+      "title": "SuspenseList: `onAllReady` runs twice for a `together` list",
+      "module": "react-server/src/ReactFizzServer",
+      "repro": "repros/bugs/fizz-list-all-ready-twice.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "`renderToHTML` gives a document with scripts and a fallback if a Suspense boundary suspends",
+      "module": "react-markup/src/ReactMarkupClient",
+      "repro": "repros/undecided/fizz-markup-suspense.ts"
+    },
+    {
+      "title": "The `componentStack` of a server leaves out `<Activity>` and `memo(forwardRef(...))`, which the client names",
+      "module": "react-server/src/ReactFizzComponentStack",
+      "repro": "repros/undecided/fizz-component-stack.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "`TextEncoder.encodeInto` stops the check",
+      "repro": "repros/gaps/fizz-encode-into.tla.ts",
+      "workaround": "`host/util.js` has an `encodeInto` that uses `encode`."
+    },
+    {
+      "title": "`@leadsTo` with `@fair` reports a stuttering counterexample in a state where a fair action makes progress",
+      "repro": "repros/gaps/fizz-leads-to.tla.ts",
+      "workaround": "A safety property: an idle stream that is read has ended."
+    },
+    {
+      "title": "A law that renders is taken for a function that changes nothing, and the check stops",
+      "repro": "repros/gaps/fizz-law-effects.tla.ts",
+      "workaround": "The law also sets a variable of its own module."
+    },
+    {
+      "title": "A stack overflow stops the check",
+      "repro": "repros/gaps/fizz-stack-overflow.tla.ts",
+      "workaround": "A component throws the `RangeError` itself."
+    },
+    {
+      "title": "Reading `error.stack` stops the check",
+      "repro": "repros/gaps/fizz-error-stack.tla.ts",
+      "workaround": "`ComponentStack` replaces `Error` with a class whose `stack` is a constant."
+    },
+    {
+      "title": "`@refines` fails if a constant of the model is a set of strings",
+      "repro": "repros/gaps/fizz-constants/Names.tla.ts",
+      "workaround": "Numbers as constants."
+    },
+    {
+      "title": "`@refines` doesn't find a constant that is declared in a module that the model extends",
+      "repro": "repros/gaps/fizz-constants/Counter.tla.ts",
+      "workaround": "The refined model declares the constant, and the module it extends takes it as a parameter."
+    }
+  ]
+}

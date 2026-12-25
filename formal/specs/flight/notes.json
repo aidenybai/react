@@ -1,0 +1,648 @@
+{
+  "modules": {
+    "react-client/src/ReactClientConsoleConfigBrowser": {
+      "specs": ["Console"],
+      "shown": "A log that a client replays with a badge gets it off again in a server: the name and the arguments are as they were, for five methods and five formats.",
+      "notShown": "A first argument that is not a string (see the bug)."
+    },
+    "react-client/src/ReactClientConsoleConfigPlain": {
+      "specs": ["Console"],
+      "shown": "A log that a client replays with a badge gets it off again in a server: the name and the arguments are as they were, for five methods and five formats.",
+      "notShown": "A first argument that is not a string (see the bug). With this badge, more arguments than the first: taking it off takes two of them along. No package on npm has a server with it."
+    },
+    "react-client/src/ReactClientConsoleConfigServer": {
+      "specs": ["Console", "Dev"],
+      "shown": "A log that a client replays with a badge gets it off again in a server: the name and the arguments are as they were, for five methods and five formats.",
+      "notShown": "A first argument that is not a string (see the bug)."
+    },
+    "react-client/src/ReactClientDebugConfigNode": {
+      "specs": ["Dev"],
+      "shown": "It finds that there is an eval, and says nothing.",
+      "notShown": "A host without eval."
+    },
+    "react-client/src/ReactFlightClient": {
+      "specs": [
+        "Rows",
+        "RowsTree",
+        "RowsPair",
+        "RowsSelf",
+        "RowsLarge",
+        "RowParser",
+        "Stream",
+        "RoundTrip",
+        "Hints",
+        "TemporaryReferences",
+        "Pending",
+        "LedgerGraph",
+        "Ledgers",
+        "LedgersForwarded",
+        "Weak",
+        "Tee",
+        "TeePrerender",
+        "Abort",
+        "Options",
+        "ObjectReferences",
+        "Dev",
+        "DevLazy",
+        "PlatformNode",
+        "PlatformEdge",
+        "PlatformBrowser"
+      ],
+      "shown": "Every reader of a row is answered at once, once, and with the full value, for three rows in graphs with and without cycles, in every order of rows, errors, readers and the close. Any split of the bytes gives the same rows. An async iterable gives its items in order, then its end. 15 kinds of values arrive unchanged with any single cut, and so do client modules whose chunks load or fail at any time, and a blob. Long texts and elements that get rows of their own do so for a cut at every 97th byte. The total of a ledger has what the definition says, for any four of seven rows and two early reads. A weak promise that the server never sends stays pending. In development, a client gets the owner of an element, the name, message and environment of an error, and each log of the server once and in order, with the debug info in the same stream or in a channel of its own. The objects that a log leaves out come through that channel as somebody opens them, and say until then that they are omitted. A server object that is registered as a reference is one opaque handle for the client.",
+      "notShown": "Cycles of three rows, or of two rows that refer to a third (see the bug about a Set in itself). The order of a ReadableStream whose items wait for code (see the bug). In development: one model, without real stacks, and without a full destination. When a client lets go of a response, which only a host that collects garbage shows. The times of components in the tracks, because the clock of the model stands still. An app that ignores the end of a stream. Cycles through names with a colon (known: #38298)."
+    },
+    "react-client/src/ReactFlightClientDevToolsHook": {
+      "specs": ["DevTools"],
+      "shown": "A client tells the DevTools about itself if they are there, on and know Flight. It never throws, and says whether the DevTools are real.",
+      "notShown": "What the DevTools do with it."
+    },
+    "react-client/src/ReactFlightClientStreamConfigNode": {
+      "specs": ["Tee", "Ledgers"],
+      "shown": "Text is decoded.",
+      "notShown": "Characters that are cut: RowParser does that with ReactFlightClientStreamConfigWeb, which has the same functions."
+    },
+    "react-client/src/ReactFlightClientStreamConfigWeb": {
+      "specs": ["RowParser", "RoundTrip"],
+      "shown": "Text is decoded alike wherever its bytes are cut.",
+      "notShown": "Malformed UTF-8. It runs on the TextDecoder of host/web.js, which src/web.test.ts compares with the one of Node."
+    },
+    "react-client/src/ReactFlightClientTee": {
+      "specs": ["Tee"],
+      "shown": "A client in the same process gets the same values, shared objects and errors as from the bytes, for seven models with a promise that settles, an abort at any time and any destination. It is not behind the bytes.",
+      "notShown": "A failure of its own reader, a tee that is read late, and two renders with one tee."
+    },
+    "react-client/src/ReactFlightPerformanceTrack": {
+      "specs": ["Tracks"],
+      "shown": "No entry has a negative time, what ended before the page began has none, and the name has another environment and a short description.",
+      "notShown": "Colours and properties, more than one track, and a component that failed or was aborted before one of its children had a time (known: #37561)."
+    },
+    "react-client/src/ReactFlightReplyClient": {
+      "specs": [
+        "ReplyRoundTrip",
+        "ReplyBusboy",
+        "TemporaryReferences",
+        "Action",
+        "Abort",
+        "Options",
+        "ObjectReferences",
+        "SignatureEqual"
+      ],
+      "shown": "Arguments of 15 kinds, with shared and cyclic objects, forms, promises, files and bound actions, arrive at the server unchanged, and so do a stream, an async iterable and a byte stream. The fields of a form action run the action with its bound arguments. A signal ends a reply with the parts that were there, and keeps no listener after it. isSignatureEqual says whether an action has an id and a number of bound arguments, suspends while these are still to come, and throws the reason when they fail.",
+      "notShown": "Forms after nine other parts (see the bug). isSignatureEqual together with Fizz, and each combination of a failure and a second bind."
+    },
+    "react-client/src/ReactFlightTemporaryReferences": {
+      "specs": ["TemporaryReferences"],
+      "shown": "A value that the server can only pass on comes back as the very same value, from any place in the arguments.",
+      "notShown": "Two calls that share a set."
+    },
+    "react-dom-bindings/src/server/ReactDOMFlightServerHostDispatcher": {
+      "specs": ["Hints"],
+      "shown": "Up to two of nine hints: the client makes the same calls, in order, each one once, and before it gets the model.",
+      "notShown": "preinitModuleScript, and calls outside a request."
+    },
+    "react-dom-bindings/src/server/ReactFlightServerConfigDOM": {
+      "specs": ["Hints"],
+      "shown": "See ReactDOMFlightServerHostDispatcher.",
+      "notShown": "Format contexts for preloads of images."
+    },
+    "react-dom-bindings/src/shared/ReactFlightClientConfigDOM": {
+      "specs": ["Hints"],
+      "shown": "See ReactDOMFlightServerHostDispatcher.",
+      "notShown": "Malformed hints."
+    },
+    "react-server-dom-esm/src/ReactFlightESMReferences": {
+      "specs": ["References", "Modules"],
+      "shown": "See ReactFlightWebpackReferences.",
+      "notShown": "The DEV location."
+    },
+    "react-server-dom-esm/src/client/ReactFlightClientConfigBundlerESM": {
+      "specs": ["Modules", "PlatformESM"],
+      "shown": "A reference gives the address of its module and its name. The module is imported once, before it is used.",
+      "notShown": "It runs with a function in place of `import()`: host/ReactFlightClientConfigBundlerESM.js, which src/flight-entries.test.ts compares. A module that fails."
+    },
+    "react-server-dom-esm/src/client/ReactFlightClientConfigTargetESMBrowser": {
+      "specs": ["Preinit"],
+      "shown": "It does nothing.",
+      "notShown": "Nothing else is in it."
+    },
+    "react-server-dom-esm/src/client/ReactFlightClientConfigTargetESMServer": {
+      "specs": ["Preinit"],
+      "shown": "The script of each chunk is preinitialized once, with the prefix, the nonce and the crossorigin of the app.",
+      "notShown": "What Fizz does with it."
+    },
+    "react-server-dom-esm/src/client/ReactFlightDOMClientBrowser": {
+      "specs": ["PlatformESM", "OptionsESM", "AbortESM"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged from the server on Node at its client on Node and in a browser, and so do the arguments of a server function and a call of one. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-esm/src/client/ReactFlightDOMClientNode": {
+      "specs": ["PlatformESM", "OptionsESM", "AbortESM"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged from the server on Node at its client on Node and in a browser, and so do the arguments of a server function and a call of one. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-esm/src/server/ReactFlightDOMServerNode": {
+      "specs": ["PlatformESM", "OptionsESM", "AbortESM"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged from the server on Node at its client on Node and in a browser, and so do the arguments of a server function and a call of one. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal. The functions that decode a reply are those for webpack: src/flight-entries.test.ts compares them.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-esm/src/server/ReactFlightServerConfigESMBundler": {
+      "specs": ["Modules", "PlatformESM"],
+      "shown": "A module outside the hosted folder is refused.",
+      "notShown": "Addresses of other forms."
+    },
+    "react-server-dom-parcel/src/ReactFlightParcelReferences": {
+      "specs": ["References", "Modules"],
+      "shown": "See ReactFlightWebpackReferences.",
+      "notShown": "Import maps."
+    },
+    "react-server-dom-parcel/src/client/ReactFlightClientConfigBundlerParcel": {
+      "specs": ["Modules", "PlatformParcelNode", "PlatformParcelEdge", "PlatformParcelBrowser"],
+      "shown": "The client gets the export of the reference, and nothing from the prototype of a module. A bundle is loaded once, before its module is used, for the client and for server functions.",
+      "notShown": "Import maps, and a bundle that fails."
+    },
+    "react-server-dom-parcel/src/client/ReactFlightClientConfigTargetParcelBrowser": {
+      "specs": ["Preinit"],
+      "shown": "It does nothing.",
+      "notShown": "Nothing else is in it."
+    },
+    "react-server-dom-parcel/src/client/ReactFlightClientConfigTargetParcelServer": {
+      "specs": ["Preinit"],
+      "shown": "The script of each chunk is preinitialized once, with the prefix, the nonce and the crossorigin of the app.",
+      "notShown": "What Fizz does with it."
+    },
+    "react-server-dom-parcel/src/client/ReactFlightDOMClientBrowser": {
+      "specs": ["PlatformParcelBrowser", "OptionsParcel", "AbortParcel"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, and a call of one. A server function whose bundle has to be loaded runs. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-parcel/src/client/ReactFlightDOMClientEdge": {
+      "specs": ["PlatformParcelEdge", "OptionsParcel", "AbortParcel"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, as a FormData and as an async iterable of entries. A server function whose bundle has to be loaded runs. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-parcel/src/client/ReactFlightDOMClientNode": {
+      "specs": ["PlatformParcelNode", "OptionsParcel", "AbortParcel"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. A server function whose bundle has to be loaded runs. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-parcel/src/server/ReactFlightDOMServerBrowser": {
+      "specs": ["PlatformParcelBrowser", "OptionsParcel", "AbortParcel"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, and a call of one. A server function whose bundle has to be loaded runs. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal. The functions that decode a reply are those for webpack: src/flight-entries.test.ts compares them.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-parcel/src/server/ReactFlightDOMServerEdge": {
+      "specs": ["PlatformParcelEdge", "OptionsParcel", "AbortParcel"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, as a FormData and as an async iterable of entries. A server function whose bundle has to be loaded runs. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal. The functions that decode a reply are those for webpack: src/flight-entries.test.ts compares them.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions. The entry for edge runtimes decodes an async iterable with code of its own, which PlatformParcelEdge runs."
+    },
+    "react-server-dom-parcel/src/server/ReactFlightDOMServerNode": {
+      "specs": ["PlatformParcelNode", "OptionsParcel", "AbortParcel"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. A server function whose bundle has to be loaded runs. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal. The functions that decode a reply are those for webpack: src/flight-entries.test.ts compares them.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-parcel/src/server/ReactFlightServerConfigParcelBundler": {
+      "specs": ["Modules"],
+      "shown": "See the client config.",
+      "notShown": "Import maps."
+    },
+    "react-server-dom-turbopack/src/ReactFlightTurbopackReferences": {
+      "specs": ["References", "Modules", "ObjectReferences"],
+      "shown": "A server function that is bound in any three steps keeps its id, collects its arguments in order and runs with them. The five packages agree, and so do the three proxies of client modules.",
+      "notShown": "The DEV location, and writes to a proxy."
+    },
+    "react-server-dom-turbopack/src/client/ReactFlightClientConfigBundlerTurbopack": {
+      "specs": ["ModuleLoad", "Modules"],
+      "shown": "Three modules that share chunks, in every order of preloads, loads and failures: a module is ready when all its chunks are there, and fails when one does. The client gets the very export that the server referred to: by name, alias, as a whole module, as a default, and from an async module.",
+      "notShown": "A chunk that fails and is asked for again, async modules that are still loading, and debug info."
+    },
+    "react-server-dom-turbopack/src/client/ReactFlightClientConfigBundlerTurbopackBrowser": {
+      "specs": ["PlatformTurbopack"],
+      "shown": "It asks the bundler for the chunk by its address.",
+      "notShown": "Debug info of a chunk."
+    },
+    "react-server-dom-turbopack/src/client/ReactFlightClientConfigBundlerTurbopackServer": {
+      "specs": ["PlatformTurbopack"],
+      "shown": "It asks the bundler for the chunk by its address.",
+      "notShown": "Nothing else is in it."
+    },
+    "react-server-dom-turbopack/src/client/ReactFlightClientConfigTargetTurbopackBrowser": {
+      "specs": ["Preinit"],
+      "shown": "It does nothing.",
+      "notShown": "Nothing else is in it."
+    },
+    "react-server-dom-turbopack/src/client/ReactFlightClientConfigTargetTurbopackServer": {
+      "specs": ["Preinit"],
+      "shown": "The script of each chunk is preinitialized once, with the prefix, the nonce and the crossorigin of the app.",
+      "notShown": "What Fizz does with it."
+    },
+    "react-server-dom-turbopack/src/client/ReactFlightDOMClientBrowser": {
+      "specs": ["PlatformBrowser", "Options", "AbortWeb"],
+      "shown": "The code is the one for webpack, apart from names: src/flight-entries.test.ts compares them. One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, and a call of one.",
+      "notShown": "It is not run itself. One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-turbopack/src/client/ReactFlightDOMClientEdge": {
+      "specs": ["PlatformEdge", "Options", "AbortWeb"],
+      "shown": "The code is the one for webpack, apart from names: src/flight-entries.test.ts compares them. One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, as a FormData and as an async iterable of entries.",
+      "notShown": "It is not run itself. One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-turbopack/src/client/ReactFlightDOMClientNode": {
+      "specs": ["PlatformTurbopack"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So it does through a tee in the same process.",
+      "notShown": "The fallback for a host without AsyncLocalStorage.snapshot, and the options."
+    },
+    "react-server-dom-turbopack/src/server/ReactFlightDOMServerBrowser": {
+      "specs": ["PlatformBrowser", "Options", "AbortWeb"],
+      "shown": "The code is the one for webpack, apart from names: src/flight-entries.test.ts compares them. One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, and a call of one.",
+      "notShown": "It is not run itself. One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-turbopack/src/server/ReactFlightDOMServerEdge": {
+      "specs": ["PlatformEdge", "Options", "AbortWeb"],
+      "shown": "The code is the one for webpack, apart from names: src/flight-entries.test.ts compares them. One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, as a FormData and as an async iterable of entries.",
+      "notShown": "It is not run itself. One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-turbopack/src/server/ReactFlightDOMServerNode": {
+      "specs": ["PlatformNode", "Options", "ReplyBusboy", "Abort"],
+      "shown": "The code is the one for webpack, apart from names: src/flight-entries.test.ts compares them. One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time.",
+      "notShown": "It is not run itself. One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-turbopack/src/server/ReactFlightServerConfigTurbopackBundler": {
+      "specs": ["Modules"],
+      "shown": "The metadata of a reference leads the client to the right export.",
+      "notShown": "Exports that the manifest lists one by one."
+    },
+    "react-server-dom-turbopack/src/shared/ReactFlightImportMetadata": {
+      "specs": ["Modules"],
+      "shown": "Async and other modules are told apart.",
+      "notShown": "Nothing else is in it."
+    },
+    "react-server-dom-unbundled/src/ReactFlightUnbundledReferences": {
+      "specs": ["References"],
+      "shown": "See ReactFlightWebpackReferences.",
+      "notShown": "The DEV location."
+    },
+    "react-server-dom-unbundled/src/client/ReactFlightClientConfigBundlerNode": {
+      "specs": ["PlatformUnbundled"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read. The module is found by its name, by an alias, or as an async module, is imported once, and when that fails, what needs it has the reason. So does a server function in the arguments of another one.",
+      "notShown": "It runs with a function in place of `import()`: host/ReactFlightClientConfigBundlerNode.js, which src/flight-entries.test.ts compares."
+    },
+    "react-server-dom-unbundled/src/client/ReactFlightClientConfigTargetNodeServer": {
+      "specs": ["Preinit"],
+      "shown": "The script of each chunk is preinitialized once, with the prefix, the nonce and the crossorigin of the app.",
+      "notShown": "What Fizz does with it."
+    },
+    "react-server-dom-unbundled/src/client/ReactFlightDOMClientEdge": {
+      "specs": ["PlatformUnbundled"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read. The module is found by its name, by an alias, or as an async module, is imported once, and when that fails, what needs it has the reason. So does a server function in the arguments of another one. The code is the one for webpack, apart from names: src/flight-entries.test.ts compares them. ",
+      "notShown": "The options and abort signals, which the entries for webpack are checked with. One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-unbundled/src/client/ReactFlightDOMClientNode": {
+      "specs": ["PlatformUnbundled"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read. The module is found by its name, by an alias, or as an async module, is imported once, and when that fails, what needs it has the reason. So does a server function in the arguments of another one. The code is the one for webpack, apart from names: src/flight-entries.test.ts compares them. ",
+      "notShown": "The options and abort signals, which the entries for webpack are checked with. One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-unbundled/src/server/ReactFlightDOMServerNode": {
+      "specs": ["PlatformUnbundled"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read. The module is found by its name, by an alias, or as an async module, is imported once, and when that fails, what needs it has the reason. So does a server function in the arguments of another one. The code is the one for webpack, apart from names: src/flight-entries.test.ts compares them. ",
+      "notShown": "The options and abort signals, which the entries for webpack are checked with. One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-unbundled/src/server/ReactFlightServerConfigUnbundledBundler": {
+      "specs": ["PlatformUnbundled"],
+      "shown": "The metadata of a reference leads the client to the right export.",
+      "notShown": "Exports that the manifest lists one by one."
+    },
+    "react-server-dom-unbundled/src/shared/ReactFlightImportMetadata": {
+      "specs": ["PlatformUnbundled"],
+      "shown": "Async and other modules are told apart.",
+      "notShown": "Nothing else is in it."
+    },
+    "react-server-dom-webpack/src/ReactFlightWebpackReferences": {
+      "specs": ["References", "Modules"],
+      "shown": "A server function that is bound in any three steps keeps its id, collects its arguments in order and runs with them. The five packages agree, and so do the three proxies of client modules.",
+      "notShown": "The DEV location, and writes to a proxy."
+    },
+    "react-server-dom-webpack/src/client/ReactFlightClientConfigBundlerWebpack": {
+      "specs": ["ModuleLoad", "Modules"],
+      "shown": "Three modules that share chunks, in every order of preloads, loads and failures: a module is ready when all its chunks are there, and fails when one does. The client gets the very export that the server referred to: by name, alias, as a whole module, as a default, and from an async module.",
+      "notShown": "A chunk that fails and is asked for again, async modules that are still loading, and debug info."
+    },
+    "react-server-dom-webpack/src/client/ReactFlightClientConfigBundlerWebpackBrowser": {
+      "specs": ["PlatformBrowser"],
+      "shown": "The chunk is loaded by the file name that the server gave.",
+      "notShown": "Two names for one chunk, and debug info."
+    },
+    "react-server-dom-webpack/src/client/ReactFlightClientConfigBundlerWebpackServer": {
+      "specs": ["PlatformNode", "PlatformEdge"],
+      "shown": "It asks the bundler for the chunk.",
+      "notShown": "Nothing else is in it."
+    },
+    "react-server-dom-webpack/src/client/ReactFlightClientConfigTargetWebpackBrowser": {
+      "specs": ["PlatformBrowser"],
+      "shown": "It does nothing.",
+      "notShown": "Nothing else is in it."
+    },
+    "react-server-dom-webpack/src/client/ReactFlightClientConfigTargetWebpackServer": {
+      "specs": ["Preinit"],
+      "shown": "The script of each chunk is preinitialized once, with the prefix, the nonce and the crossorigin of the app.",
+      "notShown": "What Fizz does with it."
+    },
+    "react-server-dom-webpack/src/client/ReactFlightDOMClientBrowser": {
+      "specs": ["PlatformBrowser", "Options", "AbortWeb"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, and a call of one. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-webpack/src/client/ReactFlightDOMClientEdge": {
+      "specs": ["PlatformEdge", "Options", "AbortWeb"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, as a FormData and as an async iterable of entries. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-webpack/src/client/ReactFlightDOMClientNode": {
+      "specs": ["PlatformNode", "Options", "Abort"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-webpack/src/server/ReactFlightDOMServerBrowser": {
+      "specs": ["PlatformBrowser", "Options", "AbortWeb"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, and a call of one. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-webpack/src/server/ReactFlightDOMServerEdge": {
+      "specs": ["PlatformEdge", "Options", "AbortWeb"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. So do four kinds of arguments of a server function, as a FormData and as an async iterable of entries. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-webpack/src/server/ReactFlightDOMServerNode": {
+      "specs": ["PlatformNode", "Options", "ReplyBusboy", "Abort"],
+      "shown": "One model with a long text, four typed arrays, a promise, a stream and a client module arrives unchanged through each way to render and to read, with the real writer of bytes, and with a chunk that loads at any time. The options do what they say: the prefix of ids, the digest, temporary references, the limit of arrays, a partial stream and, where HTML is rendered, the nonce and the encoding of form actions. A signal, an abort or a cancel, if the entry has it, before, during and after a render gives the client an error for what is missing, tells the error handler once, and leaves no listener on the signal.",
+      "notShown": "One model only. The debug channel of the entry itself: Dev connects the same functions."
+    },
+    "react-server-dom-webpack/src/server/ReactFlightServerConfigWebpackBundler": {
+      "specs": ["Modules", "ReplyRoundTrip"],
+      "shown": "The metadata of a reference leads the client to the right export.",
+      "notShown": "Exports that the manifest lists one by one."
+    },
+    "react-server-dom-webpack/src/shared/ReactFlightImportMetadata": {
+      "specs": ["Modules"],
+      "shown": "Async and other modules are told apart.",
+      "notShown": "Nothing else is in it."
+    },
+    "react-server/src/ReactFlightActionServer": {
+      "specs": ["Action"],
+      "shown": "decodeAction runs the action with its bound arguments and the fields of the form, without the fields of React. decodeFormState finds the state, the id and the number of arguments.",
+      "notShown": "Two actions in one form, and malformed fields."
+    },
+    "react-server/src/ReactFlightCallUserSpace": {
+      "specs": ["Dev"],
+      "shown": "Components run, and what they throw arrives.",
+      "notShown": "The names of its functions, which end a stack, and the owner that it sets: the async storage has it, too, so the check does not notice when this one is missing."
+    },
+    "react-server/src/ReactFlightHooks": {
+      "specs": ["Use", "Requests", "Options"],
+      "shown": "`use` gives the value or the reason of each of two promises in any order, also when a component makes a new promise in each render. Ids are unique in a request, and have the prefix of the app.",
+      "notShown": "The compiler cache, and use of a context."
+    },
+    "react-server/src/ReactFlightLedgers": {
+      "specs": ["LedgerGraph", "Ledgers"],
+      "shown": "A total that is read early, and brought up to date later, has what the definition says: what was added by the units that capture it, by the work that they started outside of other captures, and by what these reuse. For mask, min and set ledgers.",
+      "notShown": "Bit and max ledgers only in what they share with mask and min. More than four rows after the first two units."
+    },
+    "react-server/src/ReactFlightReplyBackingFormData": {
+      "specs": ["ReplyForm"],
+      "shown": "The index gives what a search through all fields gives, for up to three fields and two forms in any order.",
+      "notShown": "That it takes linear time."
+    },
+    "react-server/src/ReactFlightReplyServer": {
+      "specs": [
+        "ReplyRoundTrip",
+        "ReplyInput",
+        "ReplyBusboy",
+        "ReplyLimits",
+        "TemporaryReferences",
+        "ObjectReferences"
+      ],
+      "shown": "Arguments arrive unchanged. For 1120 combinations of a field, a reference and a part, each in four places, malformed input gives one value or one error, and a value has no function, no property of a prototype and no change to a prototype. With decodeReplyFromBusboy, seven kinds of arguments arrive unchanged in every order of their parts that keeps the parts of a stream in order and has a referenced row first, and an early end or an error settles every promise. An accepted array of a reply is not longer than the limit when it is written out, a BigInt has at most 300 digits, and a bound function at most 1000 arguments. A reference to an object gives that very object, once its module is there, and an export that is not an object is refused.",
+      "notShown": "Malformed entries of streams, and dates that are not ISO strings. The limit on arrays is checked for a 23rd of 33600 replies, without binary rows."
+    },
+    "react-server/src/ReactFlightServer": {
+      "specs": [
+        "Request",
+        "Pending",
+        "PendingPrerender",
+        "Prerender",
+        "Abort",
+        "Options",
+        "Stream",
+        "RoundTrip",
+        "RowsLarge",
+        "Requests",
+        "Use",
+        "Hints",
+        "Taint",
+        "Ledgers",
+        "LedgersForwarded",
+        "Weak",
+        "Tee",
+        "TeePrerender",
+        "ObjectReferences",
+        "Dev",
+        "DevLazy"
+      ],
+      "shown": "A response with two promises, in every order of settling, tasks, abort, cancel and a full destination: each row is sent once and with the right value, an abort makes an error of what is missing, and the response ends once, with all rows. A prerender is ready once, and leaves out what an abort interrupts. A tainted value in one of 14 places does not get to the client. The counter of pending chunks is the number of queued rows and of tasks without a row, for 15 kinds of values in 6 places, with failures, an abort at any time and a destination that takes one row at a time, and all of these responses end. Totals of ledgers have what was added inside of their capture, also by a cached function. A tee reads the same as the bytes, does not change them, and does not wait for the destination. The counter is right in a prerender, too, also when an abort leaves tasks out, and its tee reads what the bytes have. Totals that a server forwards from another response are those of that response, whichever part comes first. A weak thenable does not keep a response open, and is sent if it settles while something else does. The error handler gets the reason of an abort once, and the signal of the app keeps no listener.",
+      "notShown": "That the set of tasks is empty after an abort: it keeps them until the request goes away. Invalid dates (known: #38342, #38347). In the check of the counter: values with code of their own that throws while they are read. Forwarded totals for bit and min ledgers, whose code is that of mask and max. In development: one model, without real stacks and async debug info. Whether a response with a tainted value ends, for bytes and for text and numbers in a stream. Taint in other places than these 14, after the end of a lifetime, and for values that are derived. Not a stream that fails while the destination is full."
+    },
+    "react-server/src/ReactFlightServerTemporaryReferences": {
+      "specs": ["TemporaryReferences"],
+      "shown": "The server can pass on a temporary reference, but gets an error when it reads from it.",
+      "notShown": "The names that the proxy allows, one by one."
+    },
+    "react-server/src/ReactFlightThenable": {
+      "specs": ["Use"],
+      "shown": "See ReactFlightHooks.",
+      "notShown": "Thenables with a status of their own."
+    },
+    "react-server/src/ReactServerConsoleConfigBrowser": {
+      "specs": ["Console"],
+      "shown": "A log that a client replays with a badge gets it off again in a server: the name and the arguments are as they were, for five methods and five formats.",
+      "notShown": "A first argument that is not a string (see the bug)."
+    },
+    "react-server/src/ReactServerConsoleConfigPlain": {
+      "specs": ["Console"],
+      "shown": "A log that a client replays with a badge gets it off again in a server: the name and the arguments are as they were, for five methods and five formats.",
+      "notShown": "A first argument that is not a string (see the bug). With this badge, more arguments than the first: taking it off takes two of them along. No package on npm has a server with it."
+    },
+    "react-server/src/ReactServerConsoleConfigServer": {
+      "specs": ["Console", "Dev"],
+      "shown": "A log that a client replays with a badge gets it off again in a server: the name and the arguments are as they were, for five methods and five formats.",
+      "notShown": "A first argument that is not a string (see the bug)."
+    },
+    "react-server/src/createFastHashJS": {
+      "specs": ["FastHash"],
+      "shown": "It is MurmurHash3 for 32 bits, for 324 texts of up to eleven bytes.",
+      "notShown": "Characters above 255: it only takes their lower byte."
+    },
+    "react-server/src/flight/ReactFlightAsyncDispatcher": {
+      "specs": ["Requests"],
+      "shown": "With two requests at once, whose components wait and go on in any order, `cache` calls its function once for each request and never gives the result of the other one. cacheSignal is aborted when the request ends.",
+      "notShown": "Functions that throw, and cache nodes of ledgers."
+    },
+    "react-server/src/flight/ReactFlightCurrentOwner": {
+      "specs": ["Dev"],
+      "shown": "The owner of an element is the component that made it.",
+      "notShown": "Owners after a wait in a component."
+    }
+  },
+  "blocked": {
+    "react-client/src/ReactClientDebugConfigBrowser": "The same code as in ReactClientDebugConfigNode, which is checked, apart from the text of the message.",
+    "react-client/src/ReactClientDebugConfigPlain": "The same code as in ReactClientDebugConfigNode, which is checked, apart from the text of the message.",
+    "react-client/src/ReactFlightClientConfig": "A placeholder that each build replaces.",
+    "react-client/src/forks/ReactFlightClientConfig.custom": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-browser": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-browser-esm": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-browser-fb": "Only in Facebook's builds.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-browser-parcel": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-browser-turbopack": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-bun": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-edge-parcel": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-edge-turbopack": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-edge-webpack": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-legacy": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-node": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-node-esm": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-node-fb": "Only in Facebook's builds.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-node-parcel": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-node-turbopack": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.dom-node-unbundled": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.markup": "Re-exports that choose the host of a build.",
+    "react-client/src/forks/ReactFlightClientConfig.noop": "Re-exports that choose the host of a build.",
+    "react-flight-server-fb/src/ReactFlightFBReferences": "Only in Facebook's builds.",
+    "react-flight-server-fb/src/ReactServerStreamConfigFB": "Only in Facebook's builds.",
+    "react-flight-server-fb/src/client/ReactFlightClientConfigBundlerFB": "Only in Facebook's builds.",
+    "react-flight-server-fb/src/client/ReactFlightClientConfigDOMFB": "Only in Facebook's builds.",
+    "react-flight-server-fb/src/client/ReactFlightClientConfigTargetFBBrowser": "Only in Facebook's builds.",
+    "react-flight-server-fb/src/client/ReactFlightDOMClientBrowser": "Only in Facebook's builds.",
+    "react-flight-server-fb/src/server/ReactFlightDOMServerNode": "Only in Facebook's builds.",
+    "react-flight-server-fb/src/server/ReactFlightServerConfigDOMFB": "Only in Facebook's builds.",
+    "react-flight-server-fb/src/server/ReactFlightServerConfigFBBundler": "Only in Facebook's builds.",
+    "react-flight-server-fb/src/server/react-flight-dom-server.node": "Only in Facebook's builds.",
+    "react-server-dom-esm/src/ReactFlightESMNodeLoader": "Rewrites source files or runs inside a bundler: it needs the loader of Node, webpack or a parser of JS, which tla-ts has no host for.",
+    "react-server-dom-esm/src/server/react-flight-dom-server.node": "Re-exports of a package entry.",
+    "react-server-dom-fb/src/ReactDOMServerFB": "Only in Facebook's builds.",
+    "react-server-dom-parcel/src/client/react-flight-dom-client.browser": "Re-exports of a package entry.",
+    "react-server-dom-parcel/src/client/react-flight-dom-client.edge": "Re-exports of a package entry.",
+    "react-server-dom-parcel/src/client/react-flight-dom-client.node": "Re-exports of a package entry.",
+    "react-server-dom-parcel/src/server/react-flight-dom-server.browser": "Re-exports of a package entry.",
+    "react-server-dom-parcel/src/server/react-flight-dom-server.edge": "Re-exports of a package entry.",
+    "react-server-dom-parcel/src/server/react-flight-dom-server.node": "Re-exports of a package entry.",
+    "react-server-dom-parcel/src/shared/ReactFlightImportMetadata": "Constants, and one function that is the same as in the webpack package.",
+    "react-server-dom-turbopack/src/client/react-flight-dom-client.browser": "Re-exports of a package entry.",
+    "react-server-dom-turbopack/src/client/react-flight-dom-client.edge": "Re-exports of a package entry.",
+    "react-server-dom-turbopack/src/client/react-flight-dom-client.node": "Re-exports of a package entry.",
+    "react-server-dom-turbopack/src/server/react-flight-dom-server.browser": "Re-exports of a package entry.",
+    "react-server-dom-turbopack/src/server/react-flight-dom-server.edge": "Re-exports of a package entry.",
+    "react-server-dom-turbopack/src/server/react-flight-dom-server.node": "Re-exports of a package entry.",
+    "react-server-dom-unbundled/src/ReactFlightUnbundledNodeLoader": "Rewrites source files or runs inside a bundler: it needs the loader of Node, webpack or a parser of JS, which tla-ts has no host for.",
+    "react-server-dom-unbundled/src/ReactFlightUnbundledNodeRegister": "Rewrites source files or runs inside a bundler: it needs the loader of Node, webpack or a parser of JS, which tla-ts has no host for.",
+    "react-server-dom-unbundled/src/client/react-flight-dom-client.node": "Re-exports of a package entry.",
+    "react-server-dom-unbundled/src/server/react-flight-dom-server.node": "Re-exports of a package entry.",
+    "react-server-dom-webpack/src/ReactFlightWebpackNodeLoader": "Rewrites source files or runs inside a bundler: it needs the loader of Node, webpack or a parser of JS, which tla-ts has no host for.",
+    "react-server-dom-webpack/src/ReactFlightWebpackNodeRegister": "Rewrites source files or runs inside a bundler: it needs the loader of Node, webpack or a parser of JS, which tla-ts has no host for.",
+    "react-server-dom-webpack/src/ReactFlightWebpackPlugin": "Rewrites source files or runs inside a bundler: it needs the loader of Node, webpack or a parser of JS, which tla-ts has no host for.",
+    "react-server-dom-webpack/src/client/react-flight-dom-client.browser": "Re-exports of a package entry.",
+    "react-server-dom-webpack/src/client/react-flight-dom-client.edge": "Re-exports of a package entry.",
+    "react-server-dom-webpack/src/client/react-flight-dom-client.node": "Re-exports of a package entry.",
+    "react-server-dom-webpack/src/server/react-flight-dom-server.browser": "Re-exports of a package entry.",
+    "react-server-dom-webpack/src/server/react-flight-dom-server.edge": "Re-exports of a package entry.",
+    "react-server-dom-webpack/src/server/react-flight-dom-server.node": "Re-exports of a package entry.",
+    "react-server/src/ReactFlightAsyncSequence": "Follows each promise of the process with the async hooks of Node, which tla-ts has no host for. The second one only has constants and types.",
+    "react-server/src/ReactFlightServerConfig": "A placeholder that each build replaces.",
+    "react-server/src/ReactFlightServerConfigBundlerCustom": "A placeholder that each build replaces.",
+    "react-server/src/ReactFlightServerConfigDebugNode": "Follows each promise of the process with the async hooks of Node, which tla-ts has no host for. The second one only has constants and types.",
+    "react-server/src/ReactFlightServerConfigDebugNoop": "Functions that do nothing.",
+    "react-server/src/ReactFlightStackConfigV8": "Reads the call sites of V8 with Error.prepareStackTrace, which tla-ts refuses: repros/gaps/flight-prepare-stack-trace.tla.ts.",
+    "react-server/src/ReactSharedInternalsServer": "Re-exports the internals of react, or throws without the react-server condition.",
+    "react-server/src/forks/ReactFlightServerConfig.custom": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-browser": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-browser-esm": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-browser-fb": "Only in Facebook's builds.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-browser-parcel": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-browser-turbopack": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-bun": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-edge": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-edge-parcel": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-edge-turbopack": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-legacy": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-node": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-node-esm": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-node-fb": "Only in Facebook's builds.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-node-parcel": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-node-turbopack": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.dom-node-unbundled": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.markup": "Re-exports that choose the host of a build.",
+    "react-server/src/forks/ReactFlightServerConfig.noop": "Re-exports that choose the host of a build."
+  },
+  "bugs": [
+    {
+      "title": "An async Server Component loses its key when its list was sent before, so state moves to another component",
+      "module": "react-server/src/ReactFlightServer",
+      "repro": "repros/bugs/flight-lost-key.ts"
+    },
+    {
+      "title": "A FormData with part id 10 or more arrives empty in a server function (known: #38296)",
+      "module": "react-client/src/ReactFlightReplyClient",
+      "repro": "repros/bugs/flight-form-data-part-id.ts"
+    },
+    {
+      "title": "A typed array is empty when a byte stream row ends the same network chunk (known: #37937)",
+      "module": "react-client/src/ReactFlightClient",
+      "repro": "repros/bugs/flight-typed-array-detached.ts"
+    },
+    {
+      "title": "An item of a ReadableStream that waits for client code is overtaken by later items (known: #38286)",
+      "module": "react-client/src/ReactFlightClient",
+      "repro": "repros/bugs/flight-stream-item-overtaken.ts"
+    },
+    {
+      "title": "A Set or Map that contains itself arrives with null (known: #38284, #38296)",
+      "module": "react-client/src/ReactFlightClient",
+      "repro": "repros/bugs/flight-set-with-itself.ts"
+    },
+    {
+      "title": "A log whose first argument is not a string gets an empty one before it when a server forwards it (development)",
+      "module": "react-server/src/ReactServerConsoleConfigServer",
+      "repro": "repros/bugs/flight-replayed-log.ts"
+    }
+  ],
+  "undecided": [
+    {
+      "title": "A client in the process of a render replays a log, and the server sends the replay again (development)",
+      "module": "react-server/src/ReactFlightServer",
+      "repro": "repros/undecided/flight-log-replayed-twice.ts"
+    }
+  ],
+  "gaps": [
+    {
+      "title": "No host for TextDecoder, ReadableStream, FormData, Blob and File",
+      "repro": "repros/gaps/flight-host-objects.tla.ts",
+      "workaround": "host/web.js has them in JS, and src/web.test.ts compares them with Node."
+    },
+    {
+      "title": "AsyncLocalStorage.snapshot() gives a function that a state cannot keep",
+      "repro": "repros/gaps/flight-snapshot.tla.ts",
+      "workaround": "host/async_hooks.js makes the snapshot from `run` and `getStore`."
+    },
+    {
+      "title": "No import() of a name that is not a literal",
+      "repro": "repros/gaps/flight-dynamic-import.tla.ts",
+      "workaround": "A copy of the module that calls a function in its place, and a test that nothing else differs."
+    },
+    {
+      "title": "No addEventListener with a signal on an AbortSignal of the app",
+      "repro": "repros/gaps/flight-listener-signal.tla.ts",
+      "workaround": "src/flight-signal.ts has a signal that also counts its listeners."
+    },
+    {
+      "title": "No Error.prepareStackTrace",
+      "repro": "repros/gaps/flight-prepare-stack-trace.tla.ts",
+      "workaround": "host/ReactFlightStackConfig.js gives one frame for each error."
+    }
+  ]
+}
