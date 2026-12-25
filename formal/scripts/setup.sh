@@ -11,8 +11,9 @@ tlc_sha256="936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
 
 mkdir -p "$directory"
 [ -x "$directory/tlapm/bin/tlapm" ] || curl -fsSL "$tlapm" | tar -xz -C "$directory"
-check_tlc() { echo "$tlc_sha256  $directory/tla2tools.jar" | sha256sum --check --status; }
-check_tlc 2> /dev/null || curl -fsSL -o "$directory/tla2tools.jar" "$tlc"
+# Not every sha256sum is silent with --status, and what this script prints is run.
+check_tlc() { echo "$tlc_sha256  $directory/tla2tools.jar" | sha256sum --check --status > /dev/null 2>&1; }
+check_tlc || curl -fsSL -o "$directory/tla2tools.jar" "$tlc"
 check_tlc || { echo "The checksum of $tlc is wrong" >&2; exit 1; }
 
 echo "export PATH=\"$directory/tlapm/bin:\$PATH\""
